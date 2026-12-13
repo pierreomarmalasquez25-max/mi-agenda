@@ -125,6 +125,9 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 .toast{background:var(--ink);color:var(--paper);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;box-shadow:0 18px 40px -12px #0007;animation:pop .35s ease}
 .toast svg{grid-row:span 2;color:var(--rose)}
 .toast b{font-size:17px}
+.toast.alarm{grid-template-columns:minmax(0,1fr);padding:10px 12px 14px;width:min(380px,calc(100vw - 24px))}
+.toast.alarm svg.aimg{grid-row:auto;width:100%;height:auto;display:block;border-radius:12px}
+.toast.alarm b{font-size:19px;margin-top:4px}
 .toast .tb{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
 .toast .tb button{min-height:40px;border-radius:10px;border:0;padding:0 12px;background:var(--rose);color:#2d2428;font-weight:600}
 @keyframes pop{from{transform:translateY(20px);opacity:0}}
@@ -178,7 +181,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p class="ver">Versión 6 · año, imágenes, tablas y Excel</p>
+<p class="status" id="status"></p><p class="ver">Versión 7 · aviso ilustrado, año, imágenes y Excel</p>
 </div>
 
 <dialog id="dlg">
@@ -476,17 +479,39 @@ function chime(){
 }
 function askNotif(){try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(e){}}
 const k0=(e,ds)=>e.id+'|'+ds;
+function avisoSvg(ds,col){
+ const d=pd(ds),mo=MES[d.getMonth()].slice(0,3),day=d.getDate();
+ return `<svg class="aimg" viewBox="0 0 360 150" role="img" aria-label="Aviso para el ${day} de ${MES[d.getMonth()]}">
+ <rect width="360" height="150" rx="14" fill="#fbe9ee"/>
+ <circle cx="40" cy="30" r="46" fill="#f6d3dc"/><circle cx="330" cy="135" r="60" fill="#f3e2c4"/><circle cx="300" cy="22" r="10" fill="#f4c6cf"/><circle cx="70" cy="128" r="6" fill="#d7c6ec"/>
+ <g transform="translate(34 22) rotate(-6 60 55)">
+  <rect x="0" y="6" width="118" height="108" rx="12" fill="#fffdfc" stroke="#e7b3bf" stroke-width="2"/>
+  <path d="M0 18a12 12 0 0 1 12-12h94a12 12 0 0 1 12 12v18H0z" fill="${col}"/>
+  <rect x="26" y="0" width="8" height="18" rx="4" fill="#2d2428"/><rect x="84" y="0" width="8" height="18" rx="4" fill="#2d2428"/>
+  <text x="59" y="31" text-anchor="middle" font-family="DM Sans,Arial,sans-serif" font-weight="700" font-size="14" fill="#2d2428">${mo.toUpperCase()}</text>
+  <text x="59" y="94" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="600" font-size="56" fill="#2d2428">${day}</text>
+ </g>
+ <g transform="translate(150 26) rotate(14 34 40)">
+  <path d="M34 4c-16 0-26 12-26 28v18c0 6-4 10-8 14h68c-4-4-8-8-8-14V32C60 16 50 4 34 4z" fill="#e0b874" stroke="#a77c3f" stroke-width="2.5"/>
+  <circle cx="34" cy="72" r="8" fill="#a77c3f"/><rect x="30" y="-2" width="8" height="9" rx="4" fill="#a77c3f"/>
+  <path d="M18 24c2-6 6-10 12-12" stroke="#fff6e0" stroke-width="4" stroke-linecap="round" fill="none"/>
+ </g>
+ <g stroke="#c94a5e" stroke-width="3" stroke-linecap="round" fill="none"><path d="M148 40q-8 10-4 22"/><path d="M138 34q-12 14-6 32"/><path d="M232 54q8 10 2 22"/><path d="M242 50q12 14 4 32"/></g>
+ <text x="250" y="66" font-family="Allura,cursive" font-size="36" fill="#2d2428">¡Aviso!</text>
+ <path transform="translate(-6 16)" d="M262 86c18-4 40-10 66-24" stroke="#a77c3f" stroke-width="1.6" fill="none"/><path transform="translate(-6 16)" d="M286 82c-1-5 1-8 4-9-1 4-1 7-4 9zM300 77c0-5 3-7 6-7-2 3-3 5-6 7zM314 71c1-4 4-6 7-5-2 2-4 4-7 5z" stroke="#a77c3f" stroke-width="1.4" fill="none"/>
+</svg>`;
+}
 function ring(e,ds,start){
  const left=Math.round((start-Date.now())/60000);
  const msg=left>59?`En ${Math.round(left/60)} h`:left>0?`En ${left} min`:'Ahora';
  const x=document.createElement('div');x.className='toast';x.setAttribute('role','alert');
- x.innerHTML=`${BELL.replace('16','26').replace('16','26')}<b></b><span></span><div class="tb"><button data-k="snooze">Posponer 5 min</button><button data-k="ok">Entendido</button></div>`;
+ x.classList.add('alarm');x.innerHTML=`${avisoSvg(ds,(CATS[e.cat]||CATS.cita)[1])}<b></b><span></span><div class="tb"><button data-k="snooze">Posponer 5 min</button><button data-k="ok">Entendido</button></div>`;
  x.querySelector('b').textContent=e.title;
  x.querySelector('span').textContent=`${msg}${e.time?' · '+e.time:''}${e.notes?' · '+e.notes.slice(0,80):''}`;
  x.onclick=ev=>{const k=ev.target.dataset.k;if(!k)return;if(k==='snooze'){fired[e.id+'|'+ds]=Date.now()+5*60000;persist()}x.remove()};
  $('#ring').append(x);chime();
  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(err){}
- try{if('Notification'in window&&Notification.permission==='granted'){const o={body:msg+(e.time?' · '+e.time:''),icon:'icon-192.png',tag:k0(e,ds)};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(e.title,o)).catch(()=>{try{new Notification(e.title,o)}catch(x){}});else new Notification(e.title,o)}}catch(err){}
+ try{if('Notification'in window&&Notification.permission==='granted'){const o={body:msg+(e.time?' · '+e.time:''),icon:'icon-192.png',badge:'badge.png',image:'aviso.png',vibrate:[200,100,200],requireInteraction:true,tag:k0(e,ds)};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(e.title,o)).catch(()=>{try{new Notification(e.title,o)}catch(x){}});else new Notification(e.title,o)}}catch(err){}
 }
 function check(){
  const now=Date.now();

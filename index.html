@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mi agenda personal</title>
-<meta name="claude:search" content="Agenda personal digital con calendario mensual, vista semanal horizontal, vista diaria por horas, listas y seguimiento de hábitos. Importa fechas desde un Excel y las convierte en citas con aviso. Cada cita puede tener una alerta que suena y avisa en pantalla, y se puede exportar al calendario del teléfono. Estilo de planificador de papel con pestañas de meses en tonos pastel y títulos caligráficos.">
+<meta name="claude:search" content="Agenda personal digital con calendario mensual, vista semanal horizontal, vista diaria por horas, listas y seguimiento de hábitos. Lee las fechas de imágenes de la galería (o de un Excel) y las convierte en citas con aviso un día antes. Cada cita puede tener una alerta que suena y avisa en pantalla, y se puede exportar al calendario del teléfono. Estilo de planificador de papel con pestañas de meses en tonos pastel y títulos caligráficos.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f7eef0">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -137,6 +137,13 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 .prev tr.bad td{color:#b4384f}
 #imp form{max-height:90vh;overflow:auto}
 #imp{width:min(680px,94vw)}
+#foto{width:min(720px,94vw)}#foto form{max-height:90vh;overflow:auto}
+.bar{height:10px;border-radius:5px;background:var(--rose2);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.flist{display:grid;gap:8px;margin:6px 0 4px}
+.frow{display:grid;grid-template-columns:32px minmax(0,1fr) 150px 130px;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}
+.frow input[type=text],.frow input[type=date],.frow input[type=time]{min-height:40px;padding:6px 8px}
+@media(max-width:600px){.frow{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr)}.frow .ft{grid-column:2/-1}}
+.frow.off{opacity:.45}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -147,7 +154,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
  <nav id="nav" aria-label="Secciones">
   <a href="#mes">Mes</a><a href="#semana">Semana</a><a href="#dia">Día</a><a href="#listas">Listas</a><a href="#habitos">Hábitos</a>
  </nav>
- <button class="btn" id="impBtn" type="button">Importar Excel</button>
+ <button class="btn main" id="fotoBtn" type="button">Importar imágenes</button>
 </header>
 <div class="book">
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
@@ -201,6 +208,31 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
    <div class="scroll"><table class="prev" id="impPrev"></table></div>
    <p class="note" id="impWarn"></p>
    <div class="foot"><button type="button" class="btn" id="impBack">Otro archivo</button><div><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn main" id="impGo">Importar</button></div></div>
+  </div>
+ </form>
+</dialog>
+<dialog id="foto">
+ <form id="fotof" method="dialog">
+  <h2>Importar fechas desde imágenes</h2>
+  <div id="fStart">
+   <p style="margin:0 0 10px">Elige una o varias imágenes de tu galería: una captura, un horario, un aviso, una lista de pagos o un calendario. La app lee el texto, encuentra las fechas y te propone las citas con <b>alerta 1 día antes</b>.</p>
+   <p class="note" style="margin:0 0 12px">Todo se lee aquí en la tableta: las imágenes no se envían a ningún lado.</p>
+   <div class="foot"><button type="button" class="btn" id="fExcel">Tengo un Excel</button><div><button type="button" class="btn" data-close>Cancelar</button><label class="btn main" style="display:inline-flex;align-items:center;color:var(--paper);cursor:pointer">Elegir imágenes<input type="file" id="fFile" accept="image/*" multiple class="sr"></label></div></div>
+  </div>
+  <div id="fWork" hidden>
+   <p id="fMsg">Preparando el lector…</p>
+   <div class="bar"><i id="fBar"></i></div>
+   <p class="note">La primera vez tarda un poco más porque descarga el lector (unos 6 MB). Después funciona sin internet.</p>
+  </div>
+  <div id="fRes" hidden>
+   <p class="when" id="fInfo"></p>
+   <div id="fList" class="flist"></div>
+   <div class="g2">
+    <label>Alerta para todas<select id="fAlert"><option value="1440" selected>1 día antes</option><option value="2880">2 días antes</option><option value="60">1 hora antes</option><option value="0">A la hora</option><option value="-1">Sin alerta</option></select></label>
+    <label>Hora si no aparece<input type="time" id="fTime" value="09:00"></label>
+   </div>
+   <details><summary class="when">Ver el texto que se leyó</summary><pre id="fRaw" style="white-space:pre-wrap;font-size:13px;max-height:200px;overflow:auto"></pre></details>
+   <div class="foot"><button type="button" class="btn" id="fAgain">Otras imágenes</button><div><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn main" id="fGo">Añadir citas</button></div></div>
   </div>
  </form>
 </dialog>
@@ -558,7 +590,7 @@ $('#impGo').onclick=()=>{
  toastInfo(`Listo: ${add} citas nuevas${upd?`, ${upd} actualizadas`:''}${del?`, ${del} quitadas`:''} desde ${impName}.`);
 };
 function toastInfo(t){const x=document.createElement('div');x.className='toast';x.innerHTML=BELL.replace('16','26').replace('16','26')+'<b>Excel importado</b><span></span><div class="tb"><button>Entendido</button></div>';x.querySelector('span').textContent=t;x.querySelector('button').onclick=()=>x.remove();$('#ring').append(x);setTimeout(()=>x.remove(),9000)}
-$('#impBtn').onclick=openImp;
+
 $('#tplBtn').onclick=async()=>{
  let X;try{X=await loadXL()}catch(err){setStatus('No se pudo cargar el lector de Excel.');return}
  const t=new Date(),f=n=>{const x=addD(t,n);return pad(x.getDate())+'/'+pad(x.getMonth()+1)+'/'+x.getFullYear()};
@@ -570,6 +602,108 @@ $('#tplBtn').onclick=async()=>{
  try{await dl.save({filename:'plantilla-agenda.xlsx',data})}catch(err){setStatus('No se descargó la plantilla.')}
 };
 
+/* ---------- importar imágenes (OCR en el dispositivo) ---------- */
+const foto=$('#foto');let ocrW=null,ocrP=null,fFound=[];
+const fShow=s=>['fStart','fWork','fRes'].forEach(x=>$('#'+x).hidden=x!==s);
+function openFoto(){fShow('fStart');$('#fFile').value='';foto.showModal()}
+foto.addEventListener('click',e=>{if(e.target.closest('[data-close]'))foto.close()});
+$('#fExcel').onclick=()=>{foto.close();openImp()};
+$('#fAgain').onclick=()=>{fShow('fStart');$('#fFile').value=''};
+let fBase=0,fSpan=1;
+const fProg=(t,p)=>{if(t)$('#fMsg').textContent=t;$('#fBar').style.width=Math.round((fBase+fSpan*(p||0))*100)+'%'};
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.append(s)})}
+function getOcr(){
+ if(ocrP)return ocrP;
+ ocrP=(async()=>{
+  if(!window.Tesseract)await loadScript('ocr/tesseract.min.js');
+  const base=new URL('ocr/',location.href).href;
+  ocrW=await Tesseract.createWorker('spa',1,{workerPath:base+'worker.min.js',corePath:base+'core',langPath:base+'lang',gzip:true,
+   logger:m=>{if(m.status==='recognizing text')fProg(null,m.progress);else if(/load|initializ/.test(m.status))fProg('Preparando el lector…',m.progress||0)}});
+  return ocrW;
+ })().catch(e=>{ocrP=null;throw e});
+ return ocrP;
+}
+async function prep(file){
+ const bmp=await createImageBitmap(file);
+ const k=Math.min(1,2400/Math.max(bmp.width,bmp.height)),up=Math.max(bmp.width,bmp.height)<1000?2:1;
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*k*up);c.height=Math.round(bmp.height*k*up);
+ const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.4)';g.drawImage(bmp,0,0,c.width,c.height);return c;
+}
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MRE='(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|set(?:iembre)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\\.?';
+function mIdx(s){s=s.slice(0,3);if(s==='set')return 8;return MESN.indexOf(s)}
+function guessYear(mo,d){const t=new Date();t.setHours(0,0,0,0);let y=t.getFullYear();const x=new Date(y,mo,d);if(x<addD(t,-60))y++;return y}
+function mkDate(y,mo,d){if(mo<0||mo>11||d<1||d>31)return null;if(y==null)y=guessYear(mo,d);if(y<100)y+=2000;if(y<2000||y>2100)return null;const x=new Date(y,mo,d);return x.getMonth()===mo?ymd(x):null}
+function findDates(line){
+ const s=norm(line).replace(/(?<=\d)[oO](?=\d)|(?<=\d)[oO]\b/g,'0').replace(/(?<=\d)[lI|](?=\d)/g,'1');
+ const out=[];const used=[];const take=(m,d)=>{if(!d)return;if(used.some(([a,b])=>m.index<b&&m.index+m[0].length>a))return;used.push([m.index,m.index+m[0].length]);out.push({date:d,raw:m[0]})};
+ let m,re;
+ re=/\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b/g;while(m=re.exec(s))take(m,mkDate(+m[1],+m[2]-1,+m[3]));
+ re=/\b(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{2,4})\b/g;while(m=re.exec(s))take(m,mkDate(+m[3],+m[2]-1,+m[1]));
+ re=new RegExp('\\b(\\d{1,2})\\s*(?:de\\s+|-|/|\\.)?\\s*'+MRE+'(?:\\s*(?:de|del|-|/|,|\\.)?\\s*(\\d{4}|\\d{2}(?!\\s*[:h]\\d)))?\\b','g');while(m=re.exec(s))take(m,mkDate(m[3]?+m[3]:null,mIdx(m[2]),+m[1]));
+ re=new RegExp('\\b'+MRE+'\\s+(\\d{1,2})(?:\\s*(?:de|,)?\\s*(\\d{4}))?\\b','g');while(m=re.exec(s))take(m,mkDate(m[3]?+m[3]:null,mIdx(m[1]),+m[2]));
+ re=/\b(\d{1,2})\/(\d{1,2})\b(?!\s*[/\-.]\d)/g;while(m=re.exec(s))take(m,mkDate(null,+m[2]-1,+m[1]));
+ return {s,out,used};
+}
+function findTime(s,used){
+ const re=/\b(\d{1,2})(?::|h|\.)(\d{2})\s*(a\.?\s?m\.?|p\.?\s?m\.?|hrs?|horas)?|\b(\d{1,2})\s*(a\.?\s?m\.?|p\.?\s?m\.?)/g;let m;
+ while(m=re.exec(s)){if(used.some(([a,b])=>m.index<b&&m.index+m[0].length>a))continue;let h=+(m[1]||m[4]),mi=m[2]?+m[2]:0;const ap=(m[3]||m[5]||'')[0];if(ap==='p'&&h<12)h+=12;if(ap==='a'&&h===12)h=0;if(h<24&&mi<60)return{t:pad(h)+':'+pad(mi),raw:m[0],i:m.index}}
+ return null;
+}
+function cleanTitle(line,raws){
+ let t=line;for(const r of raws){const i=norm(t).indexOf(r);if(i>=0)t=t.slice(0,i)+' '+t.slice(i+r.length)}
+ t=t.replace(/(^|[\s,(])(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|lun|mi[eé]|jue|vie|s[aá]b|dom|fecha|hora|vence|vencimiento|a las|hasta el|desde el)(?=$|[\s.,:;)])\.?/gi,'$1 ');
+ t=t.replace(/(\s+(el|la|los|las|de|del|a|al|en|para|y|hasta|desde))+\s*$/i,'').replace(/^\s*((el|la|de|del|a|al|en|para)\s+)+/i,'');
+ return t.replace(/[|_~=*•·]+/g,' ').replace(/^[\s\-–:,.;/()]+|[\s\-–:,.;/(]+$/g,'').replace(/\s{2,}/g,' ').trim();
+}
+const letters=s=>(s.match(/[a-záéíóúñ]/gi)||[]).length;
+function parseText(text,src){
+ const lines=text.split(/\n+/).map(l=>l.trim()).filter(Boolean);const res=[];
+ lines.forEach((line,i)=>{
+  const {s,out,used}=findDates(line);if(!out.length)return;
+  const tm=findTime(s,used);
+  let title=cleanTitle(line,[...out.map(o=>o.raw),...(tm?[tm.raw]:[])]);
+  if(letters(title)<3){const prev=lines[i-1]&&!findDates(lines[i-1]).out.length?cleanTitle(lines[i-1],[]):'';const next=lines[i+1]&&!findDates(lines[i+1]).out.length?cleanTitle(lines[i+1],[]):'';title=letters(prev)>=3?prev:letters(next)>=3?next:''}
+  let time=tm?tm.t:'';if(!time&&lines[i+1]){const n=findDates(lines[i+1]);if(!n.out.length){const t2=findTime(n.s,[]);if(t2&&letters(lines[i+1])<4)time=t2.t}}
+  out.forEach(o=>res.push({title:(title||'Recordatorio').slice(0,120),date:o.date,time,src}));
+ });
+ return res;
+}
+$('#fFile').addEventListener('change',async e=>{
+ const files=[...e.target.files];if(!files.length)return;
+ fShow('fWork');fBase=0;fSpan=0;fProg('Preparando el lector…',0);
+ let w;try{w=await getOcr()}catch(err){fShow('fStart');setStatus('No se pudo cargar el lector de imágenes. Conéctate a internet la primera vez e inténtalo de nuevo.');return}
+ let raw='';fFound=[];
+ for(let i=0;i<files.length;i++){
+  fBase=i/files.length;fSpan=1/files.length;fProg(`Leyendo imagen ${i+1} de ${files.length}…`,0);
+  try{const c=await prep(files[i]);const r=await w.recognize(c);raw+=(files.length>1?`— ${files[i].name} —\n`:'')+r.data.text+'\n';fFound.push(...parseText(r.data.text,files[i].name))}
+  catch(err){raw+=`— ${files[i].name}: no se pudo leer —\n`}
+ }
+ const seen=new Set();fFound=fFound.filter(f=>{const k=f.date+'|'+norm(f.title);return !seen.has(k)&&seen.add(k)}).sort((a,b)=>a.date.localeCompare(b.date));
+ $('#fRaw').textContent=raw.trim()||'(no se encontró texto)';
+ renderFound();fShow('fRes');
+});
+function renderFound(){
+ $('#fInfo').textContent=fFound.length?`Encontré ${fFound.length} fecha(s). Revisa y corrige antes de añadir:`:'No encontré fechas en las imágenes. Prueba con una imagen más nítida o abre "Ver el texto que se leyó".';
+ $('#fList').innerHTML=fFound.map((f,i)=>`<div class="frow" data-i="${i}"><input type="checkbox" checked aria-label="Incluir"><input type="text" class="ft" value="${esc(f.title)}" aria-label="Título"><input type="date" value="${f.date}" aria-label="Fecha"><input type="time" value="${f.time}" aria-label="Hora"></div>`).join('');
+ $('#fGo').disabled=!fFound.length;
+}
+$('#fList').addEventListener('change',e=>{const r=e.target.closest('.frow');if(r&&e.target.type==='checkbox')r.classList.toggle('off',!e.target.checked)});
+$('#fGo').onclick=()=>{
+ const al=+$('#fAlert').value,dt=$('#fTime').value;let n=0,first=null;const touched=[];
+ $('#fList').querySelectorAll('.frow').forEach(r=>{
+  const [cb,ti,da,tm]=r.querySelectorAll('input');if(!cb.checked||!da.value||!ti.value.trim())return;
+  const title=ti.value.trim().slice(0,120),id='f'+hash(norm(title)+'|'+da.value);
+  const old=items[id];
+  const ev={...(old||{}),id,kind:'ev',title,date:da.value,time:tm.value||dt,cat:pCat(title),alert:al,repeat:'',notes:old?old.notes||'':'',src:'imagen',at:old?old.at:Date.now(),upd:Date.now()};
+  items[id]=ev;pending[id]='set';touched.push(id);n++;if(!first||ev.date<first)first=ev.date;
+ });
+ if(!n)return;persist();foto.close();cur=first;location.hash='mes';render();
+ (async()=>{for(const id of touched)await push(id)})();askNotif();
+ toastInfo(`Listo: ${n} cita(s) añadidas desde imágenes, con su alerta.`);
+};
+
+$('#fotoBtn').onclick=openFoto;
 /* ---------- arranque ---------- */
 render();check();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

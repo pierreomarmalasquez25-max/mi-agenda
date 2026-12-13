@@ -154,23 +154,30 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 .mini .g button.today{background:var(--ink);color:var(--paper)}
 .mini .g button.past{opacity:.45}
 .mini .cnt{font-size:13px;color:var(--soft)}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.yb{font:600 18px "Cormorant Garamond",serif;color:var(--gold);border-color:var(--gold)}
+#yp{width:min(460px,94vw)}
+.ypg{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.ypg button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font:600 20px "Cormorant Garamond",serif}
+.ypg button[aria-current]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ver{font-size:12px;color:var(--soft);margin-top:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
- <div class="brand"><b>Mi agenda</b><select id="yr" class="yrsel" aria-label="Año"></select></div>
+ <div class="brand"><b>Mi agenda</b></div>
  <nav id="nav" aria-label="Secciones">
   <a href="#ano">Año</a><a href="#mes">Mes</a><a href="#semana">Semana</a><a href="#dia">Día</a><a href="#listas">Listas</a><a href="#habitos">Hábitos</a>
  </nav>
- <button class="btn main" id="fotoBtn" type="button">Importar imágenes</button>
+ <div class="hbtns"><button class="btn yb" id="yrBtn" type="button" aria-haspopup="dialog">Año</button><button class="btn main" id="fotoBtn" type="button">Importar imágenes</button></div>
 </header>
 <div class="book">
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p>
+<p class="status" id="status"></p><p class="ver">Versión 5 · año, imágenes y Excel</p>
 </div>
 
 <dialog id="dlg">
@@ -246,6 +253,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
   </div>
  </form>
 </dialog>
+<dialog id="yp"><form method="dialog" style="padding:20px;display:grid;gap:14px"><h2>Elige el año</h2><div id="ypGrid" class="ypg"></div><div class="foot"><span></span><button type="button" class="btn" data-close>Cerrar</button></div></form></dialog>
 <div id="ring" aria-live="assertive"></div>
 
 <script>
@@ -311,7 +319,7 @@ function route(){const h=location.hash.slice(1);return ['ano','mes','semana','di
 function render(){
  const r=route(),d=pd(cur);
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+r));
- {const y0=2026,yy=d.getFullYear(),y1=Math.max(yy,new Date().getFullYear())+10;let o='';for(let y=Math.min(y0,yy);y<=y1;y++)o+=`<option ${y===yy?'selected':''}>${y}</option>`;$('#yr').innerHTML=o}
+ $('#yrBtn').textContent='Año '+d.getFullYear()+' ▾';
  $('#tabs').innerHTML=MES.map((m,i)=>`<button data-act="month" data-m="${i}" style="background:${TABC[i]}" ${i===d.getMonth()?'aria-current="true"':''} aria-label="${m}">${m.slice(0,3)}</button>`).join('');
  $('#view').innerHTML=({ano:vAno,mes:vMes,semana:vSemana,dia:vDia,listas:vListas,habitos:vHabitos})[r]();
 }
@@ -327,7 +335,9 @@ function vAno(){
  return `<div class="top"><h1>${y}${SPRIG}</h1><div class="ctrl"><button class="btn ic" data-act="shiftY" data-n="-1" aria-label="Año anterior" ${y<=2026?'disabled':''}>‹</button><button class="btn" data-act="goToday">Hoy</button><button class="btn ic" data-act="shiftY" data-n="1" aria-label="Año siguiente">›</button><button class="btn main" data-act="new">Nueva cita</button></div></div><div class="year">${months}</div>`;
 }
 function setYear(y){const d=pd(cur),m=d.getMonth(),n=new Date(y,m+1,0).getDate();cur=ymd(new Date(y,m,Math.min(d.getDate(),n)));render()}
-$('#yr').addEventListener('change',e=>setYear(+e.target.value));
+function openYP(){const yy=pd(cur).getFullYear(),y1=Math.max(yy,new Date().getFullYear())+14;let o='';for(let y=2026;y<=y1;y++)o+=`<button type="button" data-y="${y}" ${y===yy?'aria-current="true"':''}>${y}</button>`;$('#ypGrid').innerHTML=o;$('#yp').showModal()}
+$('#yrBtn').onclick=openYP;
+$('#yp').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){$('#yp').close();setYear(+b.dataset.y)}else if(e.target.closest('[data-close]')||e.target.id==='yp')$('#yp').close()});
 
 function chip(e,ds){const c=CATS[e.cat]||CATS.personal;return `<span class="chip" style="background:${c[1]}">${e.time?e.time+' ':''}${esc(e.title)}</span>`}
 
@@ -730,7 +740,7 @@ $('#fGo').onclick=()=>{
 $('#fotoBtn').onclick=openFoto;
 /* ---------- arranque ---------- */
 render();check();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!document.querySelector('dialog[open]')){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}
 (async()=>{
  if(!window.claude||!claude.use){dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};setStatus('Guardado en esta tableta. Funciona sin internet.');return}
  claude.use('downloads').then(x=>{dl=x}).catch(()=>{});

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mi agenda personal</title>
-<meta name="claude:search" content="Agenda personal digital con calendario mensual, vista semanal horizontal, vista diaria por horas, listas y seguimiento de hábitos. Cada cita puede tener una alerta que suena y avisa en pantalla, y se puede exportar al calendario del teléfono. Estilo de planificador de papel con pestañas de meses en tonos pastel y títulos caligráficos.">
+<meta name="claude:search" content="Agenda personal digital con calendario mensual, vista semanal horizontal, vista diaria por horas, listas y seguimiento de hábitos. Importa fechas desde un Excel y las convierte en citas con aviso. Cada cita puede tener una alerta que suena y avisa en pantalla, y se puede exportar al calendario del teléfono. Estilo de planificador de papel con pestañas de meses en tonos pastel y títulos caligráficos.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f7eef0">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -131,6 +131,12 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}}
 .note{font-size:13px;color:var(--soft);margin:8px 0 0}
 .status{font-size:13px;color:var(--soft)}
+.prev{border-collapse:collapse;font-size:13px;width:100%;margin-top:6px}
+.prev th,.prev td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:start;white-space:nowrap}
+.prev th{color:var(--soft);font-weight:600}
+.prev tr.bad td{color:#b4384f}
+#imp form{max-height:90vh;overflow:auto}
+#imp{width:min(680px,94vw)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -141,6 +147,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
  <nav id="nav" aria-label="Secciones">
   <a href="#mes">Mes</a><a href="#semana">Semana</a><a href="#dia">Día</a><a href="#listas">Listas</a><a href="#habitos">Hábitos</a>
  </nav>
+ <button class="btn" id="impBtn" type="button">Importar Excel</button>
 </header>
 <div class="book">
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
@@ -170,6 +177,30 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
   <div class="foot">
    <div><button type="button" class="btn del" id="delEv">Eliminar</button><button type="button" class="btn" id="icsEv">Al calendario del teléfono</button></div>
    <div><button type="button" class="btn" id="cancelEv">Cancelar</button><button class="btn main" value="ok">Guardar</button></div>
+  </div>
+ </form>
+</dialog>
+<dialog id="imp">
+ <form id="impf" method="dialog">
+  <h2>Importar fechas desde Excel</h2>
+  <div id="impStart">
+   <p style="margin:0 0 10px">Elige un archivo de Excel (.xlsx, .xls o .csv) con una columna de <b>fecha</b> y otra de <b>título</b>. Si tiene columnas de hora, aviso, categoría o notas, también se usan. Cada fila se vuelve una cita con alerta.</p>
+   <p class="note" style="margin:0 0 12px">Si vuelves a importar el mismo archivo después de cambiarlo, la agenda se actualiza sin repetir citas.</p>
+   <div class="foot"><button type="button" class="btn" id="tplBtn">Descargar plantilla</button><div><button type="button" class="btn" data-close>Cancelar</button><label class="btn main" style="display:inline-flex;align-items:center;color:var(--paper);cursor:pointer">Elegir archivo<input type="file" id="impFile" accept=".xlsx,.xls,.xlsm,.ods,.csv" class="sr"></label></div></div>
+  </div>
+  <div id="impMap" hidden>
+   <p class="when" id="impInfo"></p>
+   <div class="g2" id="impSel"></div>
+   <div class="g2">
+    <label>Aviso si la fila no dice nada<select id="impAlert">
+     <option value="-1">Sin alerta</option><option value="0">A la hora</option><option value="15">15 min antes</option><option value="30">30 min antes</option><option value="60">1 hora antes</option><option value="1440" selected>1 día antes</option><option value="2880">2 días antes</option><option value="10080">1 semana antes</option>
+    </select></label>
+    <label>Hora si la fila no tiene<input type="time" id="impTime" value="09:00"></label>
+   </div>
+   <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="impReplace" checked> Quitar las citas de este archivo que ya no estén en él</label>
+   <div class="scroll"><table class="prev" id="impPrev"></table></div>
+   <p class="note" id="impWarn"></p>
+   <div class="foot"><button type="button" class="btn" id="impBack">Otro archivo</button><div><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn main" id="impGo">Importar</button></div></div>
   </div>
  </form>
 </dialog>
@@ -421,6 +452,123 @@ async function exportIcs(e){
  if(!dl)return;
  try{await dl.save({filename:(e.title.replace(/[^\w\sáéíóúñ-]/gi,'').trim()||'cita')+'.ics',data:new Blob([icsText(e)],{type:'text/calendar'})})}catch(err){setStatus('No se descargó el archivo del calendario.')}
 }
+
+const XLSX_SRC='xlsx.full.min.js';
+/* ---------- importar Excel ---------- */
+const imp=$('#imp');
+let XL=null,wb=null,impName='',impRows=[],impHdr=[];
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+function loadXL(){if(window.XLSX)return Promise.resolve(window.XLSX);if(XL)return XL;XL=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=XLSX_SRC;s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;ko(new Error('xlsx'))};document.head.append(s)});return XL}
+const FIELDS=[['title','Título',/titulo|evento|asunto|actividad|descripcion|tarea|nombre|concepto|detalle|cita|pendiente/],['date','Fecha',/fecha|^dia$|vencimiento|vence|date|limite/],['time','Hora',/hora|time|horario/],['alert','Aviso',/aviso|alerta|recordatorio|alarma|avisar/],['cat','Categoría',/categoria|tipo|clase/],['notes','Notas',/nota|observacion|comentario|lugar|detalle adicional/]];
+const MESN=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function pDate(v){
+ if(v==null||v==='')return null;
+ if(typeof v==='number'&&v>59&&v<100000){const c=XLSX.SSF.parse_date_code(v);if(!c)return null;const t=v%1?pad(c.H)+':'+pad(c.M):'';return{d:c.y+'-'+pad(c.m)+'-'+pad(c.d),t}}
+ if(v instanceof Date&&!isNaN(v))return{d:ymd(v),t:''};
+ let s=norm(v).replace(/\s+de\s+|\s+del\s+/g,' ');let m;
+ const tm=s.match(/(\d{1,2})[:.h](\d{2})/);const t=tm?pad(+tm[1])+':'+tm[2]:'';
+ const yy=y=>{y=+y;return y<100?2000+y:y};
+ if(m=s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))return ok(+m[1],+m[2],+m[3],t);
+ if(m=s.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/))return ok(yy(m[3]),+m[2],+m[1],t);
+ if(m=s.match(/(\d{1,2})[\s.-]+([a-z]{3,})[\s.,-]+(\d{2,4})/)){const i=MESN.indexOf(m[2].slice(0,3));if(i>=0)return ok(yy(m[3]),i+1,+m[1],t)}
+ if(m=s.match(/(\d{1,2})[\s.-]+([a-z]{3,})/)){const i=MESN.indexOf(m[2].slice(0,3));if(i>=0)return ok(new Date().getFullYear(),i+1,+m[1],t)}
+ return null;
+ function ok(y,mo,d,t){if(mo<1||mo>12||d<1||d>31)return null;const x=new Date(y,mo-1,d);if(x.getMonth()!==mo-1)return null;return{d:ymd(x),t}}
+}
+function pTime(v){
+ if(v==null||v==='')return '';
+ if(typeof v==='number'){const f=v%1||(v<1?v:0);if(v>=1&&v<24&&v%1===0)return pad(v)+':00';const mins=Math.round(f*1440);return pad(Math.floor(mins/60)%24)+':'+pad(mins%60)}
+ const s=norm(v);const m=s.match(/(\d{1,2})(?:[:.h](\d{2}))?\s*(a\.?\s?m|p\.?\s?m)?/);if(!m)return '';
+ let h=+m[1];const mi=m[2]?+m[2]:0;if(m[3]&&m[3][0]==='p'&&h<12)h+=12;if(m[3]&&m[3][0]==='a'&&h===12)h=0;if(h>23||mi>59)return '';return pad(h)+':'+pad(mi);
+}
+function pAlert(v,def){
+ if(v==null||v==='')return def;
+ if(typeof v==='number')return v<0?-1:Math.round(v);
+ const s=norm(v);if(/^(no|ninguna|sin)/.test(s))return -1;
+ const m=s.match(/(\d+(?:[.,]\d+)?)\s*(min|h|hora|d|dia|sem|semana)?/);
+ if(!m)return /si|yes|x/.test(s)?def:def;
+ const n=parseFloat(m[1].replace(',','.')),u=m[2]||'min';
+ return Math.round(n*(u.startsWith('sem')?10080:u.startsWith('d')?1440:u.startsWith('h')?60:1));
+}
+function pCat(v){const s=norm(v);if(!s)return 'cita';if(/pago|factura|cuota|recibo|deuda|banco|impuesto/.test(s))return 'pago';if(/trabajo|reunion|oficina|cliente|proyecto|entrega/.test(s))return 'trabajo';if(/salud|medic|doctor|dentista|clinica|hospital/.test(s))return 'salud';if(/fiesta|cumple|evento|boda|celebr/.test(s))return 'fiesta';if(/personal|familia|casa/.test(s))return 'personal';for(const k in CATS)if(s.startsWith(k.slice(0,4)))return k;return 'cita'}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+
+function openImp(){$('#impStart').hidden=false;$('#impMap').hidden=true;$('#impFile').value='';imp.showModal()}
+imp.addEventListener('click',e=>{if(e.target.closest('[data-close]'))imp.close()});
+$('#impBack').onclick=()=>{$('#impStart').hidden=false;$('#impMap').hidden=true;$('#impFile').value=''};
+$('#impFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ let X;try{X=await loadXL()}catch(err){setStatus('No se pudo cargar el lector de Excel. Revisa tu conexión e inténtalo de nuevo.');return}
+ try{wb=X.read(await file.arrayBuffer(),{type:'array'})}catch(err){$('#impWarn').textContent='';alertMsg('No pude leer ese archivo. ¿Es un Excel (.xlsx, .xls) o .csv?');return}
+ impName=file.name;
+ pickSheet(wb.SheetNames[0]);
+ $('#impStart').hidden=true;$('#impMap').hidden=false;
+});
+function alertMsg(t){setStatus(t);$('#impInfo').textContent=t}
+function pickSheet(name){
+ const ws=wb.Sheets[name];
+ const all=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}).filter(r=>r.some(c=>c!==''));
+ let hi=all.findIndex((r,i)=>i<10&&r.filter(c=>typeof c==='string'&&c.trim()&&!pDate(c)).length>=2);if(hi<0)hi=0;
+ impHdr=(all[hi]||[]).map((h,i)=>String(h||'').trim()||'Columna '+(i+1));
+ impRows=all.slice(hi+1);
+ const used=new Set(),guess={};
+ for(const [k,,re] of FIELDS){const i=impHdr.findIndex((h,j)=>!used.has(j)&&re.test(norm(h)));if(i>=0){guess[k]=i;used.add(i)}}
+ if(guess.date==null){const i=impHdr.findIndex((_,j)=>!used.has(j)&&impRows.slice(0,10).filter(r=>pDate(r[j])).length>=Math.min(3,impRows.length));if(i>=0){guess.date=i;used.add(i)}}
+ if(guess.title==null){const i=impHdr.findIndex((_,j)=>!used.has(j)&&impRows.slice(0,10).some(r=>typeof r[j]==='string'&&r[j].trim()&&!pDate(r[j])));if(i>=0){guess.title=i;used.add(i)}}
+ const opts=sel=>'<option value="">— ninguna —</option>'+impHdr.map((h,i)=>`<option value="${i}" ${sel===i?'selected':''}>${esc(h)}</option>`).join('');
+ $('#impSel').innerHTML=(wb.SheetNames.length>1?`<label>Hoja<select id="impSheet">${wb.SheetNames.map(n=>`<option ${n===name?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:'')+FIELDS.map(([k,l])=>`<label>Columna de ${l.toLowerCase()}${k==='title'||k==='date'?' *':''}<select data-f="${k}">${opts(guess[k])}</select></label>`).join('');
+ const sh=$('#impSheet');if(sh)sh.onchange=()=>pickSheet(sh.value);
+ $('#impSel').querySelectorAll('select[data-f]').forEach(s=>s.onchange=preview);
+ preview();
+}
+function mapping(){const m={};$('#impSel').querySelectorAll('select[data-f]').forEach(s=>{m[s.dataset.f]=s.value===''?null:+s.value});return m}
+function build(){
+ const m=mapping(),def=+$('#impAlert').value,dt=$('#impTime').value||'';
+ const out=[],bad=[];
+ impRows.forEach((r,i)=>{
+  const title=m.title!=null?String(r[m.title]??'').trim():'';
+  const dd=m.date!=null?pDate(r[m.date]):null;
+  if(!title||!dd){if(title||(m.date!=null&&r[m.date]!==''))bad.push(i);return}
+  const time=(m.time!=null&&pTime(r[m.time]))||dd.t||dt;
+  const ev={kind:'ev',title:title.slice(0,120),date:dd.d,time,cat:m.cat!=null?pCat(r[m.cat]):'cita',alert:m.alert!=null?pAlert(r[m.alert],def):def,repeat:'',notes:m.notes!=null?String(r[m.notes]??'').slice(0,1000):'',src:impName};
+  ev.id='x'+hash(norm(impName)+'|'+norm(title)+'|'+ev.date);
+  out.push(ev);
+ });
+ const seen=new Set();return{evs:out.filter(e=>!seen.has(e.id)&&seen.add(e.id)),bad};
+}
+function preview(){
+ const m=mapping(),{evs,bad}=build();
+ $('#impInfo').textContent=`${impName} · ${impRows.length} filas · ${evs.length} citas listas para importar`;
+ const fmtA=a=>a<0?'Sin alerta':a===0?'A la hora':a%1440===0?(a===1440?'1 día antes':a/1440+' días antes'):a%60===0?a/60+' h antes':a+' min antes';
+ $('#impPrev').innerHTML='<tr><th>Fecha</th><th>Hora</th><th>Título</th><th>Aviso</th></tr>'+evs.slice(0,6).map(e=>{const x=pd(e.date);return `<tr><td>${x.getDate()} ${MES[x.getMonth()].slice(0,3).toLowerCase()} ${x.getFullYear()}</td><td>${e.time||'—'}</td><td>${esc(e.title)}</td><td>${fmtA(e.alert)}</td></tr>`}).join('')+(evs.length>6?`<tr><td colspan="4" class="when">y ${evs.length-6} más…</td></tr>`:'');
+ $('#impWarn').textContent=(m.title==null||m.date==null)?'Elige qué columna tiene la fecha y cuál el título.':bad.length?`${bad.length} fila(s) no tienen una fecha que entienda y no se importarán.`:'';
+ $('#impGo').disabled=!evs.length;
+}
+['#impAlert','#impTime'].forEach(s=>$(s).addEventListener('change',preview));
+$('#impGo').onclick=()=>{
+ const {evs}=build();if(!evs.length)return;
+ const ids=new Set(evs.map(e=>e.id));let add=0,upd=0,del=0;
+ const touched=[];
+ for(const e of evs){const old=items[e.id];if(old){upd++;e.doneOn=old.doneOn;e.at=old.at;if(old.date!==e.date||old.time!==e.time||old.alert!==e.alert)Object.keys(fired).forEach(k=>{if(k.startsWith(e.id+'|'))delete fired[k]})}else{add++;e.at=Date.now()}e.upd=Date.now();items[e.id]=e;pending[e.id]='set';touched.push(e.id)}
+ if($('#impReplace').checked)for(const it of Object.values(items))if(it.kind==='ev'&&it.src===impName&&!ids.has(it.id)){delete items[it.id];pending[it.id]='del';touched.push(it.id);del++}
+ persist();imp.close();
+ const first=evs.map(e=>e.date).filter(d=>d>=today()).sort()[0]||evs[0].date;cur=first;location.hash='mes';render();
+ (async()=>{for(const id of touched)await push(id)})();
+ askNotif();
+ toastInfo(`Listo: ${add} citas nuevas${upd?`, ${upd} actualizadas`:''}${del?`, ${del} quitadas`:''} desde ${impName}.`);
+};
+function toastInfo(t){const x=document.createElement('div');x.className='toast';x.innerHTML=BELL.replace('16','26').replace('16','26')+'<b>Excel importado</b><span></span><div class="tb"><button>Entendido</button></div>';x.querySelector('span').textContent=t;x.querySelector('button').onclick=()=>x.remove();$('#ring').append(x);setTimeout(()=>x.remove(),9000)}
+$('#impBtn').onclick=openImp;
+$('#tplBtn').onclick=async()=>{
+ let X;try{X=await loadXL()}catch(err){setStatus('No se pudo cargar el lector de Excel.');return}
+ const t=new Date(),f=n=>{const x=addD(t,n);return pad(x.getDate())+'/'+pad(x.getMonth()+1)+'/'+x.getFullYear()};
+ const ws=X.utils.aoa_to_sheet([['Fecha','Hora','Título','Aviso','Categoría','Notas'],[f(2),'10:00','Cita con el dentista','1 hora','Salud','Llevar radiografías'],[f(5),'','Pago de la luz','1 día','Pago',''],[f(9),'19:30','Cumpleaños de mamá','2 días','Fiesta','Comprar regalo'],[f(12),'08:30','Reunión de trabajo','30 min','Trabajo','']]);
+ ws['!cols']=[{wch:12},{wch:8},{wch:28},{wch:10},{wch:12},{wch:26}];
+ const b=X.utils.book_new();X.utils.book_append_sheet(b,ws,'Agenda');
+ const data=new Blob([X.write(b,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ if(!dl){setStatus('Tu navegador no permite descargar aquí.');return}
+ try{await dl.save({filename:'plantilla-agenda.xlsx',data})}catch(err){setStatus('No se descargó la plantilla.')}
+};
 
 /* ---------- arranque ---------- */
 render();check();

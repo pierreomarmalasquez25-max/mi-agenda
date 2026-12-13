@@ -144,6 +144,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 .frow input[type=text],.frow input[type=date],.frow input[type=time]{min-height:40px;padding:6px 8px}
 @media(max-width:600px){.frow{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr)}.frow .ft{grid-column:2/-1}}
 .frow.off{opacity:.45}
+.frow.warn input[type=date]{border-color:#c94a5e;background:color-mix(in srgb,#c94a5e 14%,var(--paper))}
 .yrsel{width:auto;font:600 22px "Cormorant Garamond",serif;color:var(--gold);border:0;background:none;min-height:44px;padding:0 4px;cursor:pointer}
 .year{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px 22px}
 .mini h2{margin:0 0 4px}.mini h2 button{border:0;background:none;font:inherit;padding:0;min-height:36px;color:inherit;cursor:pointer}
@@ -177,7 +178,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p class="ver">Versión 5 · año, imágenes y Excel</p>
+<p class="status" id="status"></p><p class="ver">Versión 6 · año, imágenes, tablas y Excel</p>
 </div>
 
 <dialog id="dlg">
@@ -243,7 +244,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
   </div>
   <div id="fRes" hidden>
    <p class="when" id="fInfo"></p>
-   <div id="fList" class="flist"></div>
+   <div id="fTabs" style="display:grid;gap:10px;margin:8px 0"></div><div id="fList" class="flist"></div>
    <div class="g2">
     <label>Alerta para todas<select id="fAlert"><option value="1440" selected>1 día antes</option><option value="2880">2 días antes</option><option value="60">1 hora antes</option><option value="0">A la hora</option><option value="-1">Sin alerta</option></select></label>
     <label>Hora si no aparece<input type="time" id="fTime" value="09:00"></label>
@@ -637,7 +638,72 @@ $('#tplBtn').onclick=async()=>{
 };
 
 /* ---------- importar imágenes (OCR en el dispositivo) ---------- */
-const foto=$('#foto');let ocrW=null,ocrP=null,fFound=[];
+let fShown=[];
+/* ---------- tablas tipo cronograma ---------- */
+const ABR=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function lev(a,b){const m=a.length,n=b.length;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
+function monTok(t){
+ const s=norm(t).replace(/[^a-z]/g,'');if(s.length<3)return null;
+ const full=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+ let i=ABR.indexOf(s.slice(0,3));if(s==='set'||s.startsWith('setiem'))i=8;
+ if(i>=0&&(s.length===3||full[i].startsWith(s)||(i===8&&/^set/.test(s))))return{m:i,exact:true};
+ if(s.length<=4){let best=-1,bd=9,tie=false;ABR.concat(['set']).forEach((a,k)=>{const d=lev(s.slice(0,3),a);if(d<bd){bd=d;best=k>11?8:k;tie=false}else if(d===bd&&(k>11?8:k)!==best)tie=true});if(bd<=1&&!tie)return{m:best,exact:false};return null}
+ let best=-1,bd=9;full.forEach((f,k)=>{const d=lev(s,f);if(d<bd){bd=d;best=k}});if(bd<=(s.length>6?2:1))return{m:best,exact:false,full:true};return null;
+}
+function rowLabelMonth(t){const s=norm(t).replace(/[^a-z]/g,'');if(s.length<4)return -1;const full=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];let best=-1,bd=9;full.forEach((f,k)=>{const d=Math.min(lev(s,f),k===8?lev(s,'septiembre'):9);if(d<bd){bd=d;best=k}});return bd<=(s.length>6?2:1)?best:-1}
+function tableParse(words,text){
+ const W=words.map(w=>({t:w.text,x0:w.bbox.x0,y0:w.bbox.y0,x1:w.bbox.x1,y1:w.bbox.y1,c:w.confidence})).map(w=>({...w,xc:(w.x0+w.x1)/2,yc:(w.y0+w.y1)/2,h:w.y1-w.y0,w:w.x1-w.x0}));
+ const nums=W.filter(w=>/^\d{1,2}$/.test(w.t)&&+w.t>=1&&+w.t<=31);
+ const mons=W.map(w=>({...w,mm:monTok(w.t)})).filter(w=>w.mm&&!w.mm.full);
+ if(nums.length<6||mons.length<4)return null;
+ // emparejar número con mes (debajo o a la derecha)
+ for(const n of nums){let best=null,bd=1e9;for(const m of mons){const below=m.y0>=n.y0+n.h*0.4&&m.y0<=n.y1+n.h*1.6&&Math.abs(m.xc-n.xc)<Math.max(n.w,m.w)*1.1;const right=Math.abs(m.yc-n.yc)<n.h*0.6&&m.x0>n.x1-2&&m.x0-n.x1<n.h*1.5;if(below||right){const d=Math.abs(m.xc-n.xc)+Math.abs(m.yc-n.yc);if(d<bd){bd=d;best=m}}}n.mon=best}
+ // filas
+ const sorted=[...nums].sort((a,b)=>a.yc-b.yc);const rows=[];
+ for(const n of sorted){const r=rows[rows.length-1];if(r&&Math.abs(n.yc-r.yc)<n.h*0.6){r.cells.push(n);r.yc=(r.yc*(r.cells.length-1)+n.yc)/r.cells.length}else rows.push({yc:n.yc,cells:[n]})}
+ const good=rows.filter(r=>r.cells.length>=2&&r.cells.filter(c=>c.mon).length>=r.cells.length/2);
+ if(good.length<3)return null;
+ // columnas
+ const xs=good.flatMap(r=>r.cells.map(c=>c.xc)).sort((a,b)=>a-b),mw=good[0].cells.reduce((s,c)=>s+Math.max(c.w,c.mon?c.mon.w:0),0)/good[0].cells.length;
+ const cols=[];for(const x of xs){const c=cols[cols.length-1];if(c&&x-c.max<mw*1.2){c.max=x;c.xs.push(x)}else cols.push({min:x,max:x,xs:[x]})}
+ cols.forEach(c=>{c.xc=c.xs.reduce((a,b)=>a+b,0)/c.xs.length});
+ const usable=cols.filter(c=>c.xs.length>=good.length/2);if(usable.length<1)return null;
+ const colOf=x=>{let bi=-1,bd=1e9;usable.forEach((c,i)=>{const d=Math.abs(c.xc-x);if(d<bd){bd=d;bi=i}});return bd<mw*1.5?bi:-1};
+ const top=Math.min(...good[0].cells.map(c=>c.y0)),pitch=good.length>1?(good[good.length-1].yc-good[0].yc)/(good.length-1):good[0].cells[0].h*3;
+ const leftX=Math.min(...usable.map(c=>c.min))-mw;
+ // etiquetas de columna
+ const colW=usable.length>1?(usable[usable.length-1].xc-usable[0].xc)/(usable.length-1):mw*2;
+ const labels=usable.map((c,i)=>{const ws=W.filter(w=>w.yc<top-2&&w.yc>top-pitch*1.25&&Math.abs(w.xc-c.xc)<colW*0.55&&w.w<colW*1.6&&!/^[|.,]$/.test(w.t)).sort((a,b)=>Math.abs(a.yc-b.yc)<a.h*0.5?a.x0-b.x0:a.yc-b.yc);let raw=ws.map(w=>w.t).join(' ').trim();const dg=raw.match(/\d\s*y\s*\d|\d/);let txt=dg&&raw.replace(/[^a-z]/gi,'').length<=3?dg[0].replace(/\s*y\s*/,' y '):raw;const pm=txt.match(/^(\d) y (\d)$/);if(pm&&+pm[2]!==+pm[1]+1&&+pm[1]<9)txt=pm[1]+' y '+(+pm[1]+1);return{raw,txt}});
+ // año base
+ const yrs=(text.match(/\b20\d\d\b/g)||[]).map(Number).filter(y=>Math.abs(y-new Date().getFullYear())<=3);const cnt={};yrs.forEach(y=>cnt[y]=(cnt[y]||0)+1);
+ const base=yrs.length?+Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0]:null;
+ // filas: etiqueta, mes mayoritario, días
+ let prevM=-1,roll=0;
+ const outRows=good.map(r=>{
+  const band=[Math.min(...r.cells.map(c=>c.y0))-pitch*0.3,Math.max(...r.cells.map(c=>c.mon?c.mon.y1:c.y1))+pitch*0.3];
+  const lw=W.filter(w=>w.x1<leftX+mw*0.5&&w.yc>band[0]&&w.yc<band[1]&&/[a-z]{3}/i.test(norm(w.t)));
+  let period=-1,label='';for(const w of lw){const k=rowLabelMonth(w.t);if(k>=0){period=k;label=MESL[k][0].toUpperCase()+MESL[k].slice(1);break}}
+  if(!label)label=lw.map(w=>w.t).join(' ');
+  const vote={};r.cells.forEach(c=>{if(c.mon)vote[c.mon.mm.m]=(vote[c.mon.mm.m]||0)+(c.mon.mm.exact?2:1)});
+  const maj=+(Object.entries(vote).sort((a,b)=>b[1]-a[1])[0]||[-1])[0];
+  const cells=Array(usable.length).fill(null);
+  r.cells.forEach(c=>{const k=colOf(c.xc);if(k<0)return;let m=c.mon&&c.mon.mm.exact?c.mon.mm.m:maj;cells[k]={d:+c.t,m,flag:!c.mon||!c.mon.mm.exact&&c.mon.mm.m!==maj?'mes':''}});
+  // corregir días fuera de orden
+  for(let k=0;k<cells.length;k++){const c=cells[k];if(!c)continue;const p=cells.slice(0,k).reverse().find(Boolean),n=cells.slice(k+1).find(Boolean);
+   const pv=p?p.d+(p.m!==c.m?-40:0):-1,nv=n?n.d+(n.m!==c.m?40:0):99;
+   if(c.d<=pv||c.d>=nv){const cand=[10+c.d,20+c.d,c.d%10+10,c.d%10+20].filter(v=>v<=31&&v>pv&&v<nv);if(cand.length===1){c.d=cand[0];c.flag='día'}else if(p&&c.d<pv&&(!n||n.d>pv+1)){c.d=pv+1;c.flag='día'}else c.flag='día'}}
+  // año
+  const m0=maj>=0?maj:(cells.find(Boolean)||{}).m;
+  let y=base;
+  if(y!=null&&period>=0&&m0>=0&&m0<period)y=base+1;
+  if(y!=null&&period<0){if(prevM>=0&&m0<prevM)roll++;y=base+roll}
+  prevM=m0;
+  return{label,period,cells:cells.map(c=>c&&c.m>=0?{...c,date:mkDate(y,c.m,c.d)}:null)};
+ });
+ return{cols:labels,rows:outRows,base};
+}
+
+const foto=$('#foto');let ocrW=null,ocrP=null,fFound=[],fTables=[];
 const fShow=s=>['fStart','fWork','fRes'].forEach(x=>$('#'+x).hidden=x!==s);
 function openFoto(){fShow('fStart');$('#fFile').value='';foto.showModal()}
 foto.addEventListener('click',e=>{if(e.target.closest('[data-close]'))foto.close()});
@@ -659,8 +725,8 @@ function getOcr(){
 }
 async function prep(file){
  const bmp=await createImageBitmap(file);
- const k=Math.min(1,2400/Math.max(bmp.width,bmp.height)),up=Math.max(bmp.width,bmp.height)<1000?2:1;
- const c=document.createElement('canvas');c.width=Math.round(bmp.width*k*up);c.height=Math.round(bmp.height*k*up);
+ const mx=Math.max(bmp.width,bmp.height),k=mx<1800?Math.min(3,1800/mx):Math.min(1,2400/mx);
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
  const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.4)';g.drawImage(bmp,0,0,c.width,c.height);return c;
 }
 const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -707,21 +773,31 @@ $('#fFile').addEventListener('change',async e=>{
  const files=[...e.target.files];if(!files.length)return;
  fShow('fWork');fBase=0;fSpan=0;fProg('Preparando el lector…',0);
  let w;try{w=await getOcr()}catch(err){fShow('fStart');setStatus('No se pudo cargar el lector de imágenes. Conéctate a internet la primera vez e inténtalo de nuevo.');return}
- let raw='';fFound=[];
+ let raw='';fFound=[];fTables=[];
  for(let i=0;i<files.length;i++){
   fBase=i/files.length;fSpan=1/files.length;fProg(`Leyendo imagen ${i+1} de ${files.length}…`,0);
-  try{const c=await prep(files[i]);const r=await w.recognize(c);raw+=(files.length>1?`— ${files[i].name} —\n`:'')+r.data.text+'\n';fFound.push(...parseText(r.data.text,files[i].name))}
+  try{const c=await prep(files[i]);const r=await w.recognize(c,{},{text:true,blocks:true});raw+=(files.length>1?`— ${files[i].name} —\n`:'')+r.data.text+'\n';
+   const words=[];for(const bl of r.data.blocks||[])for(const pa of bl.paragraphs||[])for(const li of pa.lines||[])for(const wd of li.words||[])words.push(wd);
+   let tb=null;try{tb=tableParse(words,r.data.text)}catch(err){}
+   if(tb&&tb.rows.length>=3){let saved='';try{saved=localStorage.getItem('agenda.col')||''}catch(x){}const ci=Math.max(0,tb.cols.findIndex(c=>c.txt===saved));fTables.push({name:files[i].name,tb,col:saved&&tb.cols.some(c=>c.txt===saved)?ci:-1,title:/sunat|ruc|declarac|obligacion/i.test(r.data.text)?'Declaración SUNAT':'Vencimiento'})}
+   else fFound.push(...parseText(r.data.text,files[i].name))}
   catch(err){raw+=`— ${files[i].name}: no se pudo leer —\n`}
  }
  const seen=new Set();fFound=fFound.filter(f=>{const k=f.date+'|'+norm(f.title);return !seen.has(k)&&seen.add(k)}).sort((a,b)=>a.date.localeCompare(b.date));
  $('#fRaw').textContent=raw.trim()||'(no se encontró texto)';
  renderFound();fShow('fRes');
 });
+function tableItems(){const out=[];fTables.forEach((t,ti)=>{if(t.col<0)return;t.tb.rows.forEach(r=>{const c=r.cells[t.col];if(!c||!c.date)return;out.push({title:(t.title+(r.label?' – periodo '+r.label:'')).slice(0,120),date:c.date,time:'',src:t.name,flag:c.flag,tbl:ti})})});return out}
 function renderFound(){
- $('#fInfo').textContent=fFound.length?`Encontré ${fFound.length} fecha(s). Revisa y corrige antes de añadir:`:'No encontré fechas en las imágenes. Prueba con una imagen más nítida o abre "Ver el texto que se leyó".';
- $('#fList').innerHTML=fFound.map((f,i)=>`<div class="frow" data-i="${i}"><input type="checkbox" checked aria-label="Incluir"><input type="text" class="ft" value="${esc(f.title)}" aria-label="Título"><input type="date" value="${f.date}" aria-label="Fecha"><input type="time" value="${f.time}" aria-label="Hora"></div>`).join('');
- $('#fGo').disabled=!fFound.length;
+ $('#fTabs').innerHTML=fTables.map((t,i)=>`<div class="card" style="display:grid;gap:8px"><b>Encontré una tabla de ${t.tb.rows.length} filas y ${t.tb.cols.length} columnas${fTables.length>1?' en '+esc(t.name):''}.</b><div class="g2"><label>¿Cuál es tu columna?<select data-tc="${i}"><option value="-1">Elige tu columna…</option>${t.tb.cols.map((c,k)=>`<option value="${k}" ${k===t.col?'selected':''}>Columna ${k+1}: ${esc(c.txt||'(sin título)')}</option>`).join('')}</select></label><label>Nombre de las citas<input type="text" data-tt="${i}" value="${esc(t.title)}" maxlength="80"></label></div></div>`).join('');
+ const all=[...tableItems(),...fFound.filter(f=>!f.tbl)].sort((a,b)=>a.date.localeCompare(b.date));
+ const flagged=all.filter(f=>f.flag).length;
+ fShown=all;
+ $('#fInfo').textContent=fTables.some(t=>t.col<0)?'Elige tu columna para ver las fechas.':all.length?`Encontré ${all.length} fecha(s). Revisa y corrige antes de añadir.`+(flagged?` Las marcadas en rojo (${flagged}) no se leían bien en la imagen: confírmalas.`:''):'No encontré fechas en las imágenes. Prueba con una imagen más nítida o abre "Ver el texto que se leyó".';
+ $('#fList').innerHTML=all.map((f,i)=>`<div class="frow${f.flag?' warn':''}" data-i="${i}"><input type="checkbox" checked aria-label="Incluir"><input type="text" class="ft" value="${esc(f.title)}" aria-label="Título"><input type="date" value="${f.date}" aria-label="Fecha"><input type="time" value="${f.time}" aria-label="Hora"></div>`).join('');
+ $('#fGo').disabled=!all.length;
 }
+$('#fTabs').addEventListener('change',e=>{const t=e.target;if(t.dataset.tc!=null){const T=fTables[+t.dataset.tc];T.col=+t.value;if(T.col>=0)try{localStorage.setItem('agenda.col',T.tb.cols[T.col].txt)}catch(x){}renderFound()}else if(t.dataset.tt!=null){fTables[+t.dataset.tt].title=t.value.trim()||'Vencimiento';renderFound()}});
 $('#fList').addEventListener('change',e=>{const r=e.target.closest('.frow');if(r&&e.target.type==='checkbox')r.classList.toggle('off',!e.target.checked)});
 $('#fGo').onclick=()=>{
  const al=+$('#fAlert').value,dt=$('#fTime').value;let n=0,first=null;const touched=[];

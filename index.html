@@ -451,7 +451,7 @@ function ring(e,ds,start){
  x.onclick=ev=>{const k=ev.target.dataset.k;if(!k)return;if(k==='snooze'){fired[e.id+'|'+ds]=Date.now()+5*60000;persist()}x.remove()};
  $('#ring').append(x);chime();
  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(err){}
- try{if('Notification'in window&&Notification.permission==='granted'){const o={body:msg+(e.time?' · '+e.time:''),icon:'icon-192.png',tag:k0(e,ds)};if(navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(e.title,o)).catch(()=>{try{new Notification(e.title,o)}catch(x){}});else new Notification(e.title,o)}}catch(err){}
+ try{if('Notification'in window&&Notification.permission==='granted'){const o={body:msg+(e.time?' · '+e.time:''),icon:'icon-192.png',tag:k0(e,ds)};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(e.title,o)).catch(()=>{try{new Notification(e.title,o)}catch(x){}});else new Notification(e.title,o)}}catch(err){}
 }
 function check(){
  const now=Date.now();

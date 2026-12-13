@@ -144,15 +144,25 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 .frow input[type=text],.frow input[type=date],.frow input[type=time]{min-height:40px;padding:6px 8px}
 @media(max-width:600px){.frow{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr)}.frow .ft{grid-column:2/-1}}
 .frow.off{opacity:.45}
+.yrsel{width:auto;font:600 22px "Cormorant Garamond",serif;color:var(--gold);border:0;background:none;min-height:44px;padding:0 4px;cursor:pointer}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px 22px}
+.mini h2{margin:0 0 4px}.mini h2 button{border:0;background:none;font:inherit;padding:0;min-height:36px;color:inherit;cursor:pointer}
+.mini .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px}
+.mini .g span{color:var(--soft);font-size:11px;padding:2px 0}
+.mini .g button{border:0;background:none;aspect-ratio:1;border-radius:50%;font-size:13px;padding:0;position:relative}
+.mini .g button.has{background:var(--rose2);font-weight:700}
+.mini .g button.today{background:var(--ink);color:var(--paper)}
+.mini .g button.past{opacity:.45}
+.mini .cnt{font-size:13px;color:var(--soft)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
- <div class="brand"><b>Mi agenda</b><span id="yr"></span></div>
+ <div class="brand"><b>Mi agenda</b><select id="yr" class="yrsel" aria-label="Año"></select></div>
  <nav id="nav" aria-label="Secciones">
-  <a href="#mes">Mes</a><a href="#semana">Semana</a><a href="#dia">Día</a><a href="#listas">Listas</a><a href="#habitos">Hábitos</a>
+  <a href="#ano">Año</a><a href="#mes">Mes</a><a href="#semana">Semana</a><a href="#dia">Día</a><a href="#listas">Listas</a><a href="#habitos">Hábitos</a>
  </nav>
  <button class="btn main" id="fotoBtn" type="button">Importar imágenes</button>
 </header>
@@ -296,15 +306,28 @@ const today=()=>ymd(new Date());
 let cur=today();          // fecha seleccionada
 let list='pendientes';
 
-function route(){const h=location.hash.slice(1);return ['mes','semana','dia','listas','habitos'].includes(h)?h:'mes'}
+function route(){const h=location.hash.slice(1);return ['ano','mes','semana','dia','listas','habitos'].includes(h)?h:'mes'}
 
 function render(){
  const r=route(),d=pd(cur);
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+r));
- $('#yr').textContent=d.getFullYear();
+ {const y0=2026,yy=d.getFullYear(),y1=Math.max(yy,new Date().getFullYear())+10;let o='';for(let y=Math.min(y0,yy);y<=y1;y++)o+=`<option ${y===yy?'selected':''}>${y}</option>`;$('#yr').innerHTML=o}
  $('#tabs').innerHTML=MES.map((m,i)=>`<button data-act="month" data-m="${i}" style="background:${TABC[i]}" ${i===d.getMonth()?'aria-current="true"':''} aria-label="${m}">${m.slice(0,3)}</button>`).join('');
- $('#view').innerHTML=({mes:vMes,semana:vSemana,dia:vDia,listas:vListas,habitos:vHabitos})[r]();
+ $('#view').innerHTML=({ano:vAno,mes:vMes,semana:vSemana,dia:vDia,listas:vListas,habitos:vHabitos})[r]();
 }
+
+
+function vAno(){
+ const y=pd(cur).getFullYear(),td=today();
+ const months=MES.map((mn,m)=>{
+  const first=new Date(y,m,1),off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate();let cells='<span></span>'.repeat(off),cnt=0;
+  for(let d=1;d<=n;d++){const ds=y+'-'+pad(m+1)+'-'+pad(d),k=on(ds).length;cnt+=k;cells+=`<button class="${k?'has':''}${ds===td?' today':''}${ds<td?' past':''}" data-act="openDay" data-d="${ds}" aria-label="${d} de ${mn}${k?', '+k+' citas':''}">${d}</button>`}
+  return `<section class="mini"><h2><button data-act="month" data-m="${m}" style="color:inherit">${mn}</button></h2><div class="g">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}${cells}</div><p class="cnt">${cnt?cnt+(cnt===1?' cita':' citas'):'Sin citas'}</p></section>`;
+ }).join('');
+ return `<div class="top"><h1>${y}${SPRIG}</h1><div class="ctrl"><button class="btn ic" data-act="shiftY" data-n="-1" aria-label="Año anterior" ${y<=2026?'disabled':''}>‹</button><button class="btn" data-act="goToday">Hoy</button><button class="btn ic" data-act="shiftY" data-n="1" aria-label="Año siguiente">›</button><button class="btn main" data-act="new">Nueva cita</button></div></div><div class="year">${months}</div>`;
+}
+function setYear(y){const d=pd(cur),m=d.getMonth(),n=new Date(y,m+1,0).getDate();cur=ymd(new Date(y,m,Math.min(d.getDate(),n)));render()}
+$('#yr').addEventListener('change',e=>setYear(+e.target.value));
 
 function chip(e,ds){const c=CATS[e.cat]||CATS.personal;return `<span class="chip" style="background:${c[1]}">${e.time?e.time+' ':''}${esc(e.title)}</span>`}
 
@@ -414,6 +437,7 @@ document.addEventListener('click',ev=>{
  if(a==='openDay'){cur=ds;location.hash='dia';render()}
  else if(a==='month'){const d=pd(cur);cur=ymd(new Date(d.getFullYear(),+b.dataset.m,1));if(route()!=='habitos')location.hash='mes';render()}
  else if(a==='shiftM'){const d=pd(cur);cur=ymd(new Date(d.getFullYear(),d.getMonth()+ +b.dataset.n,1));render()}
+ else if(a==='shiftY')setYear(Math.max(2026,pd(cur).getFullYear()+ +b.dataset.n));
  else if(a==='shiftD'){cur=ymd(addD(pd(cur),+b.dataset.n));render()}
  else if(a==='goToday'){cur=today();render()}
  else if(a==='new')openEv(null,ds||cur,b.dataset.t);
@@ -431,7 +455,7 @@ document.addEventListener('submit',ev=>{
  if(ev.target.id==='addHab'){ev.preventDefault();const v=$('#hbx').value.trim();if(v){const n=Object.values(items).filter(i=>i.kind==='hb').length;save({id:uid(),kind:'hb',name:v,color:HCOL[n%HCOL.length],days:{},at:Date.now()});$('#hbx').focus()}}
 });
 addEventListener('hashchange',render);
-addEventListener('keydown',e=>{if(dlg.open||/input|textarea|select/i.test(e.target.tagName))return;const r=route(),k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight')return;const s=k==='ArrowLeft'?-1:1;if(r==='mes'||r==='habitos'){const d=pd(cur);cur=ymd(new Date(d.getFullYear(),d.getMonth()+s,1))}else cur=ymd(addD(pd(cur),s*(r==='semana'?7:1)));render()});
+addEventListener('keydown',e=>{if(dlg.open||/input|textarea|select/i.test(e.target.tagName))return;const r=route(),k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight')return;const s=k==='ArrowLeft'?-1:1;if(r==='ano'){setYear(Math.max(2026,pd(cur).getFullYear()+s));return}if(r==='mes'||r==='habitos'){const d=pd(cur);cur=ymd(new Date(d.getFullYear(),d.getMonth()+s,1))}else cur=ymd(addD(pd(cur),s*(r==='semana'?7:1)));render()});
 
 /* ---------- alertas ---------- */
 let actx=null;

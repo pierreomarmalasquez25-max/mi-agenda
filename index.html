@@ -181,7 +181,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p class="ver">Versión 7 · aviso ilustrado, año, imágenes y Excel</p>
+<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 8 · prueba de alerta, aviso ilustrado, año, imágenes y Excel</p>
 </div>
 
 <dialog id="dlg">
@@ -839,6 +839,12 @@ $('#fGo').onclick=()=>{
 };
 
 $('#fotoBtn').onclick=openFoto;
+$('#testBtn').onclick=async()=>{
+ unlockAudio();let perm='no';
+ try{if('Notification'in window){perm=Notification.permission;if(perm==='default')perm=await Notification.requestPermission()}}catch(e){}
+ $('#testMsg').textContent='La alerta de prueba sonará en 5 segundos…'+(perm==='granted'?' Puedes salir de la app para ver la notificación.':perm==='denied'?' (Las notificaciones están bloqueadas: actívalas en Ajustes de Android → Apps → Mi agenda → Notificaciones.)':'');
+ setTimeout(()=>{const n=new Date();n.setMinutes(n.getMinutes()+15);const t=pad(n.getHours())+':'+pad(n.getMinutes());ring({id:'prueba',title:'Prueba de alerta',time:t,cat:'cita',notes:'Así te avisará la agenda.'},today(),n.getTime());$('#testMsg').textContent=''},5000);
+};
 /* ---------- arranque ---------- */
 render();check();
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!document.querySelector('dialog[open]')){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}

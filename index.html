@@ -363,6 +363,8 @@ body[data-r=inicio] .wrap{padding-bottom:12px}
 .blim{object-fit:contain;border-radius:12px;box-shadow:0 4px 10px -6px #0004;background:var(--h0)}.cpl3.blim{border-radius:10px}.blst{object-fit:contain;border-radius:6px}
 .cover.bli{background-size:cover;background-position:center}.cover.bli::before,.hcov.bli::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--tint) 35%,transparent),color-mix(in srgb,var(--tint) 82%,transparent) 45%)}.hcov.bli{background-size:cover;background-position:center 30%}.hcov.bli .ttl{background:color-mix(in srgb,var(--tint) 88%,transparent)}
 .bhead{display:flex;justify-content:center;align-items:center;margin:0 0 10px;padding:8px;border-radius:16px;background:var(--h0);border:1px solid var(--hb)}.bhead img{display:block;max-width:100%;max-height:min(200px,32vh);object-fit:contain;border-radius:10px}
+.bhead.vert,.cover.bcal.vert{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}.bhead.vert img,.bcal.vert img{max-height:min(62vh,560px);max-width:100%}
+@media(min-width:1100px){#view.vlay{display:grid;grid-template-columns:minmax(220px,32%) minmax(0,1fr);column-gap:22px;align-items:start}#view.vlay>*{grid-column:2;min-width:0}#view.vlay>.vert{grid-column:1;grid-row:1 / span 60;position:sticky;top:12px;width:auto;margin:0}#view.vlay>.vert img{width:100%;max-height:calc(100vh - 150px);object-fit:contain}}
 .cover.bcal{display:grid;justify-items:center;align-content:center;gap:8px;padding:10px;background:var(--h0)}.bcal img{display:block;max-width:100%;max-height:min(230px,34vh);object-fit:contain;border-radius:12px}.cover.bcal span{font-size:clamp(34px,6.5vw,52px);white-space:nowrap;padding:0 18px}
 .blim{outline:3px solid color-mix(in srgb,var(--tint) 90%,transparent)}
 body.blibg::before{content:'';position:fixed;inset:0;z-index:-1;background:var(--blbg) center/cover no-repeat;opacity:.13;pointer-events:none;filter:saturate(.85)}
@@ -550,7 +552,8 @@ function render(){EVC=null;
  $('#yrBtn').textContent='Año '+d.getFullYear()+' ▾';
  $('#tabs').innerHTML=MES.map((m,i)=>`<button data-act="month" data-m="${i}" style="background:${TABC[i]}" ${i===d.getMonth()?'aria-current="true"':''} aria-label="${m}">${m.slice(0,3)}</button>`).join('');
  $('#view').innerHTML=({ano:vAno,mes:vMes,semana:vSemana,dia:vDia,listas:vListas,habitos:vHabitos,metas:vMetas,notas:vNotas,libros:vLibros,diario:vDiario,inicio:vInicio,vision:vVision,pixeles:vPixeles,ahorro:vAhorro,proposito:vProposito,wishlist:vWish,fotos:vFotos,carta:vCarta,journal:vJournal,vistazo:vVistazo,viajes:vViajes,fechas:vFechas,finanzas:vFinanzas,estudio:vEstudio,rapidas:vRapidas})[r]();
- if(bliOn('cab')&&!['inicio','mes'].includes(r))$('#view').insertAdjacentHTML('afterbegin',`<div class="bhead" aria-hidden="true"><img src="${bliUrl(bliPick(r+'|'+today()))}" alt=""></div>`);
+ if(bliOn('cab')&&!['inicio','mes'].includes(r))$('#view').insertAdjacentHTML('afterbegin',`<div class="bhead${vcls(bliPick(r+'|'+today()))}" aria-hidden="true"><img src="${bliUrl(bliPick(r+'|'+today()))}" alt=""></div>`);
+ {const v=$('#view');v.classList.toggle('vlay',!!v.querySelector(':scope>.vert'))}
  if(typeof initCollage==='function')initCollage();
  if(typeof initInk==='function')initInk();
 }
@@ -849,7 +852,7 @@ async function bliHue(b){try{const bm=await createImageBitmap(b),c=document.crea
 const bhs=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 const bliDB=()=>new Promise((ok,ko)=>{const r=indexedDB.open('agenda-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('bl',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 async function bliTx(mode,fn){const db=await bliDB();return new Promise((ok,ko)=>{const tx=db.transaction('bl',mode),r=fn(tx.objectStore('bl'));tx.oncomplete=()=>{db.close();ok(r&&r.result)};tx.onerror=()=>{db.close();ko(tx.error)}})}
-async function bliLoad(){try{const all=await bliTx('readonly',s=>s.getAll());BLI=(all||[]).sort((a,b)=>a.at-b.at);BLI.forEach(i=>{if(!BLU[i.id])BLU[i.id]=URL.createObjectURL(i.b)});for(const i of BLI){if(!i.ck)await bliFix(i);if(i.h==null){Object.assign(i,await bliHue(i.b));bliTx('readwrite',s=>s.put(i)).catch(()=>{})}}if(BLI.length){applyTema();render()}}catch(e){}}
+async function bliLoad(){try{const all=await bliTx('readonly',s=>s.getAll());BLI=(all||[]).sort((a,b)=>a.at-b.at);BLI.forEach(i=>{if(!BLU[i.id])BLU[i.id]=URL.createObjectURL(i.b)});for(const i of BLI){if(!i.ck)await bliFix(i);if(i.r==null){i.r=await bliDim(i.b);bliTx('readwrite',s=>s.put(i)).catch(()=>{})}if(i.h==null){Object.assign(i,await bliHue(i.b));bliTx('readwrite',s=>s.put(i)).catch(()=>{})}}if(BLI.length){applyTema();render()}}catch(e){}}
 const bliUrl=i=>i?BLU[i.id]:'';
 const bliPick=seed=>BLI.length?BLI[bhs(seed)%BLI.length]:null;
 const bliCov=m=>{const a=BLI.find(i=>i.cov===m);if(a)return a;const free=BLI.filter(i=>!(i.cov>=0));return (free.length?free:BLI)[m%(free.length||BLI.length)]};
@@ -862,11 +865,13 @@ function bliClean(c){const x=c.getContext('2d'),W=c.width,H=c.height,im=x.getIma
   while(st.length){const p=st.pop();d[p*4+3]=0;const X=p%W;for(const q of [X>0?p-1:-1,X<W-1?p+1:-1,p-W,p+W])if(q>=0&&q<W*H&&!seen[q]&&cls(q)){seen[q]=1;st.push(q)}}
   x.putImageData(im,0,0);alpha=true}
  return {alpha,checker}}
+const bliDim=async b=>{try{const bm=await createImageBitmap(b);return Math.round(bm.width/bm.height*1000)/1000}catch(e){return 1}};
+const vcls=i=>i&&i.r&&i.r<.9?' vert':'';
 const toBlobP=(c,alpha)=>new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(),alpha?'image/webp':'image/jpeg',alpha?.86:.82));
 async function bliFix(i){try{const bm=await createImageBitmap(i.b),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);const r=bliClean(c);i.ck=1;if(r.checker){i.b=await toBlobP(c,true);Object.assign(i,await bliHue(i.b));if(BLU[i.id])URL.revokeObjectURL(BLU[i.id]);BLU[i.id]=URL.createObjectURL(i.b)}await bliTx('readwrite',s=>s.put(i))}catch(e){}}
 function shrinkB(file,max){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const r=bliClean(c);toBlobP(c,r.alpha).then(ok,ko)};im.onerror=()=>{URL.revokeObjectURL(u);ko()};im.src=u})}
 async function bliAdd(files){const st=$('#bliSt'),L=[...files];let n=0,bad=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- for(const f of L){st.textContent=`Cargando ${n+bad+1} de ${L.length}…`;try{const b=await shrinkB(f,800),it={id:'bi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),b,at:Date.now()+n,cov:-1,ck:1,...(await bliHue(b))};await bliTx('readwrite',s=>s.put(it));BLI.push(it);BLU[it.id]=URL.createObjectURL(b);n++}catch(e){bad++}}
+ for(const f of L){st.textContent=`Cargando ${n+bad+1} de ${L.length}…`;try{const b=await shrinkB(f,800),it={id:'bi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),b,at:Date.now()+n,cov:-1,ck:1,r:await bliDim(b),...(await bliHue(b))};await bliTx('readwrite',s=>s.put(it));BLI.push(it);BLU[it.id]=URL.createObjectURL(b);n++}catch(e){bad++}}
  st.textContent=`Listo: ${n} ${n===1?'imagen añadida':'imágenes añadidas'}${bad?` (${bad} no se pudieron abrir)`:''}.`;drawBli();applyTema();render()}
 async function bliDel(id){try{await bliTx('readwrite',s=>s.delete(id))}catch(e){}BLI=BLI.filter(i=>i.id!==id);if(BLU[id]){URL.revokeObjectURL(BLU[id]);delete BLU[id]}}
 function drawBli(){
@@ -874,7 +879,7 @@ function drawBli(){
  $('#bliN').textContent=BLI.length?`${BLI.length} ${BLI.length===1?'imagen':'imágenes'}`:'Todavía no hay imágenes.';
  $('#bliG').innerHTML=BLI.map(i=>`<figure><img src="${BLU[i.id]}" alt="" loading="lazy"><select data-bc="${i.id}" aria-label="Portada"><option value="-1">Portada: automática</option>${MES.map((m,k)=>`<option value="${k}" ${i.cov===k?'selected':''}>Portada de ${m}</option>`).join('')}</select><button type="button" data-bd="${i.id}" aria-label="Quitar imagen">🗑</button></figure>`).join('')}
 function bliOpen(){drawBli();$('#bliSt').textContent='';$('#bliD').showModal()}
-const bliCover=(t,m,cls)=>{const u=bliUrl(bliCov(m));return `<div class="cover ${cls} bcal"><img src="${u}" alt=""><span>${t}</span></div>`};
+const bliCover=(t,m,cls)=>{const i=bliCov(m),u=bliUrl(i);return `<div class="cover ${cls} bcal${vcls(i)}"><img src="${u}" alt=""><span>${t}</span></div>`};
 const bliAviso=(ds,img)=>{const u=bliUrl(bliPick(ds+img)),id='bc'+Math.random().toString(36).slice(2,8);return `<clipPath id="${id}"><rect x="160" y="16" width="108" height="118" rx="14"/></clipPath><rect x="157" y="13" width="114" height="124" rx="16" fill="#fff"/><rect x="160" y="16" width="108" height="118" rx="14" style="fill:var(--h0)"/><image href="${u}" x="162" y="18" width="104" height="114" preserveAspectRatio="xMidYMid meet" clip-path="url(#${id})"/>`};
 
 

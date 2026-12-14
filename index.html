@@ -173,6 +173,11 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 .ypg button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font:600 20px "Cormorant Garamond",serif}
 .ypg button[aria-current]{background:var(--hot);color:#fff;border-color:var(--hot)}
 .ver{font-size:12px;color:var(--soft);margin-top:4px}
+.top1{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.emo{font-size:18px;line-height:1}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:10px 0 0;font-size:14px}
+.mini .g button .me{position:absolute;top:-6px;right:-4px;font-size:11px;font-style:normal}
+@media(max-width:600px){.emo{font-size:14px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -189,7 +194,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 13 · Excel con listas desplegables</p>
+<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 14 · emojis de prioridad en el mes</p>
 </div>
 
 <dialog id="dlg">
@@ -350,7 +355,7 @@ function vAno(){
  const y=pd(cur).getFullYear(),td=today();
  const months=MES.map((mn,m)=>{
   const first=new Date(y,m,1),off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate();let cells='<span></span>'.repeat(off),cnt=0;
-  for(let d=1;d<=n;d++){const ds=y+'-'+pad(m+1)+'-'+pad(d),k=on(ds).length;cnt+=k;cells+=`<button class="${k?'has':''}${ds===td?' today':''}${ds<td?' past':''}" data-act="openDay" data-d="${ds}" aria-label="${d} de ${mn}${k?', '+k+' citas':''}">${d}</button>`}
+  for(let d=1;d<=n;d++){const ds=y+'-'+pad(m+1)+'-'+pad(d),k=on(ds).length;cnt+=k;const L=k?on(ds):[];cells+=`<button class="${k?'has':''}${ds===td?' today':''}${ds<td?' past':''}" data-act="openDay" data-d="${ds}" aria-label="${d} de ${mn}${k?', '+k+' citas':''}">${d}${k?`<i class="me" aria-hidden="true">${EMO[topPri(L)]}</i>`:''}</button>`}
   return `<section class="mini"><h2><button data-act="month" data-m="${m}" style="color:inherit">${mn}</button></h2><div class="g">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}${cells}</div><p class="cnt">${cnt?cnt+(cnt===1?' cita':' citas'):'Sin citas'}</p></section>`;
  }).join('');
  return `<div class="top"><h1>${y}${SPRIG}</h1><div class="ctrl"><button class="btn ic" data-act="shiftY" data-n="-1" aria-label="Año anterior" ${y<=2026?'disabled':''}>‹</button><button class="btn" data-act="goToday">Hoy</button><button class="btn ic" data-act="shiftY" data-n="1" aria-label="Año siguiente">›</button><button class="btn main" data-act="new">Nueva cita</button></div></div><div class="year">${months}</div>`;
@@ -362,6 +367,8 @@ $('#yp').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b)
 
 function chip(e,ds){const c=CATS[e.cat]||CATS.personal;return `<span class="chip" style="background:${c[1]}">${e.time?e.time+' ':''}${esc(e.title)}</span>`}
 
+const EMO={baja:'🟢',media:'🔔',alta:'⚠️',urgente:'🚨'};
+const topPri=l=>['urgente','alta','media','baja'].find(p=>l.some(e=>(PRI[e.pri]?e.pri:'media')===p))||'media';
 function vMes(){
  const d=pd(cur),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1);
  const start=addD(first,-((first.getDay()+6)%7));
@@ -369,13 +376,13 @@ function vMes(){
  for(let i=0;i<42;i++){
   const x=addD(start,i),ds=ymd(x),list=on(ds);
   if(i===35&&x.getMonth()!==m)break;
-  cells+=`<button class="cell${x.getMonth()!==m?' out':''}${ds===today()?' today':''}" data-act="openDay" data-d="${ds}" aria-label="${x.getDate()} de ${MES[x.getMonth()]}, ${list.length} citas"><span class="n">${x.getDate()}</span><span class="chips">${list.slice(0,3).map(e=>chip(e,ds)).join('')}</span>${list.length>3?`<span class="more">+${list.length-3} más</span>`:''}</button>`;
+  cells+=`<button class="cell${x.getMonth()!==m?' out':''}${ds===today()?' today':''}" data-act="openDay" data-d="${ds}" aria-label="${x.getDate()} de ${MES[x.getMonth()]}, ${list.length} citas${list.length?', prioridad '+PRI[topPri(list)].l.toLowerCase():''}"><span class="top1"><span class="n">${x.getDate()}</span>${list.length?`<span class="emo" aria-hidden="true">${EMO[topPri(list)]}</span>`:''}</span><span class="chips">${list.slice(0,3).map(e=>chip(e,ds)).join('')}</span>${list.length>3?`<span class="more">+${list.length-3} más</span>`:''}</button>`;
  }
  const mEvs=[];for(let x=new Date(y,m,1);x.getMonth()===m;x=addD(x,1))mEvs.push(...on(ymd(x)));
  const pend=Object.values(items).filter(i=>i.kind==='li'&&!i.done).length;
  return `<div class="top"><h1>${MES[m]}${SPRIG}<small>${y}</small></h1>
   <div class="ctrl"><button class="btn ic" data-act="shiftM" data-n="-1" aria-label="Mes anterior">‹</button><button class="btn" data-act="goToday">Hoy</button><button class="btn ic" data-act="shiftM" data-n="1" aria-label="Mes siguiente">›</button><button class="btn main" data-act="new">Nueva cita</button></div></div>
-  <div class="split"><div><div class="cal">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<div class="dh">${x}</div>`).join('')}${cells}</div></div>
+  <div class="split"><div><div class="cal">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<div class="dh">${x}</div>`).join('')}${cells}</div><p class="leyenda">${Object.keys(EMO).map(k=>`<span>${EMO[k]} ${PRI[k].l}</span>`).join('')}<span class="when">El emoji muestra la prioridad más alta del día.</span></p></div>
   <aside class="side">${hoyCard()}${upcoming()}
    <div class="card"><h2>Resumen del mes</h2><div class="stats"><div><b>${mEvs.length}</b><span>citas</span></div><div><b>${mEvs.filter(e=>e.alert>=0).length}</b><span>con alerta</span></div><div><b>${pend}</b><span>pendientes</span></div></div></div>
   </aside></div>`;

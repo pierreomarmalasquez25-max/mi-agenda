@@ -189,7 +189,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 10 · colores claros, inicia en el mes de hoy</p>
+<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 11 · al cambiar de año se ve el mes</p>
 </div>
 
 <dialog id="dlg">
@@ -358,7 +358,7 @@ function vAno(){
 function setYear(y){const d=pd(cur),m=d.getMonth(),n=new Date(y,m+1,0).getDate();cur=ymd(new Date(y,m,Math.min(d.getDate(),n)));render()}
 function openYP(){const yy=pd(cur).getFullYear(),y1=Math.max(yy,new Date().getFullYear())+14;let o='';for(let y=2026;y<=y1;y++)o+=`<button type="button" data-y="${y}" ${y===yy?'aria-current="true"':''}>${y}</button>`;$('#ypGrid').innerHTML=o;$('#yp').showModal()}
 $('#yrBtn').onclick=openYP;
-$('#yp').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){$('#yp').close();setYear(+b.dataset.y)}else if(e.target.closest('[data-close]')||e.target.id==='yp')$('#yp').close()});
+$('#yp').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){$('#yp').close();const y=+b.dataset.y;if(y===new Date().getFullYear())cur=today();else{const m=pd(cur).getMonth();cur=ymd(new Date(y,m,1))}if(location.hash!=='#mes')location.hash='mes';else render()}else if(e.target.closest('[data-close]')||e.target.id==='yp')$('#yp').close()});
 
 function chip(e,ds){const c=CATS[e.cat]||CATS.personal;return `<span class="chip" style="background:${c[1]}">${e.time?e.time+' ':''}${esc(e.title)}</span>`}
 

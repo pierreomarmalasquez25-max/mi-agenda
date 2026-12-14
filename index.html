@@ -22,7 +22,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:16px clamp(12px,3vw,28px) 48px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;position:relative}
+.menuBtn{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #f3b6c8;background:#fde4ec;color:#5a2d3c;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.menuBtn[aria-expanded=true]{background:var(--rose);border-color:var(--hot)}
+header nav#nav{position:absolute;top:100%;left:0;z-index:30;background:var(--paper);border:1px solid #f3b6c8;border-radius:16px;padding:10px;box-shadow:0 16px 30px -12px #c94a5e55;max-width:min(560px,94vw);margin-top:4px}
+header nav#nav[hidden]{display:none}
+.hbtns{margin-inline-start:auto}
 .brand{display:flex;align-items:baseline;gap:10px}
 .brand b{font:400 clamp(40px,6vw,52px)/1.05 Allura,cursive;color:var(--ink)}
 .brand span{font:600 22px "Cormorant Garamond",serif;color:var(--gold)}
@@ -286,7 +291,8 @@ input[type=number]{min-height:44px;font-size:16px;border:1px solid var(--line);b
 <div class="wrap">
 <header>
  <div class="brand"><b>Mi agenda</b></div>
- <nav id="nav" aria-label="Secciones">
+ <button type="button" class="menuBtn" id="menuBtn" aria-expanded="false" aria-controls="nav">☰ <span id="menuLbl">Menú</span></button>
+ <nav id="nav" aria-label="Secciones" hidden>
   <a href="#inicio">Inicio</a><a href="#ano">Año</a><a href="#mes">Mes</a><a href="#semana">Semana</a><a href="#dia">Día</a><a href="#listas">Listas</a><a href="#habitos">Hábitos</a><a href="#metas">Metas</a><a href="#notas">Notas</a><a href="#libros">Libros</a><a href="#diario">Diario</a>
  </nav>
  <div class="hbtns"><button class="btn yb" id="yrBtn" type="button" aria-haspopup="dialog">Año</button><button class="btn main" id="fotoBtn" type="button">Importar imágenes</button><button class="btn" id="xlsBtn" type="button">Importar Excel</button></div>
@@ -295,7 +301,7 @@ input[type=number]{min-height:44px;font-size:16px;border:1px solid var(--line);b
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 19 · la app abre siempre en Inicio</p>
+<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 20 · menú en un botón pequeño</p>
 </div>
 
 <dialog id="dlg">
@@ -451,7 +457,7 @@ function route(){const h=location.hash.slice(1);return ['ano','mes','semana','di
 
 function render(){
  const r=route(),d=pd(cur);
- document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+r));
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+r));{const a=document.querySelector('#nav a[aria-current]');$('#menuLbl').textContent=a?a.textContent:'Menú'}
  $('#yrBtn').textContent='Año '+d.getFullYear()+' ▾';
  $('#tabs').innerHTML=MES.map((m,i)=>`<button data-act="month" data-m="${i}" style="background:${TABC[i]}" ${i===d.getMonth()?'aria-current="true"':''} aria-label="${m}">${m.slice(0,3)}</button>`).join('');
  $('#view').innerHTML=({ano:vAno,mes:vMes,semana:vSemana,dia:vDia,listas:vListas,habitos:vHabitos,metas:vMetas,notas:vNotas,libros:vLibros,diario:vDiario,inicio:vInicio,vision:vVision,pixeles:vPixeles,ahorro:vAhorro,proposito:vProposito,wishlist:vWish,fotos:vFotos,carta:vCarta,journal:vJournal,vistazo:vVistazo})[r]();
@@ -736,6 +742,11 @@ function vVistazo(){const y=pd(cur).getFullYear();
   return `<section class="vz"><h3><button data-act="month" data-m="${i}">${m}</button></h3>${L.length?`<ul>${L.map(([d,e,ds])=>`<li><button data-act="edit" data-id="${e.id}" data-d="${ds}"><b>${d}</b> ${e.pri?EMO[e.pri]+' ':''}${esc(e.title)}</button></li>`).join('')}</ul>`:'<p class="note">—</p>'}</section>`}).join('');
  return `${yHead('Año de un vistazo',y)}<div class="vzg">${cols}</div>`}
 
+/* ---------- menú ---------- */
+{const mb=$('#menuBtn'),nv=$('#nav'),set=o=>{nv.style.top=(mb.offsetTop+mb.offsetHeight+2)+'px';nv.hidden=!o;mb.setAttribute('aria-expanded',o)};
+ mb.onclick=e=>{e.stopPropagation();set(nv.hidden)};nv.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+ document.addEventListener('click',e=>{if(!nv.hidden&&!e.target.closest('#nav,#menuBtn'))set(false)});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!nv.hidden){set(false);mb.focus()}})}
 /* ---------- eventos ---------- */
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-act]');if(!b)return;

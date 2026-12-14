@@ -348,7 +348,7 @@ body:not([data-r=ano]):not([data-r=mes]):not([data-r=semana]):not([data-r=dia]):
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 26</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 27</p>
 </div>
 
 <dialog id="dlg">
@@ -438,7 +438,7 @@ body:not([data-r=ano]):not([data-r=mes]):not([data-r=semana]):not([data-r=dia]):
   </div>
  </form>
 </dialog>
-<dialog id="stkD"><form method="dialog" style="padding:20px;display:grid;gap:10px"><h2 id="stkT">Stickers</h2><div id="stkCur" class="stkcur"></div><div id="stkGrid" class="stkg"></div><div class="foot"><span></span><button class="btn main">Listo</button></div></form></dialog>
+<dialog id="stkD"><form method="dialog" style="padding:20px;display:grid;gap:10px"><h2 id="stkT">Pegatinas</h2><div id="stkCur" class="stkcur"></div><div id="stkGrid" class="stkg"></div><div class="foot"><span></span><button class="btn main">Listo</button></div></form></dialog>
 <dialog id="yp"><form method="dialog" style="padding:20px;display:grid;gap:14px"><h2>Elige el año</h2><div id="ypGrid" class="ypg"></div><div class="foot"><span></span><button type="button" class="btn" data-close>Cerrar</button></div></form></dialog>
 <div id="ring" aria-live="assertive"></div>
 
@@ -563,7 +563,7 @@ function upcoming(){
 
 function evBtn(e,ds){const c=CATS[e.cat]||CATS.personal;return `<button class="ev${isDone(e,ds)?' done':''}" style="background:${c[1]}" data-act="edit" data-id="${e.id}" data-d="${ds}">${e.time?`<time>${e.time}</time>`:''}<span>${esc(e.title)}</span>${e.pri==='alta'||e.pri==='urgente'?`<span class="pmark p-${e.pri}">${e.pri==='urgente'?'!!':'!'}</span>`:''}${e.alert>=0?`<span class="bell">${BELL}</span>`:''}</button>`}
 
-function vSemana(){const d=pd(cur),k=ymd(addD(d,-((d.getDay()+6)%7)));return vSemana0()+`<div class="two" style="margin-top:16px">${prio('wk-'+k,3,'Prioridades de la semana',`<label class="note">Objetivo de la semana<textarea data-fid="wk-${k}" data-f="obj" placeholder="¿Qué quiero lograr esta semana?">${esc((items['wk-'+k]||{}).obj||'')}</textarea></label>`)}${collage('cl-w'+k,'Mi collage de la semana')}</div>`}
+function vSemana(){const d=pd(cur),k=ymd(addD(d,-((d.getDay()+6)%7)));return vSemana0()+`<div class="two" style="margin-top:16px">${prio('wk-'+k,3,'Prioridades de la semana',`<label class="note">Objetivo de la semana<textarea data-fid="wk-${k}" data-f="obj" placeholder="¿Qué quiero lograr esta semana?">${esc((items['wk-'+k]||{}).obj||'')}</textarea></label>`)}${collage('cl-w'+k,'Mi mural de la semana')}</div>`}
 function vSemana0(){
  const d=pd(cur),mon=addD(d,-((d.getDay()+6)%7));
  const days=[...Array(7)].map((_,i)=>addD(mon,i));
@@ -580,7 +580,7 @@ function priList(l,ds){
  const g={};byPri(l).forEach(e=>{const p=PRI[e.pri]?e.pri:'media';(g[p]=g[p]||[]).push(e)});
  return Object.keys(PORD).filter(p=>g[p]).map(p=>`<div class="pgrp pg-${p}"><h3>${EMO[p]} Prioridad ${PRI[p].l.toLowerCase()}</h3><div style="display:grid;gap:6px">${g[p].map(e=>evBtn(e,ds)).join('')}</div></div>`).join('');
 }
-function vDia(){const ds=cur;return vDia0()+`<div class="two" style="margin-top:16px">${prio('dy-'+ds,3,'Prioridades del día',`<label class="note">Notas del día<textarea data-fid="dy-${ds}" data-f="notas" placeholder="Escribe algo para hoy…">${esc((items['dy-'+ds]||{}).notas||'')}</textarea></label>`)}${collage('cl-d'+ds,'Mi collage del día')}</div>`}
+function vDia(){const ds=cur;return vDia0()+`<div class="two" style="margin-top:16px">${prio('dy-'+ds,3,'Prioridades del día',`<label class="note">Notas del día<textarea data-fid="dy-${ds}" data-f="notas" placeholder="Escribe algo para hoy…">${esc((items['dy-'+ds]||{}).notas||'')}</textarea></label>`)}${collage('cl-d'+ds,'Mi mural del día')}</div>`}
 function vDia0(){
  const d=pd(cur),ds=cur,list=on(ds),now=new Date();
  const untimed=list.filter(e=>!e.time);
@@ -593,7 +593,7 @@ function vDia0(){
  return `<div class="top"><div><h1>${MES[d.getMonth()]}${SPRIG}</h1><div class="dname">${DIA[d.getDay()].toUpperCase()} <b>${pad(d.getDate())}</b></div></div>
   <div class="ctrl"><button class="btn ic" data-act="shiftD" data-n="-1" aria-label="Día anterior">‹</button><button class="btn" data-act="goToday">Hoy</button><button class="btn ic" data-act="shiftD" data-n="1" aria-label="Día siguiente">›</button><button class="btn main" data-act="new" data-d="${ds}">Nueva cita</button></div></div>
   <div class="day"><div><section class="card porpri"><h2>Por prioridad</h2>${priList(list,ds)}</section><h2 style="margin-top:18px">Por hora</h2>${untimed.length?`<h3>Todo el día</h3><div style="display:grid;gap:4px;margin-bottom:10px">${untimed.map(e=>evBtn(e,ds)).join('')}</div>`:''}<div class="hours">${rows}</div></div>
-  <aside class="side"><div class="card"><h2>Stickers y diario</h2><p class="bigstk">${stkOf(ds).join(' ')||'<span class="note">Sin stickers</span>'}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="stk" data-d="${ds}">Stickers</button><a class="btn" href="#diario">Escribir en el diario${(items['jr-'+ds]||{}).mood?' '+items['jr-'+ds].mood:''}</a></div></div><div class="card"><h2>Pendientes</h2>${tasks.length?`<ul class="items">${tasks.slice(0,8).map(itemLi).join('')}</ul>`:'<p class="empty">Sin pendientes.</p>'}<p class="note"><a href="#listas">Ver todas las listas</a></p></div>${upcoming()}</aside></div>`;
+  <aside class="side"><div class="card"><h2>Pegatinas y diario</h2><p class="bigstk">${stkOf(ds).join(' ')||'<span class="note">Sin pegatinas</span>'}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="stk" data-d="${ds}">Pegatinas</button><a class="btn" href="#diario">Escribir en el diario${(items['jr-'+ds]||{}).mood?' '+items['jr-'+ds].mood:''}</a></div></div><div class="card"><h2>Pendientes</h2>${tasks.length?`<ul class="items">${tasks.slice(0,8).map(itemLi).join('')}</ul>`:'<p class="empty">Sin pendientes.</p>'}<p class="note"><a href="#listas">Ver todas las listas</a></p></div>${upcoming()}</aside></div>`;
 }
 
 const itemLi=i=>`<li class="${i.done?'done':''}"><input type="checkbox" data-act="tick" data-id="${i.id}" ${i.done?'checked':''} aria-label="Hecho"><span>${esc(i.text)}</span><button class="x" data-act="delItem" data-id="${i.id}" aria-label="Borrar">×</button></li>`;
@@ -656,7 +656,7 @@ $('#tryEv').onclick=()=>{unlockAudio();try{if('Notification'in window&&Notificat
 $('#delEv').onclick=()=>{if(editing){remove(editing.id);dlg.close()}};
 $('#icsEv').onclick=()=>editing&&exportIcs(editing);
 
-/* ---------- herramientas: metas, notas, libros, diario, stickers ---------- */
+/* ---------- herramientas: metas, notas, libros, diario, pegatinas ---------- */
 const qT={};
 function editQ(id,base,patch){const it={...(items[id]||base),...patch,upd:Date.now()};items[id]=it;pending[id]='set';clearTimeout(qT[id]);qT[id]=setTimeout(()=>{persist();push(id)},400);return it}
 addEventListener('pagehide',persist);
@@ -679,8 +679,8 @@ const STKL=Object.fromEntries(Object.entries(STK).map(([k,v])=>[k,v.split(' ')])
 const stkOf=ds=>(items['st-'+ds]||{}).s||[];
 const stkHtml=ds=>{const s=stkOf(ds);return s.length?`<span class="stk" aria-hidden="true">${s.join('')}</span>`:''};
 let stkDay=null;
-function openStk(ds){stkDay=ds;const x=pd(ds);$('#stkT').textContent='Stickers del '+x.getDate()+' de '+MES[x.getMonth()].toLowerCase();drawStk();$('#stkD').showModal()}
-function drawStk(){const s=stkOf(stkDay);$('#stkCur').innerHTML=s.length?s.map(e=>`<button type="button" data-act="stkPick" data-s="${e}" aria-label="Quitar ${e}">${e}</button>`).join('')+'<span class="note">Toca uno para quitarlo (máximo 3)</span>':'<span class="note">Elige hasta 3 stickers para este día.</span>';
+function openStk(ds){stkDay=ds;const x=pd(ds);$('#stkT').textContent='Pegatinas del '+x.getDate()+' de '+MES[x.getMonth()].toLowerCase();drawStk();$('#stkD').showModal()}
+function drawStk(){const s=stkOf(stkDay);$('#stkCur').innerHTML=s.length?s.map(e=>`<button type="button" data-act="stkPick" data-s="${e}" aria-label="Quitar ${e}">${e}</button>`).join('')+'<span class="note">Toca uno para quitarlo (máximo 3)</span>':'<span class="note">Elige hasta 3 pegatinas para este día.</span>';
  $('#stkGrid').innerHTML=Object.entries(STKL).map(([k,l])=>`<h3>${k}</h3><div class="sg">${l.map(e=>`<button type="button" data-act="stkPick" data-s="${e}" ${s.includes(e)?'aria-pressed="true"':''}>${e}</button>`).join('')}</div>`).join('')}
 function pickStk(e){const id='st-'+stkDay;let s=[...stkOf(stkDay)];if(s.includes(e))s=s.filter(x=>x!==e);else{s.push(e);if(s.length>3)s.shift()}if(s.length)save({id,kind:'st',date:stkDay,s});else if(items[id])remove(id);drawStk()}
 
@@ -712,7 +712,7 @@ function vNotas(){const ns=Object.values(items).filter(i=>i.kind==='nt').sort((a
  <div class="ppr" role="group" aria-label="Tipo de hoja">${Object.entries(PAPERS).map(([k,l])=>`<button data-act="paper" data-p="${k}" class="sw p-${k}" ${k===(n.paper||'cuadros')?'aria-pressed="true"':''}>${l}</button>`).join('')}</div>
  ${inkBox(n.id,'body','Escribe aquí…',n.paper||'cuadros')}`:'<p class="empty">Toca “Nueva nota” para empezar a escribir.</p>'}</div></div>`}
 
-/* Libros (book journal) */
+/* Libros (diario de lectura) */
 const BST={leyendo:'Leyendo',leido:'Leído',quiero:'Quiero leer'};
 const BCOL=['#f9c9d6','#cfe3f5','#d9edd2','#fbe7b5','#e3d6f5','#fcd9c2'];
 let bkF='todos';
@@ -733,14 +733,14 @@ function vDiario(){const ds=cur,d=pd(ds),j=items['jr-'+ds]||{},st=stkOf(ds);
  <section class="card"><h2>¿Cómo te sientes?</h2><div class="moods">${MOODS.map(([e,l])=>`<button data-act="mood" data-m="${e}" aria-pressed="${j.mood===e}" aria-label="${l}" title="${l}">${e}</button>`).join('')}</div></section>
  <div class="jr">${PROMPTS.map(([k,l])=>`<section class="card"><h2 id="h-${k}">${l}</h2><textarea id="jr-${k}" aria-labelledby="h-${k}" class="paper p-rayas" data-jr="${k}" data-d="${ds}">${esc(j[k]||'')}</textarea></section>`).join('')}
  <section class="card"><h2>Foto del día</h2>${j.photo?`<div class="ph"><img src="${j.photo}" alt="Foto del día"></div><p><button class="btn" data-act="delPh">Quitar foto</button></p>`:''}<label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">${j.photo?'Cambiar foto':'Añadir foto'}<input type="file" accept="image/*" data-ph="${ds}" class="sr"></label></section>
- <section class="card"><h2>Stickers del día</h2><p class="bigstk">${st.join(' ')||'<span class="note">Sin stickers</span>'}</p><button class="btn main" data-act="stk" data-d="${ds}">Elegir stickers</button></section></div>`}
+ <section class="card"><h2>Pegatinas del día</h2><p class="bigstk">${st.join(' ')||'<span class="note">Sin pegatinas</span>'}</p><button class="btn main" data-act="stk" data-d="${ds}">Elegir pegatinas</button></section></div>`}
 
 /* ---------- Inicio y páginas anuales ---------- */
 const YP=['metas','vision','pixeles','ahorro','proposito','fotos','carta','journal','vistazo'];
 const yHead=(t,y)=>`<p class="back"><a href="#inicio">‹ Inicio</a></p><div class="top"><h1>${t}<small>${y}</small></h1><div class="ctrl"><button class="btn ic" data-act="shiftY" data-n="-1" aria-label="Año anterior" ${y<=2026?'disabled':''}>‹</button><button class="btn ic" data-act="shiftY" data-n="1" aria-label="Año siguiente">›</button></div></div>`;
 const tx=(id,f,ph,cls='')=>`<textarea class="paper p-rayas ${cls}" data-fid="${id}" data-f="${f}" placeholder="${ph}" aria-label="${ph}">${esc((items[id]||{})[f]||'')}</textarea>`;
 function vInicio(){const y=pd(cur).getFullYear();
- const HOME=[['ano','Calendario '+y],['vision','Vision Board'],['metas','Metas anuales'],['vistazo','Año de un vistazo'],['pixeles','Año en píxeles'],['ahorro','Plan de ahorro'],['proposito','Propósito anual'],['wishlist','Wishlist'],['fotos','Año en fotos'],['carta','Carta al yo de '+(y+1)],['journal','Journaling anual'],['notas','Cuaderno de notas'],['semana','Mi semana'],['dia','Mi día'],['listas','Listas'],['habitos','Hábitos'],['libros','Mis libros'],['diario','Diario'],['viajes','Tracker de viajes'],['fechas','Fechas importantes'],['finanzas','Finanzas'],['estudio','Study planner']];
+ const HOME=[['ano','Calendario '+y],['vision','Tablero de sueños'],['metas','Metas anuales'],['vistazo','Año de un vistazo'],['pixeles','Año en píxeles'],['ahorro','Plan de ahorro'],['proposito','Propósito anual'],['wishlist','Lista de deseos'],['fotos','Año en fotos'],['carta','Carta al yo de '+(y+1)],['journal','Diario anual'],['notas','Cuaderno de notas'],['semana','Mi semana'],['dia','Mi día'],['listas','Listas'],['habitos','Hábitos'],['libros','Mis libros'],['diario','Diario'],['viajes','Mis viajes'],['fechas','Fechas importantes'],['finanzas','Finanzas'],['estudio','Planificador de estudios']];
  return `${cover('Agenda '+y,1,'big')}<div class="top"><h1>Inicio${SPRIG}</h1><div class="ctrl"><button class="btn ic" data-act="shiftY" data-n="-1" aria-label="Año anterior" ${y<=2026?'disabled':''}>‹</button><button class="btn yb" data-act="yp">Año ${y}</button><button class="btn ic" data-act="shiftY" data-n="1" aria-label="Año siguiente">›</button></div></div>
  <div class="home">${HOME.map(([h,l],i)=>`<a class="hb hb${i%3}" href="#${h}">${l}</a>`).join('')}</div>
  <div class="home hm">${MES.map((m,i)=>`<button class="hb hb${(i+1)%3}" data-act="month" data-m="${i}">${m.toUpperCase()}</button>`).join('')}</div>
@@ -773,22 +773,22 @@ function vProposito(){const y=pd(cur).getFullYear(),id='pa-'+y;
  <div class="jr">${[['why','¿Por qué elegí este propósito?'],['how','¿Cómo lo voy a vivir?'],['feel','¿Cómo me quiero sentir este año?'],['stop','Lo que dejo atrás']].map(([f,l])=>`<section class="card"><h2>${l}</h2>${tx(id,f,l)}</section>`).join('')}</div>`}
 
 function vWish(){const ws=Object.values(items).filter(i=>i.kind==='wl').sort((a,b)=>(a.done-b.done)||(a.at-b.at)),pend=ws.filter(w=>!w.done).reduce((a,b)=>a+(+b.price||0),0);
- return `<p class="back"><a href="#inicio">‹ Inicio</a></p><div class="top"><h1>Wishlist${SPRIG}</h1></div>
+ return `<p class="back"><a href="#inicio">‹ Inicio</a></p><div class="top"><h1>Lista de deseos${SPRIG}</h1></div>
  <form class="row gform" id="addWish"><input type="text" id="wlx" maxlength="120" placeholder="Algo que deseas…" aria-label="Deseo" required><input type="number" inputmode="decimal" min="0" step="0.01" id="wlp" placeholder="Precio (S/)" aria-label="Precio" style="max-width:150px"><button class="btn main">Añadir</button></form>
- ${ws.length?`<p class="note">Pendiente por comprar: <b>${money(pend)}</b></p><ul class="items wl">${ws.map(w=>`<li class="${w.done?'done':''}"><input type="checkbox" data-act="tick" data-id="${w.id}" ${w.done?'checked':''} aria-label="Ya lo tengo"><span>💗 ${esc(w.text)}${w.price?` <span class="tag" style="background:var(--rose2)">${money(w.price)}</span>`:''}</span><button class="x" data-act="delItem" data-id="${w.id}" aria-label="Borrar">×</button></li>`).join('')}</ul>`:'<p class="empty">Tu wishlist está vacía.</p>'}`}
+ ${ws.length?`<p class="note">Pendiente por comprar: <b>${money(pend)}</b></p><ul class="items wl">${ws.map(w=>`<li class="${w.done?'done':''}"><input type="checkbox" data-act="tick" data-id="${w.id}" ${w.done?'checked':''} aria-label="Ya lo tengo"><span>💗 ${esc(w.text)}${w.price?` <span class="tag" style="background:var(--rose2)">${money(w.price)}</span>`:''}</span><button class="x" data-act="delItem" data-id="${w.id}" aria-label="Borrar">×</button></li>`).join('')}</ul>`:'<p class="empty">Tu lista de deseos está vacía.</p>'}`}
 
 function vFotos(){const y=pd(cur).getFullYear(),id='af-'+y,a=items[id]||{};
  return `${yHead('Año en fotos',y)}<p class="note" style="margin-top:0">Una foto favorita por cada mes.</p><div class="afg">${MES.map((m,i)=>{const f=a['m'+i];return `<figure class="afb">${f?`<img src="${f}" alt="Foto de ${m}"><button class="x" data-act="delUp" data-id="${id}" data-f="m${i}" aria-label="Quitar foto">×</button>`:''}<label>${f?'':'<span class="plus">+</span>'}<input type="file" accept="image/*" class="sr" data-up="${id}|m${i}"></label><figcaption>${m}</figcaption></figure>`}).join('')}</div>`}
 
 function vVision(){const y=pd(cur).getFullYear(),vs=Object.values(items).filter(i=>i.kind==='vb'&&i.year===y).sort((a,b)=>a.at-b.at);
- return `${yHead('Vision Board',y)}<p class="note" style="margin-top:0">Pega imágenes de lo que sueñas para este año.</p><label class="btn main" style="display:inline-flex;align-items:center;cursor:pointer;margin-bottom:12px">+ Añadir imágenes<input type="file" accept="image/*" multiple class="sr" data-vb="${y}"></label>
+ return `${yHead('Tablero de sueños',y)}<p class="note" style="margin-top:0">Pega imágenes de lo que sueñas para este año.</p><label class="btn main" style="display:inline-flex;align-items:center;cursor:pointer;margin-bottom:12px">+ Añadir imágenes<input type="file" accept="image/*" multiple class="sr" data-vb="${y}"></label>
  ${vs.length?`<div class="vbg">${vs.map((v,i)=>`<figure class="vb" style="--r:${[-2,1.5,-1,2,0][i%5]}deg"><img src="${v.img}" alt=""><input type="text" data-fid="${v.id}" data-f="cap" value="${esc(v.cap||'')}" placeholder="Escribe algo…" aria-label="Texto"><button class="x" data-act="delItem" data-id="${v.id}" aria-label="Quitar">×</button></figure>`).join('')}</div>`:'<p class="empty">Aún no hay imágenes.</p>'}`}
 
 function vCarta(){const y=pd(cur).getFullYear(),id='ct-'+y;
  return `${yHead('Carta al yo de '+(y+1),y)}<section class="card letter"><p class="note" style="margin-top:0">Querido yo de ${y+1}:</p>${tx(id,'body','Escribe tu carta…','p-rosa tall')}<p class="note">Léela de nuevo el 1 de enero de ${y+1}. 💌</p></section>`}
 
 function vJournal(){const y=pd(cur).getFullYear(),id='ja-'+y;
- return `${yHead('Journaling anual',y)}<div class="jr">${[['best','Lo mejor de mi año'],['learn','Lo que aprendí'],['moments','Mis momentos favoritos'],['proud','De qué estoy orgulloso'],['people','Personas que marcaron mi año'],['next','Lo que quiero para el próximo año']].map(([f,l])=>`<section class="card"><h2>${l}</h2>${tx(id,f,l)}</section>`).join('')}</div>`}
+ return `${yHead('Diario anual',y)}<div class="jr">${[['best','Lo mejor de mi año'],['learn','Lo que aprendí'],['moments','Mis momentos favoritos'],['proud','De qué estoy orgulloso'],['people','Personas que marcaron mi año'],['next','Lo que quiero para el próximo año']].map(([f,l])=>`<section class="card"><h2>${l}</h2>${tx(id,f,l)}</section>`).join('')}</div>`}
 
 function vVistazo(){const y=pd(cur).getFullYear();
  const cols=MES.map((m,i)=>{const n=new Date(y,i+1,0).getDate(),L=[];for(let d=1;d<=n;d++){const ds=y+'-'+pad(i+1)+'-'+pad(d);on(ds).forEach(e=>L.push([d,e,ds]))}
@@ -800,9 +800,9 @@ const COV=[['❄️','#dcebf7'],['💗','#fde1ea'],['🌷','#fbe3ee'],['🌸','#
 const covBg=(e,c)=>`background-color:${c};background-image:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'><text x='8' y='30' font-size='22'>${e}</text><text x='44' y='66' font-size='22'>${e}</text></svg>`)}")`;
 const cover=(t,m,cls='')=>{const [e,c]=COV[m];return `<div class="cover ${cls}" style="background:${c}"><div class="pat" aria-hidden="true">${(e+' ').repeat(60)}</div><span>${t}</span></div>`};
 
-/* Tracker de viajes */
+/* Mis viajes */
 function vViajes(){const ts=Object.values(items).filter(i=>i.kind==='tv').sort((a,b)=>(b.from||'').localeCompare(a.from||''));
- return `<p class="back"><a href="#inicio">‹ Inicio</a></p><div class="top"><h1>Tracker de viajes${SPRIG}</h1><div class="ctrl"><button class="btn main" data-act="newTrip">+ Nuevo viaje</button></div></div>
+ return `<p class="back"><a href="#inicio">‹ Inicio</a></p><div class="top"><h1>Mis viajes${SPRIG}</h1><div class="ctrl"><button class="btn main" data-act="newTrip">+ Nuevo viaje</button></div></div>
  ${ts.length?`<div class="trips">${ts.map(t=>`<article class="card trip"><button class="x" data-act="delItem" data-id="${t.id}" aria-label="Borrar viaje">×</button>
  <label class="note">Destino<input type="text" class="tdest" data-fid="${t.id}" data-f="dest" value="${esc(t.dest||'')}" placeholder="¿A dónde vas?"></label>
  <div class="row2"><label class="note">Del<input type="date" data-fid="${t.id}" data-f="from" value="${esc(t.from||'')}"></label><label class="note">Al<input type="date" data-fid="${t.id}" data-f="to" value="${esc(t.to||'')}"></label></div>
@@ -834,9 +834,9 @@ function vFinanzas(){const d=pd(cur),y=d.getFullYear(),m=d.getMonth(),pre=y+'-'+
  <section class="card"><h2>Movimientos</h2><form class="gform" id="addMov" style="display:grid;gap:8px"><div class="seg" role="radiogroup" aria-label="Tipo"><label><input type="radio" name="mt" value="out" checked> Gasto</label><label><input type="radio" name="mt" value="in"> Ingreso</label></div><div class="row"><input type="number" inputmode="decimal" min="0" step="0.01" id="mvA" placeholder="Monto S/" aria-label="Monto" required><select id="mvC" aria-label="Categoría">${FCAT.map(([n])=>`<option>${n}</option>`).join('')}</select></div><div class="row"><input type="text" id="mvN" maxlength="80" placeholder="Detalle (opcional)" aria-label="Detalle"><input type="date" id="mvD" value="${today().startsWith(pre)?today():pre+'-01'}" aria-label="Fecha"></div><button class="btn main">Añadir</button></form>
  ${mv.length?`<ul class="items dpl">${mv.map(x=>`<li><span><b style="color:${x.type==='in'?'#4f9a5b':'#c94a5e'}">${x.type==='in'?'+':'−'} ${money(x.amount)}</b> <span class="when">${x.date.slice(8)}/${x.date.slice(5,7)} · ${x.type==='in'?'Ingreso':esc(x.cat)}${x.note?' · '+esc(x.note):''}</span></span><button class="x" data-act="delItem" data-id="${x.id}" aria-label="Borrar">×</button></li>`).join('')}</ul>`:'<p class="empty">Sin movimientos este mes.</p>'}</section></div>`}
 
-/* Study planner */
+/* Planificador de estudios */
 function vEstudio(){const ts=Object.values(items).filter(i=>i.kind==='tk').sort((a,b)=>(a.done-b.done)||(a.due||'9').localeCompare(b.due||'9')),td=today();
- return `<p class="back"><a href="#inicio">‹ Inicio</a></p><div class="top"><h1>Study planner${SPRIG}</h1></div>
+ return `<p class="back"><a href="#inicio">‹ Inicio</a></p><div class="top"><h1>Planificador de estudios${SPRIG}</h1></div>
  <form class="row gform" id="addTk"><input type="text" id="tkM" maxlength="60" placeholder="Materia" aria-label="Materia" style="max-width:180px"><input type="text" id="tkT" maxlength="160" placeholder="Tarea" aria-label="Tarea" required><input type="date" id="tkD" aria-label="Fecha de entrega"><button class="btn main">Añadir</button></form>
  ${ts.length?`<div class="scroll"><table class="tks"><thead><tr><th></th><th>Materia</th><th>Tarea</th><th>Entrega</th><th></th></tr></thead><tbody>${ts.map(t=>`<tr class="${t.done?'done':''}${!t.done&&t.due&&t.due<td?' late':''}"><td><input type="checkbox" data-act="tick" data-id="${t.id}" ${t.done?'checked':''} aria-label="Hecha"></td><td>${esc(t.mat||'')}</td><td>${esc(t.text)}</td><td>${t.due?t.due.split('-').reverse().join('/')+(t.due===td?' · hoy':!t.done&&t.due<td?' · atrasada':''):'—'}</td><td><button class="x" data-act="delItem" data-id="${t.id}" aria-label="Borrar">×</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Sin tareas pendientes.</p>'}`}
 
@@ -847,9 +847,9 @@ const prio=(id,n,title,extra)=>{const it=items[id]||{};return `<section class="c
 const LBL=[['CITA','#f9c9d6'],['COMPRAR','#fbe7b5'],['IMPORTANTE','#f7a1a1'],['PAGAR','#d9edd2'],['LLAMAR','#cfe3f5'],['HOY','#e3d6f5'],['IDEA','#fff3b0'],['URGENTE','#ff9e9e'],['ESTUDIAR','#c8ecf0'],['CUMPLE','#fcd9c2']];
 let clSel=null,clStk=false;
 function collage(id,title){const els=(items[id]||{}).els||[];
- return `<section class="card"><h2>${title}</h2><div class="clbar"><label class="btn">📷 Foto<input type="file" accept="image/*" class="sr" data-cl="${id}"></label><button class="btn" data-act="clStk">${clStk?'Cerrar stickers':'😊 Stickers y etiquetas'}</button>${clSel&&clSel[0]===id?`<span class="sep"></span><button class="btn ic" data-act="clSz" data-id="${id}" data-n="-1" aria-label="Más pequeño">−</button><button class="btn ic" data-act="clSz" data-id="${id}" data-n="1" aria-label="Más grande">+</button><button class="btn ic" data-act="clRot" data-id="${id}" aria-label="Girar">⟳</button><button class="btn" data-act="clDel" data-id="${id}">Quitar</button>`:''}</div>
+ return `<section class="card"><h2>${title}</h2><div class="clbar"><label class="btn">📷 Foto<input type="file" accept="image/*" class="sr" data-cl="${id}"></label><button class="btn" data-act="clStk">${clStk?'Cerrar pegatinas':'😊 Pegatinas y etiquetas'}</button>${clSel&&clSel[0]===id?`<span class="sep"></span><button class="btn ic" data-act="clSz" data-id="${id}" data-n="-1" aria-label="Más pequeño">−</button><button class="btn ic" data-act="clSz" data-id="${id}" data-n="1" aria-label="Más grande">+</button><button class="btn ic" data-act="clRot" data-id="${id}" aria-label="Girar">⟳</button><button class="btn" data-act="clDel" data-id="${id}">Quitar</button>`:''}</div>
  ${clStk?`<div class="clpick"><div class="sg">${LBL.map(([t,c])=>`<button class="lbl" style="background:${c}" data-act="clAdd" data-id="${id}" data-t="lbl" data-v="${t}">${t}</button>`).join('')}</div><div class="sg">${Object.values(STKL).flat().slice(0,72).map(e=>`<button data-act="clAdd" data-id="${id}" data-t="stk" data-v="${e}">${e}</button>`).join('')}</div></div>`:''}
- <div class="clw" data-clw="${id}">${els.map((e,i)=>`<div class="cle${clSel&&clSel[0]===id&&clSel[1]===i?' sel':''}" data-i="${i}" style="left:${e.x}%;top:${e.y}%;width:${e.w}%;transform:rotate(${e.r||0}deg)">${e.t==='img'?`<img src="${e.v}" alt="" draggable="false">`:e.t==='lbl'?`<span class="lbl" style="background:${(LBL.find(l=>l[0]===e.v)||LBL[0])[1]}">${esc(e.v)}</span>`:`<span class="emo2">${e.v}</span>`}</div>`).join('')||'<p class="note" style="padding:14px">Pega fotos, stickers o etiquetas. Arrástralos con el dedo para moverlos y tócalos para cambiar su tamaño.</p>'}</div></section>`}
+ <div class="clw" data-clw="${id}">${els.map((e,i)=>`<div class="cle${clSel&&clSel[0]===id&&clSel[1]===i?' sel':''}" data-i="${i}" style="left:${e.x}%;top:${e.y}%;width:${e.w}%;transform:rotate(${e.r||0}deg)">${e.t==='img'?`<img src="${e.v}" alt="" draggable="false">`:e.t==='lbl'?`<span class="lbl" style="background:${(LBL.find(l=>l[0]===e.v)||LBL[0])[1]}">${esc(e.v)}</span>`:`<span class="emo2">${e.v}</span>`}</div>`).join('')||'<p class="note" style="padding:14px">Pega fotos, pegatinas o etiquetas. Arrástralos con el dedo para moverlos y tócalos para cambiar su tamaño.</p>'}</div></section>`}
 function initCollage(){document.querySelectorAll('[data-clw]').forEach(w=>{const id=w.dataset.clw;
  w.querySelectorAll('.cle').forEach(el=>{const i=+el.dataset.i;let st=null;
   el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}const r=w.getBoundingClientRect(),it=items[id].els[i];st={sx:e.clientX,sy:e.clientY,x:it.x,y:it.y,r,mv:false}});

@@ -295,7 +295,7 @@ input[type=number]{min-height:44px;font-size:16px;border:1px solid var(--line);b
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 18 · página de Inicio rosada con secciones anuales</p>
+<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 19 · la app abre siempre en Inicio</p>
 </div>
 
 <dialog id="dlg">
@@ -1227,8 +1227,8 @@ $('#testBtn').onclick=async()=>{
  setTimeout(()=>{const n=new Date();n.setMinutes(n.getMinutes()+15);const t=pad(n.getHours())+':'+pad(n.getMinutes());ring({id:'prueba',title:'Prueba de alerta',time:t,cat:'cita',pri:'media',notes:'Así te avisará la agenda.'},today(),n.getTime(),1);$('#testMsg').textContent=''},5000);
 };
 /* ---------- arranque ---------- */
-cur=today();if(location.hash!=='#mes')try{history.replaceState(null,'','#mes')}catch(e){location.hash='mes'}
-let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60000&&!document.querySelector('dialog[open]')){cur=today();if(location.hash!=='#mes')location.hash='mes';else render()}});
+cur=today();if(location.hash!=='#inicio')try{history.replaceState(null,'','#inicio')}catch(e){location.hash='inicio'}
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60000&&!document.querySelector('dialog[open]')){cur=today();if(location.hash!=='#inicio')location.hash='inicio';else render()}});
 render();check();
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!document.querySelector('dialog[open]')){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}
 (async()=>{

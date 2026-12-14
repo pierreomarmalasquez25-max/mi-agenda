@@ -209,7 +209,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 16 · más sonidos e imágenes de aviso</p>
+<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 16 · sonidos e imágenes de aviso según el tipo de cita</p>
 </div>
 
 <dialog id="dlg">
@@ -479,8 +479,8 @@ let editing=null,editDay=null;
 function openEv(id,ds,t){
  editing=id?items[id]:null;editDay=ds;
  let lastA={};try{lastA=JSON.parse(localStorage.getItem('agenda.alertdef')||'{}')}catch(x){}
- const e=editing||{title:'',date:ds||cur,time:t||'',cat:'cita',alert:15,repeat:'',notes:'',pri:lastA.pri||'media',atype:lastA.atype||'sv',arep:lastA.arep||0,snd:lastA.snd||'auto',img:lastA.img||'auto'};
- f.title.value=e.title;f.date.value=e.date;f.time.value=e.time||'';f.alert.value=e.alert;f.repeat.value=e.repeat||'';f.notes.value=e.notes||'';f.pri.value=PRI[e.pri]?e.pri:'media';f.atype.value=ATYPE[e.atype]?e.atype:'sv';f.arep.value=String(e.arep||0);fillSnd();f.snd.value=SOUNDS[e.snd]?e.snd:'auto';buildImgs(THEMES[e.img]?e.img:'auto');
+ const e=editing||{title:'',date:ds||cur,time:t||'',cat:'cita',alert:15,repeat:'',notes:'',pri:lastA.pri||'media',atype:lastA.atype||'sv',arep:lastA.arep||0,snd:lastA.snd||'tipo',img:lastA.img||'tipo'};
+ f.title.value=e.title;f.date.value=e.date;f.time.value=e.time||'';f.alert.value=e.alert;f.repeat.value=e.repeat||'';f.notes.value=e.notes||'';f.pri.value=PRI[e.pri]?e.pri:'media';f.atype.value=ATYPE[e.atype]?e.atype:'sv';f.arep.value=String(e.arep||0);fillSnd();f.snd.value=SOUNDS[e.snd]?e.snd:'tipo';buildImgs(THEMES[e.img]||e.img==='auto'?e.img:'tipo');
  f.querySelector(`input[name=cat][value=${e.cat in CATS?e.cat:'cita'}]`).checked=true;
  prevAv();
  $('#dlgT').textContent=editing?'Editar cita':'Nueva cita';
@@ -491,7 +491,7 @@ function openEv(id,ds,t){
 f.addEventListener('submit',ev=>{
  ev.preventDefault();
  const it=editing?{...editing}:{id:uid(),kind:'ev',at:Date.now()};
- Object.assign(it,{title:f.title.value.trim(),date:f.date.value,time:f.time.value,cat:f.cat.value,alert:+f.alert.value,repeat:f.repeat.value,notes:f.notes.value,pri:f.pri.value,atype:f.atype.value,arep:+f.arep.value,snd:f.snd.value,img:(f.querySelector('input[name=img]:checked')||{}).value||'auto'});
+ Object.assign(it,{title:f.title.value.trim(),date:f.date.value,time:f.time.value,cat:f.cat.value,alert:+f.alert.value,repeat:f.repeat.value,notes:f.notes.value,pri:f.pri.value,atype:f.atype.value,arep:+f.arep.value,snd:f.snd.value,img:(f.querySelector('input[name=img]:checked')||{}).value||'tipo'});
  try{localStorage.setItem('agenda.alertdef',JSON.stringify({pri:it.pri,atype:it.atype,arep:it.arep,snd:it.snd,img:it.img}))}catch(x){}
  if(!it.title||!it.date)return;
  Object.keys(fired).forEach(k=>{if(k.startsWith(it.id+'|'))delete fired[k]});
@@ -499,12 +499,13 @@ f.addEventListener('submit',ev=>{
  if(it.alert>=0)askNotif();
 });
 $('#cancelEv').onclick=()=>dlg.close();
-const curImg=()=>(f.querySelector('input[name=img]:checked')||{}).value||'auto';
-function prevAv(){$('#prevAv').innerHTML=avisoSvg(f.date.value||cur,(CATS[f.cat.value]||CATS.cita)[1],f.pri.value,curImg())}
+const curImg=()=>(f.querySelector('input[name=img]:checked')||{}).value||'tipo';
+const curEv=()=>({cat:f.cat.value,img:curImg(),snd:f.snd.value});
+function prevAv(){$('#prevAv').innerHTML=avisoSvg(f.date.value||cur,(CATS[f.cat.value]||CATS.cita)[1],f.pri.value,resImg(curEv()))}
 function fillSnd(){if(!f.snd.options.length)f.snd.innerHTML=Object.entries(SOUNDS).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}
 function buildImgs(sel){const ds=f.date.value||cur,col=(CATS[f.cat.value]||CATS.cita)[1],pr=f.pri.value;
- $('#imgGrid').innerHTML=[['auto','Según prioridad'],...Object.entries(THEMES).map(([k,T])=>[k,T.l])].map(([k,l])=>`<label class="imgopt"><input type="radio" name="img" value="${k}" ${k===sel?'checked':''}>${avisoSvg(ds,col,pr,k==='auto'?'':k)}<span>${l}</span></label>`).join('')}
-$('#sndPlay').onclick=()=>{unlockAudio();setTimeout(()=>playSnd(f.snd.value,f.pri.value),60)};
+ $('#imgGrid').innerHTML=[['tipo','Según el tipo de cita'],['auto','Según prioridad'],...Object.entries(THEMES).map(([k,T])=>[k,T.l])].map(([k,l])=>`<label class="imgopt"><input type="radio" name="img" value="${k}" ${k===sel?'checked':''}>${avisoSvg(ds,col,pr,k==='auto'?'':k==='tipo'?(CATIMG[f.cat.value]||''):k)}<span>${l}</span></label>`).join('')}
+$('#sndPlay').onclick=()=>{unlockAudio();setTimeout(()=>playSnd(resSnd(curEv()),f.pri.value),60)};
 f.addEventListener('change',e=>{if(['pri','date','cat'].includes(e.target.name)){buildImgs(curImg());prevAv()}else if(e.target.name==='img')prevAv()});
 $('#tryEv').onclick=()=>{unlockAudio();try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(x){}const n=new Date();n.setMinutes(n.getMinutes()+15);ring({id:'prueba-'+Date.now(),title:f.title.value.trim()||'Prueba de aviso',time:pad(n.getHours())+':'+pad(n.getMinutes()),cat:f.cat.value,pri:f.pri.value,atype:f.atype.value,arep:0,snd:f.snd.value,img:curImg(),notes:''},f.date.value||today(),n.getTime(),1)};
 $('#delEv').onclick=()=>{if(editing){remove(editing.id);dlg.close()}};
@@ -566,11 +567,17 @@ const THEMES={
  trabajo:{l:'Trabajo',bg:'#ebf1fb',b1:'#cfdcf5',b2:'#e6ecf7',w:'#4a74c9',txt:'¡Pendiente!',sc:0,sym:`<g transform="translate(160 30)"><rect x="4" y="22" width="84" height="58" rx="8" fill="#6d8fd6" stroke="#2f4f94" stroke-width="2.5"/><path d="M32 22v-8a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v8" fill="none" stroke="#2f4f94" stroke-width="3"/><path d="M4 44h84" stroke="#2f4f94" stroke-width="2.5"/><rect x="38" y="38" width="16" height="12" rx="3" fill="#ffd66b" stroke="#2f4f94" stroke-width="2"/></g>`},
  reloj:{l:'Despertador',bg:'#fff4e6',b1:'#ffe0b8',b2:'#ffeccd',w:'#f08a24',txt:'¡Es la hora!',sc:0,sym:`<g transform="translate(160 22)"><circle cx="44" cy="52" r="36" fill="#fff" stroke="#f08a24" stroke-width="5"/><circle cx="14" cy="16" r="12" fill="#f08a24"/><circle cx="74" cy="16" r="12" fill="#f08a24"/><path d="M44 52V30M44 52l14 10" stroke="#3b3137" stroke-width="4" stroke-linecap="round"/><path d="M20 86l-8 10M68 86l8 10" stroke="#f08a24" stroke-width="5" stroke-linecap="round"/></g>`},
 };
-const SOUNDS={auto:'Según la prioridad',campanita:'Campanita',timbre:'Timbre ding-dong',marimba:'Marimba',arpa:'Arpa',digital:'Pitido digital',despertador:'Despertador',sirena:'Sirena',gotas:'Gotas de agua',pajaros:'Pajaritos'};
+const SOUNDS={tipo:'Según el tipo de cita',auto:'Según la prioridad',caja:'Caja registradora',campanita:'Campanita',timbre:'Timbre ding-dong',marimba:'Marimba',arpa:'Arpa',digital:'Pitido digital',despertador:'Despertador',sirena:'Sirena',gotas:'Gotas de agua',pajaros:'Pajaritos'};
+const CATIMG={cita:'reloj',pago:'dinero',trabajo:'trabajo',personal:'corazones',fiesta:'pastel',salud:'salud'};
+const CATSND={cita:'despertador',pago:'caja',trabajo:'timbre',personal:'pajaros',fiesta:'marimba',salud:'campanita'};
+const resImg=e=>e.img==='auto'?'':THEMES[e.img]?e.img:(CATIMG[e.cat]||'');
+const resSnd=e=>e.snd==='auto'?'auto':SOUNDS[e.snd]&&e.snd!=='tipo'?e.snd:(CATSND[e.cat]||'auto');
+function noise(t,dur,vol){const n=actx.sampleRate*dur,buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=actx.createBufferSource(),g=actx.createGain(),fl=actx.createBiquadFilter();fl.type='highpass';fl.frequency.value=3000;src.buffer=buf;g.gain.value=vol;src.connect(fl).connect(g).connect(actx.destination);src.start(t)}
 function tone(t,f,dur,type,vol,f2){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur*.9);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.05)}
 function playSnd(s,pr){
- try{if(!actx)return;if(!s||s==='auto'||!SOUNDS[s])return chime(pr);
+ try{if(!actx)return;if(!s||s==='auto'||s==='tipo'||!SOUNDS[s])return chime(pr);
   const t=actx.currentTime,v=pr==='urgente'?.35:pr==='alta'?.3:pr==='baja'?.16:.24;
+  if(s==='caja'){noise(t,.08,v*1.2);noise(t+.12,.06,v);tone(t+.22,2637,.9,'sine',v);tone(t+.22,3951,.6,'sine',v*.5);tone(t+.36,3136,.9,'sine',v*.8)}
   if(s==='campanita')[1319,1568,2093,1568,2093].forEach((f,i)=>{tone(t+i*.16,f,1.1,'sine',v);tone(t+i*.16,f*2.01,.5,'sine',v*.25)});
   if(s==='timbre'){tone(t,659,1.2,'triangle',v*1.3);tone(t+.55,523,1.6,'triangle',v*1.3)}
   if(s==='marimba')[523,659,784,1047,784,1047].forEach((f,i)=>tone(t+i*.12,f,.35,'sine',v*1.2));
@@ -615,15 +622,15 @@ function ring(e,ds,start,n){
  const msg=left>59?`En ${Math.round(left/60)} h`:left>0?`En ${left} min`:left===0?'Ahora':`Hace ${-left} min`;
  const old=document.querySelector(`.toast[data-key="${CSS.escape(key)}"]`);if(old)old.remove();
  const x=document.createElement('div');x.className='toast alarm pri-'+pr;x.dataset.key=key;x.setAttribute('role','alert');
- x.innerHTML=`${avisoSvg(ds,(CATS[e.cat]||CATS.cita)[1],pr,e.img)}<b></b><span></span><div class="tb"><button data-k="snooze">Posponer 5 min</button><button data-k="ok">Entendido</button></div>`;
+ x.innerHTML=`${avisoSvg(ds,(CATS[e.cat]||CATS.cita)[1],pr,resImg(e))}<b></b><span></span><div class="tb"><button data-k="snooze">Posponer 5 min</button><button data-k="ok">Entendido</button></div>`;
  x.querySelector('b').textContent=e.title;
  const rep=+e.arep||0;
  x.querySelector('span').textContent=`${msg}${e.time?' · '+e.time:''}${n>1?' · aviso '+n:''}${rep?' · se repite cada '+(rep>=60?rep/60+' h':rep+' min')+' hasta que toques Entendido':''}${e.notes?' · '+e.notes.slice(0,80):''}`;
  x.onclick=ev=>{const k=ev.target.dataset.k;if(!k)return;if(k==='snooze')fired[key]={next:Date.now()+5*60000,n:n||1};else fired[key]=1;persist();x.remove()};
  $('#ring').append(x);
- if(ty==='sv'||ty==='s')playSnd(e.snd,pr);
+ if(ty==='sv'||ty==='s')playSnd(resSnd(e),pr);
  if(ty==='sv'||ty==='v')try{navigator.vibrate&&navigator.vibrate(P.vib)}catch(err){}
- try{if('Notification'in window&&Notification.permission==='granted'){const o={body:msg+(e.time?' · '+e.time:'')+(rep?' · se repite cada '+(rep>=60?rep/60+' h':rep+' min'):''),icon:'icon-192.png',badge:'badge.png',image:THEMES[e.img]?'aviso-'+e.img+'.png':'aviso-'+pr+'.png',vibrate:ty==='sv'||ty==='v'?P.vib:[],silent:ty==='m'||ty==='v',renotify:true,requireInteraction:P.req||rep>0,tag:key};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification((P.big?P.txt+' ':'')+e.title,o)).catch(()=>{try{new Notification(e.title,o)}catch(x){}});else new Notification(e.title,o)}}catch(err){}
+ try{if('Notification'in window&&Notification.permission==='granted'){const o={body:msg+(e.time?' · '+e.time:'')+(rep?' · se repite cada '+(rep>=60?rep/60+' h':rep+' min'):''),icon:'icon-192.png',badge:'badge.png',image:resImg(e)?'aviso-'+resImg(e)+'.png':'aviso-'+pr+'.png',vibrate:ty==='sv'||ty==='v'?P.vib:[],silent:ty==='m'||ty==='v',renotify:true,requireInteraction:P.req||rep>0,tag:key};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification((P.big?P.txt+' ':'')+e.title,o)).catch(()=>{try{new Notification(e.title,o)}catch(x){}});else new Notification(e.title,o)}}catch(err){}
 }
 function check(){
  const now=Date.now();
@@ -671,8 +678,8 @@ const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 function loadXL(){if(window.XLSX)return Promise.resolve(window.XLSX);if(XL)return XL;XL=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=XLSX_SRC;s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;ko(new Error('xlsx'))};document.head.append(s)});return XL}
 const FIELDS=[['title','Título',/titulo|evento|asunto|actividad|tarea|concepto|cita|pendiente/],['date','Fecha',/fecha|^dia$|^dia |vencimiento|vence|date|limite/],['time','Hora',/hora|time|horario/],['pri','Prioridad',/prioridad|importancia/],['atype','Tipo de alerta',/tipo de alerta|tipo alerta/],['snd','Sonido',/^sonido|tono/],['img','Imagen del aviso',/imagen|tema|diseno/],['repeat','La cita se repite',/se repite|recurren|frecuencia/],['arep','Repetir aviso',/repetir|repeticion/],['alert','Aviso',/aviso|alerta|recordatorio|alarma|avisar/],['cat','Categoría',/categoria|clase|^tipo$/],['notes','Descripción',/descripcion|nota|observacion|comentario|lugar|detalle/]];
 function pRepeat(v){const s=norm(v);if(!s||/^no/.test(s))return '';if(/dia|diari/.test(s))return 'd';if(/seman/.test(s))return 'w';if(/mes|mensual/.test(s))return 'm';if(/ano|anual/.test(s))return 'y';return ''}
-function pSnd(v){const s=norm(v);if(!s)return 'auto';for(const [k,l] of Object.entries(SOUNDS))if(norm(l)===s||k===s||(s.length>3&&norm(l).startsWith(s.slice(0,5))))return k;return 'auto'}
-function pImg(v){const s=norm(v);if(!s)return 'auto';for(const [k,T] of Object.entries(THEMES))if(norm(T.l)===s||k===s||norm(T.l).startsWith(s.slice(0,5)))return k;return 'auto'}
+function pSnd(v){const s=norm(v);if(!s)return 'tipo';const E=Object.entries(SOUNDS);for(const [k,l] of E)if(norm(l)===s||k===s)return k;for(const [k,l] of E)if(s.length>3&&!s.startsWith('segun')&&norm(l).startsWith(s.slice(0,5)))return k;return /prioridad/.test(s)?'auto':'tipo'}
+function pImg(v){const s=norm(v);if(!s)return 'tipo';if(/prioridad/.test(s))return 'auto';if(/tipo/.test(s))return 'tipo';const E=Object.entries(THEMES);for(const [k,T] of E)if(norm(T.l)===s||k===s)return k;for(const [k,T] of E)if(norm(T.l).startsWith(s.slice(0,5)))return k;return 'tipo'}
 function pPri(v){const s=norm(v);if(/urg/.test(s))return 'urgente';if(/alt|import/.test(s))return 'alta';if(/baj/.test(s))return 'baja';return 'media'}
 function pAtype(v){const s=norm(v);if(/silen|pantalla|mud/.test(s))return 'm';if(/vibr/.test(s)&&!/sonido/.test(s))return 'v';if(/solo sonido|^sonido$/.test(s))return 's';return 'sv'}
 function pArep(v){if(typeof v==='number')return [5,10,15,30,60].includes(v)?v:0;const s=norm(v);if(!s||/^(no|una|1 vez|sin)/.test(s))return 0;const m=s.match(/(\d+)\s*(h|hora)?/);if(/hora/.test(s)&&!m)return 60;if(!m)return 0;const n=+m[1]*(m[2]?60:1);return [5,10,15,30,60].includes(n)?n:0}
@@ -747,7 +754,7 @@ function build(){
   const dd=m.date!=null?pDate(r[m.date]):null;
   if(!title||!dd){if(title||(m.date!=null&&r[m.date]!==''))bad.push(i);return}
   const time=(m.time!=null&&pTime(r[m.time]))||dd.t||dt;
-  const ev={kind:'ev',title:title.slice(0,120),date:dd.d,time,cat:m.cat!=null?pCat(r[m.cat]):'cita',alert:m.alert!=null?pAlert(r[m.alert],def):def,repeat:m.repeat!=null?pRepeat(r[m.repeat]):'',notes:m.notes!=null?String(r[m.notes]??'').slice(0,1000):'',pri:m.pri!=null?pPri(r[m.pri]):'media',atype:m.atype!=null?pAtype(r[m.atype]):'sv',arep:m.arep!=null?pArep(r[m.arep]):0,snd:m.snd!=null?pSnd(r[m.snd]):'auto',img:m.img!=null?pImg(r[m.img]):'auto',src:impName};
+  const ev={kind:'ev',title:title.slice(0,120),date:dd.d,time,cat:m.cat!=null?pCat(r[m.cat]):'cita',alert:m.alert!=null?pAlert(r[m.alert],def):def,repeat:m.repeat!=null?pRepeat(r[m.repeat]):'',notes:m.notes!=null?String(r[m.notes]??'').slice(0,1000):'',pri:m.pri!=null?pPri(r[m.pri]):'media',atype:m.atype!=null?pAtype(r[m.atype]):'sv',arep:m.arep!=null?pArep(r[m.arep]):0,snd:m.snd!=null?pSnd(r[m.snd]):'tipo',img:m.img!=null?pImg(r[m.img]):'tipo',src:impName};
   ev.id='x'+hash(norm(impName)+'|'+norm(title)+'|'+ev.date);
   out.push(ev);
  });

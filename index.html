@@ -189,7 +189,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 12 · Excel base con prioridad, tipo de alerta y repetición</p>
+<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 13 · Excel con listas desplegables</p>
 </div>
 
 <dialog id="dlg">
@@ -595,7 +595,8 @@ const imp=$('#imp');
 let XL=null,wb=null,impName='',impRows=[],impHdr=[];
 const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 function loadXL(){if(window.XLSX)return Promise.resolve(window.XLSX);if(XL)return XL;XL=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=XLSX_SRC;s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;ko(new Error('xlsx'))};document.head.append(s)});return XL}
-const FIELDS=[['title','Título',/titulo|evento|asunto|actividad|tarea|concepto|cita|pendiente/],['date','Fecha',/fecha|^dia$|^dia |vencimiento|vence|date|limite/],['time','Hora',/hora|time|horario/],['pri','Prioridad',/prioridad|importancia/],['atype','Tipo de alerta',/tipo de alerta|tipo alerta|sonido/],['arep','Repetir aviso',/repetir|repeticion|repite/],['alert','Aviso',/aviso|alerta|recordatorio|alarma|avisar/],['cat','Categoría',/categoria|clase|^tipo$/],['notes','Descripción',/descripcion|nota|observacion|comentario|lugar|detalle/]];
+const FIELDS=[['title','Título',/titulo|evento|asunto|actividad|tarea|concepto|cita|pendiente/],['date','Fecha',/fecha|^dia$|^dia |vencimiento|vence|date|limite/],['time','Hora',/hora|time|horario/],['pri','Prioridad',/prioridad|importancia/],['atype','Tipo de alerta',/tipo de alerta|tipo alerta|sonido/],['repeat','La cita se repite',/se repite|recurren|frecuencia/],['arep','Repetir aviso',/repetir|repeticion/],['alert','Aviso',/aviso|alerta|recordatorio|alarma|avisar/],['cat','Categoría',/categoria|clase|^tipo$/],['notes','Descripción',/descripcion|nota|observacion|comentario|lugar|detalle/]];
+function pRepeat(v){const s=norm(v);if(!s||/^no/.test(s))return '';if(/dia|diari/.test(s))return 'd';if(/seman/.test(s))return 'w';if(/mes|mensual/.test(s))return 'm';if(/ano|anual/.test(s))return 'y';return ''}
 function pPri(v){const s=norm(v);if(/urg/.test(s))return 'urgente';if(/alt|import/.test(s))return 'alta';if(/baj/.test(s))return 'baja';return 'media'}
 function pAtype(v){const s=norm(v);if(/silen|pantalla|mud/.test(s))return 'm';if(/vibr/.test(s)&&!/sonido/.test(s))return 'v';if(/solo sonido|^sonido$/.test(s))return 's';return 'sv'}
 function pArep(v){if(typeof v==='number')return [5,10,15,30,60].includes(v)?v:0;const s=norm(v);if(!s||/^(no|una|1 vez|sin)/.test(s))return 0;const m=s.match(/(\d+)\s*(h|hora)?/);if(/hora/.test(s)&&!m)return 60;if(!m)return 0;const n=+m[1]*(m[2]?60:1);return [5,10,15,30,60].includes(n)?n:0}
@@ -670,7 +671,7 @@ function build(){
   const dd=m.date!=null?pDate(r[m.date]):null;
   if(!title||!dd){if(title||(m.date!=null&&r[m.date]!==''))bad.push(i);return}
   const time=(m.time!=null&&pTime(r[m.time]))||dd.t||dt;
-  const ev={kind:'ev',title:title.slice(0,120),date:dd.d,time,cat:m.cat!=null?pCat(r[m.cat]):'cita',alert:m.alert!=null?pAlert(r[m.alert],def):def,repeat:'',notes:m.notes!=null?String(r[m.notes]??'').slice(0,1000):'',pri:m.pri!=null?pPri(r[m.pri]):'media',atype:m.atype!=null?pAtype(r[m.atype]):'sv',arep:m.arep!=null?pArep(r[m.arep]):0,src:impName};
+  const ev={kind:'ev',title:title.slice(0,120),date:dd.d,time,cat:m.cat!=null?pCat(r[m.cat]):'cita',alert:m.alert!=null?pAlert(r[m.alert],def):def,repeat:m.repeat!=null?pRepeat(r[m.repeat]):'',notes:m.notes!=null?String(r[m.notes]??'').slice(0,1000):'',pri:m.pri!=null?pPri(r[m.pri]):'media',atype:m.atype!=null?pAtype(r[m.atype]):'sv',arep:m.arep!=null?pArep(r[m.arep]):0,src:impName};
   ev.id='x'+hash(norm(impName)+'|'+norm(title)+'|'+ev.date);
   out.push(ev);
  });

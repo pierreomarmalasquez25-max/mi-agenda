@@ -340,7 +340,7 @@ body[data-th=durazno]{--bg:#fdf7f3;--line:#f4e4da;--rose:#fbd3bd;--rose2:#fef1ea
 body[data-th=beige]{--bg:#faf7f2;--line:#ece4d8;--rose:#e6d8c3;--rose2:#f6f0e7;--hot:#b08a5b;--h0:#efe5d6;--h1:#e6d8c3;--h2:#f8f3ec;--hb:#d6c3a6;--hink:#4a3a28;--hgrid:#e2d4be;--tint:#fbf8f3;--hline:#e7dccb}
 body[data-th=amarillo]{--bg:#fefbf0;--line:#f3ebcc;--rose:#f8e6a0;--rose2:#fdf7df;--hot:#d9a821;--h0:#fbf0c4;--h1:#f8e6a0;--h2:#fef9e6;--hb:#efd884;--hink:#5a4710;--hgrid:#f1dd93;--tint:#fffcf0;--hline:#efe2b2}
 body[data-th=coral]{--bg:#fdf6f5;--line:#f5e1df;--rose:#f8c5c0;--rose2:#fdeeec;--hot:#e8675c;--h0:#fcdcd8;--h1:#f8c5c0;--h2:#fef2f0;--hb:#f2aaa3;--hink:#5c2421;--hgrid:#f5bdb7;--tint:#fff7f6;--hline:#f2d6d3}
-#temaD{width:min(520px,94vw)}.temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+#temaD{width:min(560px,96vw)}#temaG{max-height:62vh;overflow:auto;padding:2px}.temas .rndb{grid-column:1/-1;min-height:70px;background:var(--rose2)}.temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 .temas button{border:2px solid transparent;border-radius:14px;padding:8px;background:var(--paper);display:grid;gap:6px;justify-items:center;font-weight:600;min-height:96px;box-shadow:0 0 0 1px var(--line)}
 .temas button[aria-pressed=true]{border-color:var(--hot)}
 .temas .sw3{display:flex;gap:3px}.temas .sw3 i{width:22px;height:34px;border-radius:7px}
@@ -765,7 +765,7 @@ const yHead=(t,y)=>`<p class="back"><a href="#inicio">‹ Inicio</a></p><div cla
 const tx=(id,f,ph,cls='')=>`<textarea class="paper p-rayas ${cls}" data-fid="${id}" data-f="${f}" placeholder="${ph}" aria-label="${ph}">${esc((items[id]||{})[f]||'')}</textarea>`;
 function vInicio(){const y=pd(cur).getFullYear();
  const HOME=[['ano','Calendario '+y],['vision','Tablero de sueños'],['metas','Metas anuales'],['vistazo','Año de un vistazo'],['pixeles','Año en píxeles'],['ahorro','Plan de ahorro'],['proposito','Propósito anual'],['wishlist','Lista de deseos'],['fotos','Año en fotos'],['carta','Carta al yo de '+(y+1)],['journal','Diario anual'],['notas','Cuaderno de notas'],['semana','Mi semana'],['dia','Mi día'],['listas','Listas'],['habitos','Hábitos'],['libros','Mis libros'],['diario','Diario'],['viajes','Mis viajes'],['fechas','Fechas importantes'],['finanzas','Finanzas'],['estudio','Planificador de estudios'],['rapidas','Notas rápidas']];
- return `<div class="hcov" style="background:${TEMAS[tema][2]}"><div class="pat" aria-hidden="true">${(TEMI[tema]+' ').repeat(40)}</div><button class="ic2" data-act="shiftY" data-n="-1" aria-label="Año anterior" ${y<=2026?'disabled':''}>‹</button><button class="ttl" data-act="yp" aria-label="Elegir año">Agenda ${y}</button><button class="ic2" data-act="shiftY" data-n="1" aria-label="Año siguiente">›</button><button class="ic2 pal" data-act="tema" aria-label="Elegir colores">🎨</button></div>
+ return `<div class="hcov" style="background:${temaVals()[2]}"><div class="pat" aria-hidden="true">${(TEMI[tema]+' ').repeat(40)}</div><button class="ic2" data-act="shiftY" data-n="-1" aria-label="Año anterior" ${y<=2026?'disabled':''}>‹</button><button class="ttl" data-act="yp" aria-label="Elegir año">Agenda ${y}</button><button class="ic2" data-act="shiftY" data-n="1" aria-label="Año siguiente">›</button><button class="ic2 pal" data-act="tema" aria-label="Elegir colores">🎨</button></div>
  <div class="home">${HOME.map(([h,l],i)=>`<a class="hb hb${i%3}" href="#${h}">${l}</a>`).join('')}<button class="hb hb2" data-act="impFoto">📷 Importar imágenes</button><button class="hb hb0" data-act="impXls">📊 Importar Excel</button></div>
  <div class="home hm">${MES.map((m,i)=>`<button class="hb hb${(i+1)%3}" data-act="month" data-m="${i}">${m.toUpperCase()}</button>`).join('')}</div>`}
 function vRapidas(){return `<p class="back"><a href="#inicio">‹ Inicio</a></p><div class="top"><h1>Notas rápidas${SPRIG}</h1></div>${inkBox('in-notas','body','Escribe lo que quieras…','rosa')}`}
@@ -820,11 +820,21 @@ function vVistazo(){const y=pd(cur).getFullYear();
 
 /* ---------- paletas de colores ---------- */
 const TEMAS={"rosa": ["Rosado", "#ef7b9b", "#fde4ec", "#fbd0dd", "#f9c9d6", "#5a2d3c"], "lila": ["Lila", "#9b74d6", "#ece2fa", "#e0d1f6", "#dccbf3", "#463466"], "celeste": ["Celeste", "#4f95d1", "#dcebf8", "#cbe1f5", "#c6def3", "#24445f"], "menta": ["Verde menta", "#3fa585", "#d8f1e6", "#c6eadb", "#c3e9d9", "#1f4a3c"], "durazno": ["Durazno", "#ee8a5c", "#fde3d4", "#fbd3bd", "#fbd3bd", "#5e3220"], "beige": ["Beige", "#b08a5b", "#efe5d6", "#e6d8c3", "#e6d8c3", "#4a3a28"], "amarillo": ["Amarillo", "#d9a821", "#fbf0c4", "#f8e6a0", "#f8e6a0", "#5a4710"], "coral": ["Coral", "#e8675c", "#fcdcd8", "#f8c5c0", "#f8c5c0", "#5c2421"]};
-const TEMI={rosa:'💗',lila:'🦋',celeste:'☁️',menta:'🌿',durazno:'🍑',beige:'🌾',amarillo:'🌼',coral:'🐚'};
-let tema=(()=>{try{return localStorage.getItem('agenda.tema')||'rosa'}catch(e){return 'rosa'}})();if(!TEMAS[tema])tema='rosa';
-function applyTema(){document.body.dataset.th=tema;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TEMAS[tema][2]}
+const TEMI={rosa:'💗',lila:'🦋',celeste:'☁️',menta:'🌿',durazno:'🍑',beige:'🌾',amarillo:'🌼',coral:'🐚',fucsia:'🌺',lavanda:'💜',azul:'🫐',turquesa:'🐠',esmeralda:'🍀',lima:'🍋',mostaza:'🌻',terracota:'🏺',cereza:'🍒',perla:'🤍',vino:'🍷',bosque:'🌲'};
+const HUES={fucsia:['Fucsia',322,78],lavanda:['Lavanda',248,62],azul:['Azul',214,72],turquesa:['Turquesa',178,58],esmeralda:['Esmeralda',150,55],lima:['Lima',82,60],mostaza:['Mostaza',42,72],terracota:['Terracota',16,55],cereza:['Cereza',350,70],perla:['Gris perla',220,10],vino:['Vino',340,45],bosque:['Bosque',125,30]};
+const hsl=(h,s,l)=>`hsl(${Math.round(h)} ${Math.round(s)}% ${l}%)`;
+function palVars(h,s){return {'--bg':hsl(h,s*.6,98),'--line':hsl(h,s*.5,92),'--rose':hsl(h,s,86),'--rose2':hsl(h,s,96),'--hot':hsl(h,s*.85,55),'--h0':hsl(h,s,93),'--h1':hsl(h,s,88),'--h2':hsl(h,s,97),'--hb':hsl(h,s*.8,79),'--hink':hsl(h,Math.min(45,s),24),'--hgrid':hsl(h,s*.8,85),'--tint':hsl(h,s,98.5),'--hline':hsl(h,s*.6,87)}}
+for(const [k,[l,h,sa]] of Object.entries(HUES)){const v=palVars(h,sa);TEMAS[k]=[l,v['--hot'],v['--h0'],v['--h1'],v['--rose'],v['--hb']]}
+let tema=(()=>{try{return localStorage.getItem('agenda.tema')||'rosa'}catch(e){return 'rosa'}})();
+const RND=['😊','✨','🌈','🎀','⭐','🍬','🦄','🌙'];
+function rndPal(){const v=(()=>{try{return JSON.parse(localStorage.getItem('agenda.rnd'))}catch(e){return null}})();return v&&v.h!=null?v:{h:0,s:60,e:'✨'}}
+function temaVals(){if(tema==='aleatorio'){const r=rndPal(),v=palVars(r.h,r.s);return [`Aleatorio`,v['--hot'],v['--h0'],v['--h1'],v['--rose'],v['--hb']]}return TEMAS[tema]}
+if(tema!=='aleatorio'&&!TEMAS[tema])tema='rosa';
+function applyTema(){const B=document.body;B.dataset.th=tema;const r=rndPal(),hv=tema==='aleatorio'?palVars(r.h,r.s):HUES[tema]?palVars(HUES[tema][1],HUES[tema][2]):null;
+ for(const k of Object.keys(palVars(0,0)))B.style.removeProperty(k);if(hv)for(const [k,v] of Object.entries(hv))B.style.setProperty(k,v);
+ TEMI.aleatorio=r.e;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=temaVals()[2]}
 applyTema();
-function drawTemas(){$('#temaG').innerHTML=Object.entries(TEMAS).map(([k,[l,a,b,c,d]])=>`<button type="button" data-act="setTema" data-t="${k}" aria-pressed="${k===tema}"><span class="sw3"><i style="background:${b}"></i><i style="background:${c}"></i><i style="background:${d}"></i><i style="background:${a}"></i></span>${TEMI[k]} ${l}</button>`).join('')}
+function drawTemas(){$('#temaG').innerHTML=`<button type="button" class="rndb" data-act="rndTema" aria-pressed="${tema==='aleatorio'}"><span class="sw3">${tema==='aleatorio'?temaVals().slice(2,5).concat(temaVals()[1]).map(c=>`<i style="background:${c}"></i>`).join(''):'<i style="background:linear-gradient(#f9c9d6,#c6def3,#c3e9d9,#f8e6a0)"></i>'}</span>🎲 Aleatorio</button>`+Object.entries(TEMAS).map(([k,[l,a,b,c,d]])=>`<button type="button" data-act="setTema" data-t="${k}" aria-pressed="${k===tema}"><span class="sw3"><i style="background:${b}"></i><i style="background:${c}"></i><i style="background:${d}"></i><i style="background:${a}"></i></span>${TEMI[k]} ${l}</button>`).join('')}
 /* ---------- extras v23: viajes, fechas, finanzas, estudio, prioridades, portadas, collage ---------- */
 const COV=[['❄️','#dcebf7'],['💗','#fde1ea'],['🌷','#fbe3ee'],['🌸','#fde8f0'],['🌼','#fdf3cf'],['🍓','#fde2e2'],['☀️','#dff1fb'],['🌻','#fff0c2'],['🍂','#f8e6d3'],['🎃','#fde5cc'],['🍁','#f6e1d6'],['🎄','#e3f1e3']];
 const covBg=(e,c)=>`background-color:${c};background-image:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'><text x='8' y='30' font-size='22'>${e}</text><text x='44' y='66' font-size='22'>${e}</text></svg>`)}")`;
@@ -939,6 +949,7 @@ document.addEventListener('click',ev=>{
  else if(a==='mood'){const id='jr-'+cur,j=items[id]||{id,kind:'jr',date:cur,at:Date.now()};save({...j,mood:j.mood===b.dataset.m?'':b.dataset.m})}
  else if(a==='yp')$('#yrBtn').click();
  else if(a==='tema'){drawTemas();$('#temaD').showModal()}
+ else if(a==='rndTema'){const h=Math.floor(Math.random()*360),sa=35+Math.floor(Math.random()*45);try{localStorage.setItem('agenda.rnd',JSON.stringify({h,s:sa,e:RND[Math.floor(Math.random()*RND.length)]}));localStorage.setItem('agenda.tema','aleatorio')}catch(e){}tema='aleatorio';applyTema();drawTemas();render()}
  else if(a==='setTema'){tema=b.dataset.t;try{localStorage.setItem('agenda.tema',tema)}catch(e){}applyTema();drawTemas();render()}
  else if(a==='impFoto')$('#fotoBtn').click();
  else if(a==='impXls')$('#xlsBtn').click();

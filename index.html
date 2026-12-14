@@ -178,6 +178,14 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 .leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:10px 0 0;font-size:14px}
 .mini .g button .me{position:absolute;top:-6px;right:-4px;font-size:11px;font-style:normal}
 @media(max-width:600px){.emo{font-size:14px}}
+#view.sl>*{animation:inR .28s ease}#view.sr2>*{animation:inL .28s ease}
+@keyframes inR{from{transform:translateX(40px);opacity:.3}}@keyframes inL{from{transform:translateX(-40px);opacity:.3}}
+@media(prefers-reduced-motion:reduce){#view.sl>*,#view.sr2>*{animation:none}}
+#view{touch-action:pan-y}
+.porpri{display:grid;gap:10px;background:#fff}
+.pgrp h3{margin:0 0 6px;color:var(--ink);font-size:14px}
+.pgrp{border-left:4px solid var(--line);padding-left:10px}
+.pg-urgente{border-color:#e0303f}.pg-alta{border-color:#e8892e}.pg-media{border-color:#ef7b9b}.pg-baja{border-color:#8fb88a}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -194,7 +202,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 14 · emojis de prioridad en el mes</p>
+<p class="status" id="status"></p><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 15 · deslizar para cambiar de mes y día; el día ordenado por prioridad</p>
 </div>
 
 <dialog id="dlg">
@@ -389,7 +397,7 @@ function vMes(){
 }
 
 function hoyCard(){
- const td=today(),x=pd(td),l=on(td);
+ const td=today(),x=pd(td),l=byPri(on(td));
  return `<div class="card hoy"><h2>Hoy, ${DIA[x.getDay()].toLowerCase()} ${x.getDate()} de ${MES[x.getMonth()].toLowerCase()}</h2>${l.length?`<div style="display:grid;gap:6px">${l.map(e=>evBtn(e,td)).join('')}</div>`:'<p class="empty" style="padding:2px 0 6px">No tienes nada para hoy.</p>'}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-act="openDay" data-d="${td}">Ver mi día</button><button class="btn main" data-act="new" data-d="${td}">+ Para hoy</button></div></div>`;
 }
 function upcoming(){
@@ -409,6 +417,13 @@ function vSemana(){
   <div class="week" id="wk">${days.map(x=>{const ds=ymd(x);return `<section class="wd${ds===today()?' today':''}"><header><button class="add" style="border:0;min-height:36px;padding:0;color:inherit" data-act="openDay" data-d="${ds}"><b>${DIA[x.getDay()]} ${pad(x.getDate())}</b></button></header>${on(ds).map(e=>evBtn(e,ds)).join('')}<button class="add" data-act="new" data-d="${ds}">+ Añadir</button></section>`}).join('')}</div>`;
 }
 
+const PORD={urgente:0,alta:1,media:2,baja:3};
+const byPri=l=>[...l].sort((a,b)=>(PORD[PRI[a.pri]?a.pri:'media']-PORD[PRI[b.pri]?b.pri:'media'])||(a.time||'99').localeCompare(b.time||'99'));
+function priList(l,ds){
+ if(!l.length)return '<p class="empty">No hay citas este día. Toca una hora para añadir una.</p>';
+ const g={};byPri(l).forEach(e=>{const p=PRI[e.pri]?e.pri:'media';(g[p]=g[p]||[]).push(e)});
+ return Object.keys(PORD).filter(p=>g[p]).map(p=>`<div class="pgrp pg-${p}"><h3>${EMO[p]} Prioridad ${PRI[p].l.toLowerCase()}</h3><div style="display:grid;gap:6px">${g[p].map(e=>evBtn(e,ds)).join('')}</div></div>`).join('');
+}
 function vDia(){
  const d=pd(cur),ds=cur,list=on(ds),now=new Date();
  const untimed=list.filter(e=>!e.time);
@@ -420,7 +435,7 @@ function vDia(){
  const tasks=Object.values(items).filter(i=>i.kind==='li'&&i.list==='pendientes');
  return `<div class="top"><div><h1>${MES[d.getMonth()]}${SPRIG}</h1><div class="dname">${DIA[d.getDay()].toUpperCase()} <b>${pad(d.getDate())}</b></div></div>
   <div class="ctrl"><button class="btn ic" data-act="shiftD" data-n="-1" aria-label="Día anterior">‹</button><button class="btn" data-act="goToday">Hoy</button><button class="btn ic" data-act="shiftD" data-n="1" aria-label="Día siguiente">›</button><button class="btn main" data-act="new" data-d="${ds}">Nueva cita</button></div></div>
-  <div class="day"><div>${untimed.length?`<h3>Todo el día</h3><div style="display:grid;gap:4px;margin-bottom:10px">${untimed.map(e=>evBtn(e,ds)).join('')}</div>`:''}<div class="hours">${rows}</div></div>
+  <div class="day"><div><section class="card porpri"><h2>Por prioridad</h2>${priList(list,ds)}</section><h2 style="margin-top:18px">Por hora</h2>${untimed.length?`<h3>Todo el día</h3><div style="display:grid;gap:4px;margin-bottom:10px">${untimed.map(e=>evBtn(e,ds)).join('')}</div>`:''}<div class="hours">${rows}</div></div>
   <aside class="side"><div class="card"><h2>Pendientes</h2>${tasks.length?`<ul class="items">${tasks.slice(0,8).map(itemLi).join('')}</ul>`:'<p class="empty">Sin pendientes.</p>'}<p class="note"><a href="#listas">Ver todas las listas</a></p></div>${upcoming()}</aside></div>`;
 }
 
@@ -502,8 +517,14 @@ document.addEventListener('submit',ev=>{
  if(ev.target.id==='addItem'){ev.preventDefault();const v=$('#itx').value.trim();if(v){save({id:uid(),kind:'li',list,text:v,done:false,at:Date.now()});$('#itx').focus()}}
  if(ev.target.id==='addHab'){ev.preventDefault();const v=$('#hbx').value.trim();if(v){const n=Object.values(items).filter(i=>i.kind==='hb').length;save({id:uid(),kind:'hb',name:v,color:HCOL[n%HCOL.length],days:{},at:Date.now()});$('#hbx').focus()}}
 });
-addEventListener('hashchange',render);
-addEventListener('keydown',e=>{if(dlg.open||/input|textarea|select/i.test(e.target.tagName))return;const r=route(),k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight')return;const s=k==='ArrowLeft'?-1:1;if(r==='ano'){setYear(Math.max(2026,pd(cur).getFullYear()+s));return}if(r==='mes'||r==='habitos'){const d=pd(cur);cur=ymd(new Date(d.getFullYear(),d.getMonth()+s,1))}else cur=ymd(addD(pd(cur),s*(r==='semana'?7:1)));render()});
+addEventListener('hashchange',()=>{const r=route(),d=pd(cur),t=new Date();if((r==='dia'||r==='semana')&&d.getDate()===1&&d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear())cur=today();render()});
+function step(s){const r=route();if(r==='listas')return false;if(r==='ano'){const y=pd(cur).getFullYear()+s;if(y<2026)return false;setYear(y)}else{if(r==='mes'||r==='habitos'){const d=pd(cur);const n=new Date(d.getFullYear(),d.getMonth()+s,1);if(n.getFullYear()<2026)return false;cur=ymd(n)}else cur=ymd(addD(pd(cur),s*(r==='semana'?7:1)));render()}
+ const v=$('#view');v.classList.remove('sl','sr2');void v.offsetWidth;v.classList.add(s>0?'sl':'sr2');return true}
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/input|textarea|select/i.test(e.target.tagName))return;const k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight')return;step(k==='ArrowLeft'?-1:1)});
+{let sx=0,sy=0,st=0,ok=false,sc=null,atL=true,atR=true;const V=$('#view');
+ V.addEventListener('touchstart',e=>{if(e.touches.length!==1){ok=false;return}const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();
+  sc=e.target.closest('.week,.hab,.scroll');if(sc&&sc.scrollWidth<=sc.clientWidth+4)sc=null;atL=!sc||sc.scrollLeft<=2;atR=!sc||sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-2;ok=!e.target.closest('input,textarea,select')},{passive:true});
+ V.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st<900&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6&&(dx<0?atR:atL))step(dx<0?1:-1)},{passive:true});}
 
 /* ---------- alertas ---------- */
 let actx=null;

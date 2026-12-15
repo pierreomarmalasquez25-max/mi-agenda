@@ -283,6 +283,18 @@ input[type=number]{min-height:44px;font-size:16px;border:1px solid var(--line);b
 .vb{break-inside:avoid;margin:0 0 14px;background:#fff;padding:8px 8px 4px;box-shadow:0 6px 14px -6px #c94a5e55;transform:rotate(var(--r));position:relative;border-radius:4px}
 .vb img{width:100%;display:block;border-radius:2px}.vb input{border:0!important;text-align:center;font-family:"Cormorant Garamond",serif;font-size:18px!important;min-height:36px!important}
 .letter{max-width:760px}
+.svsum h2{margin-bottom:6px}.svtop{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center}.svr{width:130px;height:130px;color:var(--ink,#4a3540)}
+.svt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.svt div{background:var(--paper,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:2px;min-width:0}.svt span{font-size:12px;color:var(--soft)}.svt b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.svt small{font-size:11px;color:var(--soft)}
+.svmsg{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--rose2)}.svmsg.ok{background:#e6f4e8}.svmsg.bad{background:#fff0dc}
+.svn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--hot);color:#fff;font:700 14px system-ui;margin-right:6px;vertical-align:middle}
+.svemo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.svemo button{width:42px;height:42px;border-radius:12px;border:2px solid transparent;background:var(--rose2);font-size:20px;cursor:pointer}.svemo button[aria-pressed=true]{border-color:var(--hot);background:#fff}
+.svrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.svform{display:grid;gap:8px}
+.svtg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.svtg input{position:absolute;opacity:0}.svtg span{display:block;text-align:center;padding:10px;border-radius:12px;border:2px solid var(--line);cursor:pointer;font-weight:600}.svtg input:checked+span{border-color:var(--hot);background:var(--rose2)}.svtg input:focus-visible+span{outline:2px solid var(--hot)}
+.svq{display:flex;flex-wrap:wrap;gap:6px}.svq button{min-height:38px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:14px;cursor:pointer}
+.svbars{position:relative;height:130px}.svbars em{font-style:normal;font-size:10px;color:var(--soft);white-space:nowrap}.svbars div{grid-template-rows:auto 1fr auto}.svbars .now i{background:var(--hot)}.svbars .now span{color:var(--hot);font-weight:700}.svbars i.neg{background:#e8a0a0}
+.svbars i.ok{background:#7cc38a}.svbars .now i.ok{background:#4f9a5b}.svhist .items{max-width:none}
+.svmh{display:flex;justify-content:space-between;font-size:15px;margin:12px 0 4px;color:var(--soft)}.svmh:first-of-type{margin-top:0}.dpl b.in{color:#4f9a5b}.dpl b.out{color:#c94a5e}
+@media(max-width:560px){.svtop{grid-template-columns:1fr;justify-items:center}.svt{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.svrow{grid-template-columns:1fr}}
 .dpl li{display:flex!important;justify-content:space-between;align-items:center;gap:8px}.dpl b{white-space:nowrap}
 .vzg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .vz{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--tint);min-height:120px}
@@ -812,16 +824,48 @@ function vPixeles(){const y=pd(cur).getFullYear(),td=today();let rows='';
  <div class="pxw scroll"><table class="pxt"><thead><tr><th></th>${MES.map(m=>`<th>${m.slice(0,1)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`}
 
 const money=n=>'S/ '+(+n||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
-function vAhorro(){const y=pd(cur).getFullYear(),id='sv-'+y,s=items[id]||{},ds=Object.values(items).filter(i=>i.kind==='dp'&&i.year===y).sort((a,b)=>b.date.localeCompare(a.date));
- const tot=ds.reduce((a,b)=>a+(+b.amount||0),0),g=+s.goal||0,pc=g?Math.min(100,Math.round(tot/g*100)):0;
- const pm=MES.map((m,i)=>ds.filter(d=>+d.date.slice(5,7)===i+1).reduce((a,b)=>a+(+b.amount||0),0)),mx=Math.max(1,...pm);
- return `${yHead('Plan de ahorro',y)}<div class="two"><section class="card"><h2>Mi meta</h2>
- <label class="note">¿Para qué ahorras?<input type="text" data-fid="${id}" data-f="name" value="${esc(s.name||'')}" placeholder="Ej.: viaje, laptop…"></label>
- <label class="note">Meta (S/)<input type="number" inputmode="decimal" min="0" step="0.01" data-fid="${id}" data-f="goal" data-rr="1" value="${esc(s.goal||'')}" placeholder="0.00"></label>
- <p class="big2">${money(tot)}${g?` <small>de ${money(g)}</small>`:''}</p><div class="bar"><i style="width:${pc}%"></i></div><p class="note">${g?(pc>=100?'¡Lo lograste! 🎉':pc+'% · te falta '+money(Math.max(0,g-tot))):'Escribe tu meta para ver el avance.'}</p>
- <div class="mbars">${pm.map((v,i)=>`<div><i style="height:${Math.round(v/mx*100)}%" title="${money(v)}"></i><span>${MES[i].slice(0,1)}</span></div>`).join('')}</div></section>
- <section class="card"><h2>Mis ahorros</h2><form class="row gform" id="addDep"><input type="number" inputmode="decimal" min="0" step="0.01" id="dpA" placeholder="Monto" aria-label="Monto" required><input type="text" id="dpN" maxlength="80" placeholder="Nota (opcional)" aria-label="Nota"><input type="date" id="dpD" value="${today().startsWith(y+'-')?today():y+'-01-01'}" aria-label="Fecha"><button class="btn main">Añadir</button></form>
- ${ds.length?`<ul class="items dpl">${ds.map(d=>`<li><span><b>${money(d.amount)}</b> <span class="when">${d.date.split('-').reverse().join('/')}${d.note?' · '+esc(d.note):''}</span></span><button class="x" data-act="delItem" data-id="${d.id}" aria-label="Borrar">×</button></li>`).join('')}</ul>`:'<p class="empty">Aún no registras ahorros.</p>'}</section></div>`}
+let svT=0;function svLive(){clearTimeout(svT);svT=setTimeout(()=>{const T=document.createElement('div');T.innerHTML=vAhorro();for(const k of ['svSum','svMes']){const a=document.getElementById(k),b=T.querySelector('#'+k);if(a&&b)a.replaceWith(b)}},250)}
+const SVE=['🐷','✈️','💻','🏠','🚗','🎓','💍','🎁','🛟','📱'];
+function vAhorro(){const y=pd(cur).getFullYear(),id='sv-'+y,s=items[id]||{},ds=Object.values(items).filter(i=>i.kind==='dp'&&i.year===y).sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0));
+ const sg=d=>(d.type==='out'?-1:1)*(+d.amount||0),tot=ds.reduce((a,d)=>a+sg(d),0),g=+s.goal||0,pc=g?Math.max(0,Math.min(100,Math.round(tot/g*100))):0,falta=Math.max(0,g-tot),emo=s.emo||'🐷';
+ const td=today(),now=pd(td),thisY=now.getFullYear()===y,mNow=thisY?now.getMonth():(y<now.getFullYear()?11:0);
+ const pm=MES.map((m,i)=>ds.filter(d=>+d.date.slice(5,7)===i+1).reduce((a,d)=>a+sg(d),0));
+ const first=ds.length?Math.min(...ds.map(d=>+d.date.slice(5,7)-1)):mNow,nMes=Math.max(1,mNow-first+1),prom=tot/nMes;
+ const until=s.until||y+'-12-31',ud=pd(until),dLeft=Math.max(0,Math.round((ud-now)/864e5)),mLeft=Math.max(1,(ud.getFullYear()-now.getFullYear())*12+ud.getMonth()-now.getMonth()+(ud.getDate()>=now.getDate()?1:0)),wLeft=Math.max(1,Math.ceil(dLeft/7));
+ const fmtD=x=>x.split('-').reverse().join('/'),mesN=(m,yy)=>MES[m].toLowerCase()+' '+yy;
+ let eta='';if(g&&falta>0&&prom>0){const k=Math.ceil(falta/prom),e=new Date(now.getFullYear(),now.getMonth()+k-1,1);eta=mesN(e.getMonth(),e.getFullYear());}
+ const needM=falta/mLeft,needW=falta/wLeft;
+ let msg,tone='';
+ if(!g){msg='Empieza por el paso 1: escribe cuánto quieres ahorrar.';}
+ else if(falta<=0){msg='¡Lo lograste! 🎉 Llegaste a tu meta.';tone='ok'}
+ else if(ud<now){msg=`La fecha límite (${fmtD(until)}) ya pasó. Cámbiala en el paso 1 para recalcular.`;tone='bad'}
+ else if(!ds.length){msg=`Para llegar al ${fmtD(until)} necesitas ahorrar unos <b>${money(needM)}</b> al mes.`}
+ else if(prom>=needM){msg=`¡Vas bien! A este ritmo llegas a tu meta en <b>${eta}</b>.`;tone='ok'}
+ else{msg=`Vas un poco lento: ahorra <b>${money(needM-prom)}</b> más al mes para llegar a tiempo.`;tone='bad'}
+ const R=52,C=2*Math.PI*R;
+ const ring=`<svg class="svr" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--rose2)" stroke-width="12"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--hot)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*pc/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="56" text-anchor="middle" font-size="30">${emo}</text><text x="60" y="84" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${pc}%</text></svg>`;
+ const tile=(l,v,sub='')=>`<div><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+ const mx=Math.max(1,...pm.map(Math.abs)),need=g&&falta>0&&ud>=now?needM:0;
+ const byM={};ds.forEach(d=>{const k=d.date.slice(0,7);(byM[k]=byM[k]||[]).push(d)});
+ return `${yHead('Plan de ahorro',y)}
+ <section class="card svsum" id="svSum" aria-label="Resumen"><h2>Resumen${s.name?' · '+esc(s.name):''}</h2><div class="svtop">${ring}<div class="svt">
+ ${tile('Ahorrado',money(tot))}${tile('Meta',g?money(g):'—')}${tile('Te falta',g?money(falta):'—')}
+ ${tile('Este mes',thisY?money(pm[mNow]):'—')}${tile('Promedio al mes',ds.length?money(prom):'—')}${tile(g&&falta>0?'Necesitas':'Fecha límite',g&&falta>0?money(needM)+'/mes':fmtD(until),g&&falta>0?'≈ '+money(needW)+' por semana':'')}
+ </div></div><p class="svmsg ${tone}">${msg}</p></section>
+ <div class="two"><section class="card"><h2><span class="svn">1</span> Mi meta</h2>
+ <div class="svemo" role="group" aria-label="Ícono de la meta">${SVE.map(e=>`<button type="button" data-act="svEmo" data-e="${e}" aria-pressed="${e===emo}">${e}</button>`).join('')}</div>
+ <label class="note">¿Para qué ahorras?<input type="text" data-fid="${id}" data-f="name" data-sv="1" value="${esc(s.name||'')}" placeholder="Ej.: viaje, laptop…"></label>
+ <div class="svrow"><label class="note">¿Cuánto? (S/)<input type="number" inputmode="decimal" min="0" step="0.01" data-fid="${id}" data-f="goal" data-sv="1" value="${esc(s.goal||'')}" placeholder="0.00"></label>
+ <label class="note">¿Para cuándo?<input type="date" data-fid="${id}" data-f="until" data-sv="1" value="${until}"></label></div></section>
+ <section class="card"><h2><span class="svn">2</span> Registrar</h2><form id="addDep" class="svform">
+ <div class="svtg" role="radiogroup" aria-label="Tipo"><label><input type="radio" name="dpT" value="in" checked><span>➕ Ahorré</span></label><label><input type="radio" name="dpT" value="out"><span>➖ Saqué</span></label></div>
+ <input type="number" inputmode="decimal" min="0" step="0.01" id="dpA" placeholder="Monto en S/" aria-label="Monto" required>
+ <div class="svq">${[10,20,50,100,200].map(v=>`<button type="button" data-act="dpQ" data-v="${v}">S/ ${v}</button>`).join('')}</div>
+ <input type="text" id="dpN" maxlength="80" placeholder="Nota (opcional)" aria-label="Nota">
+ <input type="date" id="dpD" value="${td.startsWith(y+'-')?td:y+'-01-01'}" aria-label="Fecha">
+ <button class="btn main">Guardar</button></form></section></div>
+ <section class="card" id="svMes"><h2>Por mes</h2><div class="mbars svbars">${pm.map((v,i)=>`<div class="${thisY&&i===mNow?'now':''}"><em>${v?Math.round(v):''}</em><i class="${v<0?'neg':need&&v>=need?'ok':''}" style="height:${Math.round(Math.abs(v)/mx*100)}%" title="${MES[i]}: ${money(v)}"></i><span>${MES[i].slice(0,3)}</span></div>`).join('')}</div><p class="when" style="margin:8px 0 0">${need?`Para llegar a tu meta necesitas ${money(need)} al mes. Los meses en verde lo cumplieron.`:'Cuánto ahorraste cada mes (lo que sacaste ya está restado).'}</p></section>
+ <section class="card svhist"><h2>Historial</h2>${ds.length?Object.keys(byM).map(k=>{const L=byM[k],st=L.reduce((a,d)=>a+sg(d),0);return `<h3 class="svmh">${MES[+k.slice(5)-1]} <span>${st<0?'−':''}${money(Math.abs(st))}</span></h3><ul class="items dpl">${L.map(d=>`<li><span><b class="${d.type==='out'?'out':'in'}">${d.type==='out'?'−':'+'} ${money(d.amount)}</b> <span class="when">${fmtD(d.date)}${d.note?' · '+esc(d.note):''}</span></span><button class="x" data-act="delItem" data-id="${d.id}" aria-label="Borrar">×</button></li>`).join('')}</ul>`}).join(''):'<p class="empty">Aún no registras ahorros. Usa el paso 2.</p>'}</section>`}
 
 function vProposito(){const y=pd(cur).getFullYear(),id='pa-'+y;
  return `${yHead('Propósito anual',y)}<section class="card"><h2>Mi palabra del año</h2><input type="text" class="word" data-fid="${id}" data-f="word" maxlength="40" value="${esc((items[id]||{}).word||'')}" placeholder="Ej.: Calma" aria-label="Palabra del año"></section>
@@ -1011,6 +1055,8 @@ document.addEventListener('click',ev=>{
  else if(a==='list'){list=b.dataset.l;render();$('#itx').focus()}
  else if(a==='tick'){const i=items[b.dataset.id];if(i)save({...i,done:b.checked})}
  else if(a==='delItem')remove(b.dataset.id);
+ else if(a==='dpQ'){const i=$('#dpA');if(i){i.value=(+i.value||0)+ +b.dataset.v;i.focus()}}
+ else if(a==='svEmo'){const id='sv-'+pd(cur).getFullYear();save({...(items[id]||{id,kind:'tx',at:Date.now()}),emo:b.dataset.e})}
  else if(a==='clearDone')Object.values(items).filter(i=>i.kind==='li'&&i.list===list&&i.done).forEach(i=>remove(i.id));
  else if(a==='hab'){const h=items[b.dataset.id];if(h){const days={...(h.days||{})};if(days[ds])delete days[ds];else days[ds]=1;save({...h,days})}}
  else if(a==='delHab')remove(b.dataset.id);
@@ -1053,7 +1099,7 @@ document.addEventListener('click',ev=>{
  unlockAudio();
 });
 document.addEventListener('input',ev=>{const t=ev.target;
- if(t.dataset.fid){const id=t.dataset.fid;editQ(id,{id,kind:'tx',at:Date.now()},{[t.dataset.f]:t.value});return}
+ if(t.dataset.fid){const id=t.dataset.fid;editQ(id,{id,kind:'tx',at:Date.now()},{[t.dataset.f]:t.value});if(t.dataset.sv)svLive();return}
  if(t.dataset.jr){const ds=t.dataset.d,id='jr-'+ds;editQ(id,{id,kind:'jr',date:ds,at:Date.now()},{[t.dataset.jr]:t.value})}
  else if((t.id==='ntT'||t.id==='ntB')&&items[nota]){editQ(nota,null,t.id==='ntT'?{title:t.value}:{body:t.value});if(t.id==='ntT'){const l=document.querySelector(`[data-nt="${nota}"]`);if(l)l.textContent=t.value||'Sin título'}}
 });
@@ -1067,7 +1113,7 @@ document.addEventListener('submit',ev=>{
  if(ev.target.id==='addFecha'){ev.preventDefault();const n=$('#fiN').value.trim(),d=$('#fiD').value,ty=$('#fiT').value;if(n&&d){save({id:uid(),kind:'ev',imp:ty,title:n,date:d,time:'',cat:'fiesta',alert:1440,repeat:'y',notes:'',pri:'media',atype:'sv',arep:0,snd:'tipo',img:'tipo',at:Date.now()})}}
  if(ev.target.id==='addMov'){ev.preventDefault();const v=parseFloat($('#mvA').value);if(v>0){const ty=(document.querySelector('input[name=mt]:checked')||{}).value||'out';save({id:uid(),kind:'mv',type:ty,amount:v,cat:ty==='in'?'Ingreso':$('#mvC').value,note:$('#mvN').value.trim(),date:$('#mvD').value||today(),at:Date.now()})}}
  if(ev.target.id==='addTk'){ev.preventDefault();const v=$('#tkT').value.trim();if(v){save({id:uid(),kind:'tk',mat:$('#tkM').value.trim(),text:v,due:$('#tkD').value,done:false,at:Date.now()})}}
- if(ev.target.id==='addDep'){ev.preventDefault();const v=parseFloat($('#dpA').value);if(v>0){const d=$('#dpD').value||today();save({id:uid(),kind:'dp',year:+d.slice(0,4),amount:v,note:$('#dpN').value.trim(),date:d,at:Date.now()})}}
+ if(ev.target.id==='addDep'){ev.preventDefault();const v=parseFloat($('#dpA').value);if(v>0){const d=$('#dpD').value||today();save({id:uid(),kind:'dp',year:+d.slice(0,4),amount:v,type:(document.querySelector('input[name=dpT]:checked')||{}).value==='out'?'out':'in',note:$('#dpN').value.trim(),date:d,at:Date.now()})}}
  if(ev.target.id==='addWish'){ev.preventDefault();const v=$('#wlx').value.trim();if(v){save({id:uid(),kind:'wl',text:v,price:parseFloat($('#wlp').value)||0,done:false,at:Date.now()});$('#wlx').focus()}}
  if(ev.target.id==='addGoal'){ev.preventDefault();const v=$('#glx').value.trim();if(v){save({id:uid(),kind:'gl',text:v,area:$('#gla').value,year:pd(cur).getFullYear(),done:false,at:Date.now()});$('#glx').focus()}}
  if(ev.target.id==='addBook'){ev.preventDefault();const F=ev.target,t=F.t.value.trim();if(!t)return;const fl=F.c.files[0];(fl?shrink(fl,360).catch(()=>''):Promise.resolve('')).then(cv=>{bkF='todos';save({id:uid(),kind:'bk',title:t,author:F.a.value.trim(),status:F.s.value,stars:0,cover:cv,fin:F.s.value==='leido'?Date.now():0,at:Date.now()})})}

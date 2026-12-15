@@ -517,7 +517,7 @@ let fired={};
 try{const s=JSON.parse(localStorage.getItem(LS)||'{}');items=s.items||{};pending=s.pending||{};fired=s.fired||{}}catch(e){}
 // secciones retiradas (manhwas y series): se guardan aparte para que la agenda vaya más ligera
 try{const old=Object.values(items).filter(i=>i.kind==='mh'||i.kind==='sr');if(old.length){const ar=JSON.parse(localStorage.getItem('agenda.archivo')||'{}');old.forEach(i=>{ar[i.id]=i;delete items[i.id];delete pending[i.id]});localStorage.setItem('agenda.archivo',JSON.stringify(ar));localStorage.setItem(LS,JSON.stringify({items,pending,fired}))}}catch(e){}
-const persist=()=>{EVC=null;try{localStorage.setItem(LS,JSON.stringify({items,pending,fired}))}catch(e){}};
+const persist=()=>{EVC=null;try{localStorage.setItem(LS,JSON.stringify({items,pending,fired}))}catch(e){}if(typeof avSync==='function')avSync()};
 let db=null,col=null;
 
 function save(it){EVC=null;it.upd=Date.now();items[it.id]=it;pending[it.id]='set';persist();render();push(it.id)}
@@ -1194,6 +1194,23 @@ function check(){EVC=null;
  const cut=ymd(addD(new Date(),-3));Object.keys(fired).forEach(k=>{if(k.split('|')[1]<cut)delete fired[k]});
 }
 setInterval(check,15000);
+/* ---------- avisos con la app cerrada: copia de las próximas alertas para el service worker ---------- */
+const AVC='agenda-avisos';let avT=0;
+function avBuild(){const L=[],now=Date.now();
+ for(let i=0;i<=8;i++){const ds=ymd(addD(new Date(),i));
+  for(const e of on(ds)){if(!(e.alert>=0)||isDone(e,ds)||fired[k0(e,ds)]===1)continue;
+   const [hh,mm]=(e.time||'09:00').split(':').map(Number),d=pd(ds);d.setHours(hh,mm,0,0);const start=d.getTime();if(start<now)continue;
+   const pr=PRI[e.pri]?e.pri:'media',P=PRI[pr],ty=ATYPE[e.atype]?e.atype:'sv',im=resImg(e);
+   const when=d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})+(e.time?' · '+e.time:'');
+   L.push({tag:k0(e,ds),at:start-e.alert*60000,start,title:(P.big?P.txt+' ':'')+e.title,body:when+(e.notes?' · '+e.notes.slice(0,80):''),image:im?'aviso-'+im+'.png':'aviso-'+pr+'.png',vib:ty==='sv'||ty==='v'?P.vib:[],silent:ty==='m'||ty==='v',req:!!P.req})}}
+ return L}
+function avSync(){clearTimeout(avT);avT=setTimeout(async()=>{try{if(!('caches'in window))return;const c=await caches.open(AVC);await c.put('avisos.json',new Response(JSON.stringify(avBuild()),{headers:{'content-type':'application/json'}}));
+  const r=await c.match('vistos.json');if(r){const v=await r.json();let ch=false;for(const k of v)if(!fired[k]){fired[k]=1;ch=true}if(ch)persist()}}catch(e){}},800)}
+async function avReg(){try{if(!('serviceWorker'in navigator))return;const r=await navigator.serviceWorker.ready;if(!('periodicSync'in r))return;
+ const st=await navigator.permissions.query({name:'periodic-background-sync'}).catch(()=>({state:'granted'}));if(st.state!=='granted')return;
+ await r.periodicSync.register('avisos',{minInterval:60*60*1000})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)avSync()});
+
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}},60000);
 
 /* ---------- exportar a calendario (.ics) ---------- */
@@ -1541,7 +1558,7 @@ $('#testBtn').onclick=async()=>{
 /* ---------- arranque ---------- */
 cur=today();if(location.hash!=='#inicio')try{history.replaceState(null,'','#inicio')}catch(e){location.hash='inicio'}
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60000&&!document.querySelector('dialog[open]')){cur=today();if(location.hash!=='#inicio')location.hash='inicio';else render()}});
-render();check();bliLoad();try{['agenda.spl','agenda.spa','agenda.spotify'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+render();check();bliLoad();avSync();avReg();
 $('#srchBtn').onclick=openSearch;$('#srchQ').addEventListener('input',e=>doSearch(e.target.value));
 $('#srchR').addEventListener('click',e=>{const b=e.target.closest('.srow');if(!b)return;$('#srchD').close();if(b.dataset.d){cur=b.dataset.d;keepCur=true}const g=b.dataset.go;if(location.hash==='#'+g)render();else location.hash=g;window.scrollTo(0,0)});
 $('#bliFile').addEventListener('change',e=>{const fl=e.target.files;if(fl&&fl.length)bliAdd(fl).then(()=>{e.target.value=''})});

@@ -262,7 +262,16 @@ textarea.paper{min-height:58vh;padding:10px 16px;font-size:17px;line-height:28px
 .pxw{overflow-x:auto}.pxt{border-collapse:separate;border-spacing:3px;margin:auto}
 .pxt th{font-size:12px;color:var(--soft);font-weight:600;min-width:18px}
 .px{width:24px;height:20px;border-radius:4px;border:1px solid #f1d6df;background:#fff;padding:0;display:block}
-.px.tdy{outline:2px solid var(--gold)}
+.px.tdy{outline:2px solid var(--gold)}.px.sel{outline:3px solid var(--hot);outline-offset:1px;position:relative;z-index:1}.px.fut{opacity:.45;cursor:default}.pxt .pxtop th{font-size:14px;height:22px}.pxt thead th{font-size:11px}
+.pxmo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.pxmo button{display:grid;justify-items:center;gap:2px;padding:8px 2px;border-radius:14px;border:2px solid var(--line);background:var(--paper);cursor:pointer;font:inherit}.pxmo span{font-size:28px;line-height:1}.pxmo small{font-size:12px;color:var(--soft)}.pxmo button[aria-pressed=true]{border-color:var(--hot);background:var(--c)}.pxmo button[aria-pressed=true] small{color:inherit;font-weight:700}
+.pxl{background:none;border:0;padding:0;font:inherit;color:var(--hot);text-decoration:underline;cursor:pointer}
+.pxst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.pxst div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;display:grid;gap:2px}.pxst b{font-size:24px}.pxst span{font-size:12px;color:var(--soft)}
+.pxbars{display:grid;gap:6px}.pxbars div{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:14px}.pxbars i{height:12px;border-radius:6px;background:var(--rose2);overflow:hidden}.pxbars em{display:block;height:100%;border-radius:6px}.pxbars b{font-size:13px;font-weight:600;color:var(--soft)}
+@media(max-width:560px){.pxmo{grid-template-columns:repeat(4,minmax(0,1fr))}.pxbars div{grid-template-columns:96px 1fr 62px}}
+.pxm1{display:none}
+@media(min-width:700px){.px{width:34px;height:20px}}
+@media(max-width:560px){.pxw .pxt{width:100%;table-layout:fixed;border-spacing:2px}.pxt th:first-child{width:20px;min-width:0}.pxt th{min-width:0}.px{width:100%;height:18px}.pxm3{display:none}.pxm1{display:inline}.pxt .pxtop th{font-size:11px}}
+
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}@media(max-width:760px){.two{grid-template-columns:1fr}}
 .two label.note{display:grid;gap:4px;margin:0 0 10px}
 input[type=number]{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);width:100%}
@@ -816,12 +825,26 @@ function vRapidas(){return `<p class="back"><a href="#inicio">‹ Inicio</a></p>
 
 const PXC=[['😄','Feliz','#f48fb1'],['🙂','Bien','#f8bbd0'],['😐','Normal','#fde2b8'],['😔','Triste','#bcd4f0'],['😢','Mal','#9fb3e0'],['😡','Enojado','#e88a8a'],['😴','Cansado','#d3c2f0']];
 let brush='😄';
+let pxSel=null;
 function vPixeles(){const y=pd(cur).getFullYear(),td=today();let rows='';
- for(let d=1;d<=31;d++){rows+=`<tr><th>${d}</th>`;for(let m=0;m<12;m++){const n=new Date(y,m+1,0).getDate();if(d>n){rows+='<td></td>';continue}const ds=y+'-'+pad(m+1)+'-'+pad(d),mo=(items['jr-'+ds]||{}).mood,c=PXC.find(p=>p[0]===mo);rows+=`<td><button class="px${ds===td?' tdy':''}" style="${c?'background:'+c[2]:''}" data-act="px" data-d="${ds}" aria-label="${d} de ${MES[m]}${c?', '+c[1]:''}"></button></td>`}rows+='</tr>'}
- const cnt=PXC.map(p=>[p,Object.values(items).filter(i=>i.kind==='jr'&&i.mood===p[0]&&(i.date||'').startsWith(y+'-')).length]);
- return `${yHead('Año en píxeles',y)}<p class="note" style="margin-top:0">Elige un color y toca cada día para marcar cómo te sentiste. Se une con el ánimo de tu Diario.</p>
- <div class="brush">${cnt.map(([[e,l,c],k])=>`<button data-act="brush" data-m="${e}" aria-pressed="${brush===e}" style="--c:${c}"><i></i>${e} ${l} <span class="when">${k}</span></button>`).join('')}</div>
- <div class="pxw scroll"><table class="pxt"><thead><tr><th></th>${MES.map(m=>`<th>${m.slice(0,1)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`}
+ if(!pxSel||!pxSel.startsWith(y+'-'))pxSel=td.startsWith(y+'-')?td:(y+'-01-01');
+ const moodOf=ds=>(items['jr-'+ds]||{}).mood,PC=e=>PXC.find(p=>p[0]===e);
+ for(let d=1;d<=31;d++){rows+=`<tr><th>${d}</th>`;for(let m=0;m<12;m++){const n=new Date(y,m+1,0).getDate();if(d>n){rows+='<td></td>';continue}const ds=y+'-'+pad(m+1)+'-'+pad(d),c=PC(moodOf(ds)),fut=ds>td;rows+=`<td><button class="px${ds===td?' tdy':''}${ds===pxSel?' sel':''}${fut?' fut':''}" style="${c?'background:'+c[2]:''}" data-act="pxSel" data-d="${ds}" ${fut?'disabled':''} aria-label="${d} de ${MES[m]}${c?', '+c[1]:fut?'':', sin marcar'}" aria-pressed="${ds===pxSel}"></button></td>`}rows+='</tr>'}
+ const js=Object.values(items).filter(i=>i.kind==='jr'&&i.mood&&PC(i.mood)&&(i.date||'').startsWith(y+'-')),tot=js.length;
+ const cnt=PXC.map(p=>[p,js.filter(i=>i.mood===p[0]).length]),top=cnt.slice().sort((a,b)=>b[1]-a[1])[0];
+ const past=td.startsWith(y+'-')?Math.round((pd(td)-new Date(y,0,1))/864e5)+1:(td>y+''?(new Date(y,1,29).getDate()===29?366:365):0);
+ let racha=0;if(td.startsWith(y+'-')){let d=pd(td);if(!moodOf(ymd(d)))d=addD(d,-1);while(ymd(d).startsWith(y+'-')&&moodOf(ymd(d))){racha++;d=addD(d,-1)}}
+ const mTop=MES.map((_,m)=>{const L=js.filter(i=>+i.date.slice(5,7)===m+1);if(!L.length)return '';const c={};L.forEach(i=>c[i.mood]=(c[i.mood]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]});
+ const sd=pd(pxSel),sm=moodOf(pxSel),sel=`${sd.getDate()} de ${MES[sd.getMonth()].toLowerCase()}`;
+ return `${yHead('Año en píxeles',y)}
+ <section class="card pxpick" aria-label="Marcar un día"><h2>${pxSel===td?'¿Cómo te sientes hoy?':`¿Cómo te sentiste el ${sel}?`}</h2>
+ <div class="pxmo">${PXC.map(([e,l,c])=>`<button data-act="pxMood" data-m="${e}" aria-pressed="${sm===e}" style="--c:${c}"><span>${e}</span><small>${l}</small></button>`).join('')}</div>
+ <p class="when" style="margin:8px 0 0">${sm?`Marcado: ${sm} ${PC(sm)[1]}. Toca otro para cambiarlo o <button class="pxl" data-act="pxMood" data-m="">quitarlo</button>.`:'Toca una carita para pintar este día.'} ${pxSel!==td&&td.startsWith(y+'-')?' · <button class="pxl" data-act="pxSel" data-d="'+td+'">Ir a hoy</button>':''}</p>
+ <p class="when" style="margin:4px 0 0">Para otro día, tócalo en la cuadrícula de abajo.</p></section>
+ <section class="card"><h2>Resumen</h2><div class="pxst"><div><b>${tot}</b><span>días marcados${past?' de '+past:''}</span></div><div><b>${top&&top[1]?top[0][0]:'—'}</b><span>${top&&top[1]?'Lo más frecuente: '+top[0][1]:'Lo más frecuente'}</span></div><div><b>${racha}</b><span>${racha===1?'día seguido':'días seguidos'}</span></div></div>
+ <div class="pxbars">${cnt.map(([[e,l,c],k])=>`<div><span>${e} ${l}</span><i><em style="width:${tot?Math.round(k/tot*100):0}%;background:${c}"></em></i><b>${k}${tot&&k?` · ${Math.round(k/tot*100)}%`:''}</b></div>`).join('')}</div></section>
+ <section class="card"><h2>Mi año</h2><div class="pxw scroll"><table class="pxt"><thead><tr><th></th>${MES.map(m=>`<th><span class="pxm3">${m.slice(0,3)}</span><span class="pxm1">${m.slice(0,1)}</span></th>`).join('')}</tr><tr class="pxtop"><th></th>${mTop.map(e=>`<th>${e}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+ <p class="when" style="margin:8px 0 0">La fila de caritas muestra cómo te sentiste más seguido cada mes. Se une con el ánimo de tu Diario.</p></section>`}
 
 const money=n=>'S/ '+(+n||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 let svT=0;function svLive(){clearTimeout(svT);svT=setTimeout(()=>{const T=document.createElement('div');T.innerHTML=vAhorro();for(const k of ['svSum','svMes']){const a=document.getElementById(k),b=T.querySelector('#'+k);if(a&&b)a.replaceWith(b)}},250)}
@@ -1093,6 +1116,8 @@ document.addEventListener('click',ev=>{
  else if(a==='inkUndo'){const it=items[b.dataset.id];if(it&&it.ink&&it.ink.length)save({...it,ink:it.ink.slice(0,-1)})}
  else if(a==='inkClr'){const it=items[b.dataset.id];if(it&&it.ink&&it.ink.length&&confirm('¿Borrar todo lo escrito a mano?'))save({...it,ink:[]})}
  else if(a==='brush'){brush=b.dataset.m;render()}
+ else if(a==='pxSel'){pxSel=b.dataset.d;render()}
+ else if(a==='pxMood'&&pxSel){const id='jr-'+pxSel,j=items[id]||{id,kind:'jr',date:pxSel,at:Date.now()};save({...j,mood:b.dataset.m})}
  else if(a==='px'){const id='jr-'+ds,j=items[id]||{id,kind:'jr',date:ds,at:Date.now()};save({...j,mood:j.mood===brush?'':brush})}
  else if(a==='delUp'){const k=items[b.dataset.id];if(k)save({...k,[b.dataset.f]:''})}
  else if(a==='delPh'){const j=items['jr-'+cur];if(j)save({...j,photo:''})}

@@ -1,4 +1,4 @@
-const C='mi-agenda-v49',AVC='agenda-avisos';
+const C='mi-agenda-v50',AVC='agenda-avisos';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','badge.png','aviso-alta.png','aviso-baja.png','aviso-cafe.png','aviso-corazones.png','aviso-dinero.png','aviso-flores.png','aviso-mar.png','aviso-media.png','aviso-noche.png','aviso-pastel.png','aviso-reloj.png','aviso-salud.png','aviso-trabajo.png','aviso-urgente.png','aviso.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==AVC).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -22,7 +22,9 @@ async function avisos(){
  const c=await caches.open(AVC),r=await c.match('avisos.json');if(!r)return;
  const L=await r.json(),vr=await c.match('vistos.json'),vistos=vr?await vr.json():[],now=Date.now(),H=12*3600000;let n=0;
  for(const a of L){
-  if(vistos.includes(a.tag)||a.start<now-30*60000||a.at>now+H)continue;
+  if(vistos.includes(a.tag))continue;
+  if(a.day){const d0=new Date(a.start);d0.setHours(0,0,0,0);if(now<d0.getTime()||now>=d0.getTime()+864e5)continue}  // pagos: solo el mismo día
+  else if(a.start<now-30*60000||a.at>now+H)continue;
   await self.registration.showNotification(a.title,{body:a.body,icon:'icon-192.png',badge:'badge.png',image:a.image,vibrate:a.vib,silent:a.silent,requireInteraction:a.req,tag:a.tag,data:{tag:a.tag}});
   vistos.push(a.tag);n++;
  }

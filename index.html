@@ -166,7 +166,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 .year{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px 22px}
 .mini h2{margin:0 0 4px}.mini h2 button{border:0;background:none;font:inherit;padding:0;min-height:36px;color:inherit;cursor:pointer}
 .mini .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px}
-.mini .g span{color:var(--soft);font-size:11px;padding:2px 0}
+.mini .g span{color:var(--soft);font-size:12px;padding:2px 0}
 .mini .g button{border:0;background:none;aspect-ratio:1;border-radius:50%;font-size:13px;padding:0;position:relative}
 .mini .g button.has{background:var(--rose2);font-weight:700}
 .mini .g button.today{background:var(--hot);color:#fff}
@@ -182,7 +182,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 .top1{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .emo{font-size:18px;line-height:1}
 .leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:10px 0 0;font-size:14px}
-.mini .g button .me{position:absolute;top:-6px;right:-4px;font-size:11px;font-style:normal}
+.mini .g button .me{position:absolute;top:-6px;right:-4px;font-size:12px;font-style:normal}
 @media(max-width:600px){.emo{font-size:14px}}
 #view.sl>*{animation:inR .28s ease}#view.sr2>*{animation:inL .28s ease}
 @keyframes inR{from{transform:translateX(40px);opacity:.3}}@keyframes inL{from{transform:translateX(-40px);opacity:.3}}
@@ -261,10 +261,10 @@ textarea.paper{min-height:58vh;padding:10px 16px;font-size:17px;line-height:28px
 .brush button[aria-pressed=true]{outline:2.5px solid var(--hot);font-weight:700}
 .pxw{overflow-x:auto}.pxt{border-collapse:separate;border-spacing:3px;margin:auto}
 .pxt th{font-size:12px;color:var(--soft);font-weight:600;min-width:18px}
-.px{width:24px;height:20px;border-radius:4px;border:1px solid #f1d6df;background:#fff;padding:0;display:block}
-.px.tdy{outline:2px solid var(--gold)}.px.sel{outline:3px solid var(--hot);outline-offset:1px;position:relative;z-index:1}.px.fut{opacity:.45;cursor:default}.pxt .pxtop th{font-size:14px;height:22px}.pxt thead th{font-size:11px}
+.px{width:24px;height:28px;border-radius:4px;border:1px solid #f1d6df;background:#fff;padding:0;display:block}
+.px.tdy{outline:2px solid var(--gold)}.px.sel{outline:3px solid var(--hot);outline-offset:1px;position:relative;z-index:1}.px.fut{opacity:.45;cursor:default}.pxt .pxtop th{font-size:14px;height:22px}.pxt thead th{font-size:12px}
 .pxmo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.pxmo button{display:grid;justify-items:center;gap:2px;padding:8px 2px;border-radius:14px;border:2px solid var(--line);background:var(--paper);cursor:pointer;font:inherit}.pxmo span{font-size:28px;line-height:1}.pxmo small{font-size:12px;color:var(--soft)}.pxmo button[aria-pressed=true]{border-color:var(--hot);background:var(--c)}.pxmo button[aria-pressed=true] small{color:inherit;font-weight:700}
-.dmo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dmo button{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:12px;border:2px solid var(--line);background:var(--paper);cursor:pointer;font:inherit}.dmo span{font-size:24px;line-height:1}.dmo small{font-size:11px;color:var(--soft)}.dmo button[aria-pressed=true]{border-color:var(--hot);background:var(--c)}.dmo button[aria-pressed=true] small{color:inherit;font-weight:700}.dmsw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px}
+.dmo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dmo button{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:12px;border:2px solid var(--line);background:var(--paper);cursor:pointer;font:inherit}.dmo span{font-size:24px;line-height:1}.dmo small{font-size:12px;color:var(--soft)}.dmo button[aria-pressed=true]{border-color:var(--hot);background:var(--c)}.dmo button[aria-pressed=true] small{color:inherit;font-weight:700}.dmsw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px}
 .rcopenb{display:flex;justify-content:flex-end;margin:-4px 0 10px}
 #recap{position:fixed;inset:0;z-index:80;background:#1d1418;color:#fff;overflow:hidden;touch-action:manipulation}body.rcopen{overflow:hidden}
 .rcbar{position:absolute;top:10px;left:12px;right:56px;display:flex;gap:4px;z-index:3}.rcbar i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.rcbar em{display:block;height:100%;width:0;background:#fff}.rcbar i.done em{width:100%}.rcbar i.run em{animation:rcfill 3s linear forwards}.rcbar i:first-child.run em{animation-duration:3.5s}#recap.last .rcbar i.run em{animation:none;width:100%}
@@ -286,8 +286,8 @@ textarea.paper{min-height:58vh;padding:10px 16px;font-size:17px;line-height:28px
 .pxbars{display:grid;gap:6px}.pxbars div{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:14px}.pxbars i{height:12px;border-radius:6px;background:var(--rose2);overflow:hidden}.pxbars em{display:block;height:100%;border-radius:6px}.pxbars b{font-size:13px;font-weight:600;color:var(--soft)}
 @media(max-width:560px){.pxmo{grid-template-columns:repeat(4,minmax(0,1fr))}.pxbars div{grid-template-columns:96px 1fr 62px}}
 .pxm1{display:none}
-@media(min-width:700px){.px{width:34px;height:20px}}
-@media(max-width:560px){.pxw .pxt{width:100%;table-layout:fixed;border-spacing:2px}.pxt th:first-child{width:20px;min-width:0}.pxt th{min-width:0}.px{width:100%;height:18px}.pxm3{display:none}.pxm1{display:inline}.pxt .pxtop th{font-size:11px}}
+@media(min-width:700px){.px{width:38px;height:30px}}
+@media(max-width:560px){.pxw .pxt{width:100%;table-layout:fixed;border-spacing:2px}.pxt th:first-child{width:20px;min-width:0}.pxt th{min-width:0}.px{width:100%;height:28px}.pxm3{display:none}.pxm1{display:inline}.pxt .pxtop th{font-size:12px}}
 
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}@media(max-width:760px){.two{grid-template-columns:1fr}}
 .two label.note{display:grid;gap:4px;margin:0 0 10px}
@@ -295,7 +295,7 @@ input[type=number]{min-height:44px;font-size:16px;border:1px solid var(--line);b
 .gform input[type=date]{width:auto}
 .big2{font:600 30px "Cormorant Garamond",serif;margin:6px 0}.big2 small{font-size:18px;color:var(--soft)}
 .mbars{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:90px;align-items:end;margin-top:12px}
-.mbars div{display:grid;grid-template-rows:1fr auto;height:100%;text-align:center;font-size:11px;color:var(--soft)}
+.mbars div{display:grid;grid-template-rows:1fr auto;height:100%;text-align:center;font-size:12px;color:var(--soft)}
 .mbars i{align-self:end;background:#f7a1bb;border-radius:4px 4px 0 0;min-height:2px}
 .word{font:600 34px "Cormorant Garamond",serif!important;text-align:center;color:var(--hot);border:0!important;border-bottom:2px dashed var(--hb)!important;border-radius:0!important}
 .afg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -310,7 +310,7 @@ input[type=number]{min-height:44px;font-size:16px;border:1px solid var(--line);b
 .vb img{width:100%;display:block;border-radius:2px}.vb input{border:0!important;text-align:center;font-family:"Cormorant Garamond",serif;font-size:18px!important;min-height:36px!important}
 .letter{max-width:760px}
 .svsum h2{margin-bottom:6px}.svtop{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center}.svr{width:130px;height:130px;color:var(--ink,#4a3540)}
-.svt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.svt div{background:var(--paper,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:2px;min-width:0}.svt span{font-size:12px;color:var(--soft)}.svt b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.svt small{font-size:11px;color:var(--soft)}
+.svt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.svt div{background:var(--paper,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:2px;min-width:0}.svt span{font-size:12px;color:var(--soft)}.svt b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.svt small{font-size:12px;color:var(--soft)}
 .svmsg{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--rose2)}.svmsg.ok{background:#e6f4e8}.svmsg.bad{background:#fff0dc}
 .glar{display:flex;flex-wrap:wrap;gap:6px}.glar button{border:2px solid transparent;background:color-mix(in srgb,var(--ac) 35%,#fff);border-radius:999px;padding:8px 12px;min-height:40px;font:inherit;font-size:14px;cursor:pointer;color:inherit}.glar button[aria-checked=true]{border-color:var(--hot);background:var(--ac);font-weight:700}
 .glid{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.glid button{border:1px dashed var(--hb,#f3b6c8);background:var(--paper,#fff);border-radius:999px;padding:6px 10px;min-height:36px;font:inherit;font-size:13px;cursor:pointer;color:inherit;text-align:left}
@@ -331,7 +331,7 @@ input[type=number]{min-height:44px;font-size:16px;border:1px solid var(--line);b
 .svrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.svform{display:grid;gap:8px}
 .svtg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.svtg input{position:absolute;opacity:0}.svtg span{display:block;text-align:center;padding:10px;border-radius:12px;border:2px solid var(--line);cursor:pointer;font-weight:600}.svtg input:checked+span{border-color:var(--hot);background:var(--rose2)}.svtg input:focus-visible+span{outline:2px solid var(--hot)}
 .svq{display:flex;flex-wrap:wrap;gap:6px}.svq button{min-height:38px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:14px;cursor:pointer}
-.svbars{position:relative;height:130px}.svbars em{font-style:normal;font-size:10px;color:var(--soft);white-space:nowrap}.svbars div{grid-template-rows:auto 1fr auto}.svbars .now i{background:var(--hot)}.svbars .now span{color:var(--hot);font-weight:700}.svbars i.neg{background:#e8a0a0}
+.svbars{position:relative;height:130px}.svbars em{font-style:normal;font-size:12px;color:var(--soft);white-space:nowrap}.svbars div{grid-template-rows:auto 1fr auto}.svbars .now i{background:var(--hot)}.svbars .now span{color:var(--hot);font-weight:700}.svbars i.neg{background:#e8a0a0}
 .svbars i.ok{background:#7cc38a}.svbars .now i.ok{background:#4f9a5b}.svhist .items{max-width:none}
 .svmh{display:flex;justify-content:space-between;font-size:15px;margin:12px 0 4px;color:var(--soft)}.svmh:first-of-type{margin-top:0}.dpl b.in{color:#4f9a5b}.dpl b.out{color:#c94a5e}
 @media(max-width:560px){.svtop{grid-template-columns:1fr;justify-items:center}.svt{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.svrow{grid-template-columns:1fr}}
@@ -423,7 +423,7 @@ body[data-r=inicio] .wrap{padding-bottom:12px}
 .cover.bli{background-size:cover;background-position:center}.cover.bli::before,.hcov.bli::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--tint) 35%,transparent),color-mix(in srgb,var(--tint) 82%,transparent) 45%)}.hcov.bli{padding-right:52px;background-size:cover;background-position:center 30%}.hcov.bli .ttl{background:color-mix(in srgb,var(--tint) 88%,transparent)}
 .bhead{display:flex;justify-content:center;align-items:center;margin:0 0 10px;padding:8px;border-radius:16px;background:var(--h0);border:1px solid var(--hb)}.bhead img{display:block;max-width:100%;max-height:min(200px,32vh);object-fit:contain;border-radius:10px}
 .evr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}.calb{display:grid;place-items:center;min-width:44px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;font-size:20px}
-.toast.caltip{width:min(380px,calc(100vw - 24px))}.toast.caltip .ci{grid-row:span 2;font-size:30px}.toast.caltip .tb{flex-wrap:wrap}.toast.caltip .tb a{min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none}
+.toast.caltip{width:min(380px,calc(100vw - 24px))}.toast .tb button.main{background:var(--hot);color:#fff}.toast.caltip .ci{grid-row:span 2;font-size:30px}.toast.caltip .tb{flex-wrap:wrap}.toast.caltip .tb a{min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none}
 @media(max-width:520px){header{gap:8px 8px}.brand b{font-size:38px}#homeBtn{padding:0 10px;font-size:14px}#srchBtn{padding:0 9px;min-width:40px;justify-content:center}}
 #srchBtn{padding:0 12px;font-size:18px}.srchR{display:grid;gap:6px;max-height:60vh;overflow:auto}.srow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px;min-height:52px;color:inherit;font:inherit}.srow .si{font-size:22px}.srow b{display:block;font-size:14px}.srow small{display:block;color:var(--muted,#7a6b72);font-size:13px;overflow:hidden;text-overflow:ellipsis}
 .bhead.vert,.cover.bcal.vert{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}.bhead.vert img,.bcal.vert img{max-height:min(62vh,560px);max-width:100%}
@@ -435,6 +435,13 @@ body.blibg::before{content:'';position:fixed;inset:0;z-index:-1;background:var(-
 #bliOpt button{border:1px solid var(--line);border-radius:16px;background:#fff;padding:4px 10px;min-height:34px}#bliOpt button[aria-pressed=true]{background:var(--rose);border-color:var(--hot)}.sst{width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block}
 .cle .emo2 .sst{width:100%;height:auto}.sg button .sst{width:34px;height:34px}.bigstk .sst{width:44px;height:44px}
 .cpl2{width:86px;height:86px;border-radius:12px;flex:0 0 auto;position:relative;z-index:1;box-shadow:0 4px 10px -6px #0004}.cpl3{width:50px;height:50px;position:relative;z-index:1;flex:0 0 auto}
+#evf .foot{position:sticky;bottom:-20px;background:var(--paper);margin:0 -20px -20px;padding:12px 20px 16px;border-top:1px solid var(--line);z-index:2}
+#evf details.more{border:1px solid var(--line);border-radius:12px;padding:0 12px}
+#evf details.more summary{min-height:48px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;font-weight:600}
+#evf details.more summary small{font-weight:400;color:var(--soft)}
+#evf .moreb{display:grid;gap:12px;padding:4px 0 14px}
+#evf .tnote{margin:-4px 0 0;font-size:13px;color:var(--soft)}
+.ihoy{margin:14px 0}.ihoy .card{margin:0}
 </style>
 </head>
 <body>
@@ -452,7 +459,7 @@ body.blibg::before{content:'';position:fixed;inset:0;z-index:-1;background:var(-
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 27</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 28</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -464,6 +471,7 @@ body.blibg::before{content:'';position:fixed;inset:0;z-index:-1;background:var(-
    <label>Fecha<input type="date" name="date" required></label>
    <label>Hora<input type="time" name="time"></label>
   </div>
+  <p class="tnote" id="tNote" aria-live="polite" hidden></p>
   <div class="cats" id="cats" role="radiogroup" aria-label="Categoría"></div>
   <div class="g2">
    <label>Alerta<select name="alert">
@@ -473,6 +481,8 @@ body.blibg::before{content:'';position:fixed;inset:0;z-index:-1;background:var(-
     <option value="">No se repite</option><option value="d">Cada día</option><option value="w">Cada semana</option><option value="m">Cada mes</option><option value="y">Cada año</option>
    </select></label>
   </div>
+  <label>Notas<textarea name="notes" maxlength="1000"></textarea></label>
+  <details class="more" id="evMore"><summary>Más opciones del aviso <small>prioridad, sonido, imagen…</small></summary><div class="moreb">
   <div class="g2">
    <label>Prioridad<select name="pri"><option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></label>
    <label>Tipo de alerta<select name="atype"><option value="sv">Sonido y vibración</option><option value="s">Solo sonido</option><option value="v">Solo vibración</option><option value="m">Silenciosa (solo en pantalla)</option></select></label>
@@ -487,9 +497,9 @@ body.blibg::before{content:'';position:fixed;inset:0;z-index:-1;background:var(-
   </div>
   <fieldset class="imgs"><legend>Imagen del aviso</legend><div id="imgGrid" class="imgGrid" role="radiogroup" aria-label="Imagen del aviso"></div></fieldset>
   <div id="prevAv" class="prevav" aria-live="polite"></div>
-  <label>Notas<textarea name="notes" maxlength="1000"></textarea></label>
+  </div></details>
   <div class="foot">
-   <div><button type="button" class="btn del" id="delEv">Eliminar</button><button type="button" class="btn" id="icsEv">📅 Al calendario del teléfono</button></div>
+   <div><button type="button" class="btn del" id="delEv">Eliminar</button></div>
    <div><button type="button" class="btn" id="cancelEv">Cancelar</button><button class="btn main" value="ok">Guardar</button></div>
   </div>
  </form>
@@ -544,6 +554,16 @@ body.blibg::before{content:'';position:fixed;inset:0;z-index:-1;background:var(-
  </form>
 </dialog>
 <dialog id="bliD"><form method="dialog" style="padding:20px;display:grid;gap:12px"><h2>Importar imágenes</h2><p class="note" style="margin:0">Se guardan solo en esta tableta y no se suben a internet. La app se adapta a ellas: portadas, encabezados de cada pestaña, fondo, colores, alertas y pegatinas.</p><label class="btn main" style="cursor:pointer;text-align:center;display:grid;place-items:center">📥 Añadir imágenes (puedes elegir varias)<input type="file" id="bliFile" accept="image/*" multiple hidden></label><p id="bliSt" class="when" style="margin:0" aria-live="polite"></p><div id="bliOpt" class="sugs"></div><p id="bliN" class="when" style="margin:0"></p><div id="bliG" class="bliG"></div><div class="foot"><button type="button" class="btn" id="bliClr">Borrar todas</button><button class="btn main">Listo</button></div></form></dialog>
+<dialog id="bkD"><form method="dialog" style="padding:20px;display:grid;gap:12px"><h2>💾 Copia de seguridad</h2>
+<p class="note" style="margin:0">Tu agenda se guarda solo en este aparato. Guarda una copia en un archivo de vez en cuando (por ejemplo, cada semana). Si cambias de teléfono, borras los datos de Chrome o desinstalas la app, con ese archivo lo recuperas todo: citas, notas, diario, fotos e imágenes BL.</p>
+<p class="when" id="bkLast" style="margin:0"></p>
+<button type="button" class="btn main" id="bkSave">Guardar copia ahora</button>
+<p class="note" style="margin:0">Para pasar tu agenda al celular o a la tableta: guarda la copia aquí, envíatela (por WhatsApp, correo o Drive) y en el otro aparato toca «Recuperar desde una copia». Se juntan las dos agendas: no se borra nada de lo que ya tengas.</p>
+<label class="btn" style="display:flex;align-items:center;justify-content:center;min-height:48px">📂 Recuperar desde una copia<input type="file" id="bkFile" accept=".json,application/json,text/plain" class="sr"></label>
+<p class="status" id="bkSt" aria-live="polite" style="margin:0"></p>
+<div class="foot"><span></span><button class="btn" value="x">Cerrar</button></div></form></dialog>
+<dialog id="delD"><form method="dialog" style="padding:20px;display:grid;gap:12px"><h2>Borrar cita</h2><p id="delQ" style="margin:0"></p>
+<button type="button" class="btn main" id="delOne" data-k="one">Solo este día</button><button type="button" class="btn del" data-k="all">Todas las repeticiones</button><button type="button" class="btn" data-k="no">Cancelar</button></form></dialog>
 <dialog id="temaD"><form method="dialog" style="padding:20px;display:grid;gap:12px"><h2>Elige tus colores</h2><div class="temas" id="temaG"></div><div class="foot"><span></span><button class="btn main">Listo</button></div></form></dialog>
 <dialog id="stkD"><form method="dialog" style="padding:20px;display:grid;gap:10px"><h2 id="stkT">Pegatinas</h2><div id="stkCur" class="stkcur"></div><div id="stkGrid" class="stkg"></div><div class="foot"><span></span><button class="btn main">Listo</button></div></form></dialog>
 <dialog id="yp"><form method="dialog" style="padding:20px;display:grid;gap:14px"><h2>Elige el año</h2><div id="ypGrid" class="ypg"></div><div class="foot"><span></span><button type="button" class="btn" data-close>Cerrar</button></div></form></dialog>
@@ -576,7 +596,33 @@ let fired={};
 try{const s=JSON.parse(localStorage.getItem(LS)||'{}');items=s.items||{};pending=s.pending||{};fired=s.fired||{}}catch(e){}
 // secciones retiradas (manhwas y series): se guardan aparte para que la agenda vaya más ligera
 try{const old=Object.values(items).filter(i=>i.kind==='mh'||i.kind==='sr');if(old.length){const ar=JSON.parse(localStorage.getItem('agenda.archivo')||'{}');old.forEach(i=>{ar[i.id]=i;delete items[i.id];delete pending[i.id]});localStorage.setItem('agenda.archivo',JSON.stringify(ar));localStorage.setItem(LS,JSON.stringify({items,pending,fired}))}}catch(e){}
-const persist=()=>{EVC=null;try{localStorage.setItem(LS,JSON.stringify({items,pending,fired}))}catch(e){}if(typeof avSync==='function')avSync()};
+/* Todo se guarda en la base de datos del navegador (IndexedDB), que tiene mucho espacio para fotos.
+   localStorage solo guarda una copia ligera sin fotos, por si acaso. */
+const SDB='agenda-datos';let sdb=null,stReady=false,stBusy=false,stDirty=false,stErr=false;
+const sOpen=()=>sdb?Promise.resolve(sdb):new Promise((ok,ko)=>{const r=indexedDB.open(SDB,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{sdb=r.result;sdb.onclose=()=>{sdb=null};sdb.onversionchange=()=>{sdb.close();sdb=null};ok(sdb)};r.onerror=()=>ko(r.error);r.onblocked=()=>ko(new Error('blocked'))});
+const sGet=k=>sOpen().then(db=>new Promise((ok,ko)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}));
+const sPut=(k,v)=>sOpen().then(db=>new Promise((ok,ko)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>ok();tx.onerror=tx.onabort=()=>ko(tx.error||new Error('abort'))}));
+const slim=()=>JSON.stringify({items,pending,fired},(k,v)=>typeof v==='string'&&v.length>300&&v.startsWith('data:image')?'':v);
+function stWrite(){if(!stReady)return;if(stBusy){stDirty=true;return}stBusy=true;stDirty=false;
+ sPut('estado',{items,pending,fired,t:Date.now()}).then(()=>{stBusy=false;if(stErr){stErr=false;saveWarn(false)}if(stDirty)stWrite()}).catch(()=>{stBusy=false;stErr=true;saveWarn(true)})}
+let stLoadP=null;
+function stLoad(){return stLoadP||(stLoadP=(async()=>{try{if(!('indexedDB'in window))throw 0;
+ const s=await sGet('estado');
+ if(s&&s.items){items=s.items;pending=s.pending||{};fired=s.fired||{};EVC=null}
+ else await sPut('estado',{items,pending,fired,t:Date.now()});   // primera vez: pasa los datos de localStorage (con fotos) a la base de datos
+ stReady=true;try{localStorage.setItem(LS,slim())}catch(e){}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}catch(e){stReady=false}})())}
+const persist=()=>{EVC=null;
+ if(stReady){try{localStorage.setItem(LS,slim())}catch(e){}stWrite()}
+ else{try{localStorage.setItem(LS,JSON.stringify({items,pending,fired}))}catch(e){saveWarn(true)}}
+ if(typeof avSync==='function')avSync()};
+function saveWarn(bad){const old=document.querySelector('.toast.savewarn');if(!bad){if(old)old.remove();return}
+ if(typeof setStatus==='function')setStatus('⚠️ No se pudo guardar el último cambio en esta tableta.');if(old)return;
+ const x=document.createElement('div');x.className='toast caltip savewarn';x.setAttribute('role','alert');
+ x.innerHTML='<span class="ci" aria-hidden="true">⚠️</span><b>No se pudo guardar</b><span>La memoria de esta app está llena o no responde. Guarda una copia de seguridad ahora para no perder nada.</span><div class="tb"><button type="button" data-k="x">Cerrar</button><button type="button" class="btn main" data-k="bk">Guardar copia</button></div>';
+ x.onclick=ev=>{const k=ev.target.dataset.k;if(!k)return;x.remove();if(k==='bk'&&typeof bkExport==='function')bkExport()};
+ const r=document.getElementById('ring');if(r)r.append(x)}
 let db=null,col=null;
 
 function save(it){EVC=null;it.upd=Date.now();items[it.id]=it;pending[it.id]='set';persist();render();push(it.id)}
@@ -592,7 +638,7 @@ const setStatus=t=>{$('#status').textContent=t};
 
 let EVC=null;const evs=()=>EVC||(EVC=Object.values(items).filter(i=>i.kind==='ev'));
 function occurs(e,ds){
- if(ds<e.date||(e.until&&ds>e.until))return false;
+ if(ds<e.date||(e.until&&ds>e.until)||(e.ex&&e.ex[ds]))return false;
  if(!e.repeat)return ds===e.date;
  const a=pd(e.date),b=pd(ds);
  if(e.repeat==='d')return true;
@@ -693,7 +739,7 @@ const byPri=l=>[...l].sort((a,b)=>(PORD[PRI[a.pri]?a.pri:'media']-PORD[PRI[b.pri
 function priList(l,ds){
  if(!l.length)return '<p class="empty">No hay citas este día. Toca una hora para añadir una.</p>';
  const g={};byPri(l).forEach(e=>{const p=PRI[e.pri]?e.pri:'media';(g[p]=g[p]||[]).push(e)});
- return Object.keys(PORD).filter(p=>g[p]).map(p=>`<div class="pgrp pg-${p}"><h3>${EMO[p]} Prioridad ${PRI[p].l.toLowerCase()}</h3><div style="display:grid;gap:6px">${g[p].map(e=>`<div class="evr">${evBtn(e,ds)}<a class="calb" href="${esc(gcalUrl(e))}" target="_blank" rel="noopener" aria-label="Añadir al calendario del teléfono" title="Al calendario del teléfono">📅</a></div>`).join('')}</div></div>`).join('');
+ return Object.keys(PORD).filter(p=>g[p]).map(p=>`<div class="pgrp pg-${p}"><h3>${EMO[p]} Prioridad ${PRI[p].l.toLowerCase()}</h3><div style="display:grid;gap:6px">${g[p].map(e=>`<div class="evr">${evBtn(e,ds)}</div>`).join('')}</div></div>`).join('');
 }
 function vDia(){const ds=cur;return vDia0()+`<div class="two" style="margin-top:16px">${prio('dy-'+ds,3,'Prioridades del día',`<label class="note">Notas del día<textarea data-fid="dy-${ds}" data-f="notas" placeholder="Escribe algo para hoy…">${esc((items['dy-'+ds]||{}).notas||'')}</textarea></label>`)}${collage('cl-d'+ds,'Mi mural del día')}</div>`}
 function diaMood(ds){const m=(items['jr-'+ds]||{}).mood,c=PXC.find(p=>p[0]===m),fut=ds>today();
@@ -745,10 +791,9 @@ function openEv(id,ds,t){
  const e=editing||{title:'',date:ds||cur,time:t||'',cat:'cita',alert:15,repeat:'',notes:'',pri:lastA.pri||'media',atype:lastA.atype||'sv',arep:lastA.arep||0,snd:lastA.snd||'tipo',img:lastA.img||'tipo'};
  f.title.value=e.title;f.date.value=e.date;f.time.value=e.time||'';f.alert.value=e.alert;f.repeat.value=e.repeat||'';f.notes.value=e.notes||'';f.pri.value=PRI[e.pri]?e.pri:'media';f.atype.value=ATYPE[e.atype]?e.atype:'sv';f.arep.value=String(e.arep||0);fillSnd();f.snd.value=SOUNDS[e.snd]?e.snd:'tipo';buildImgs(THEMES[e.img]||e.img==='auto'?e.img:'tipo');
  f.querySelector(`input[name=cat][value=${e.cat in CATS?e.cat:'cita'}]`).checked=true;
- prevAv();
+ prevAv();tNote();$('#evMore').open=false;
  $('#dlgT').textContent=editing?'Editar cita':'Nueva cita';
  $('#delEv').hidden=!editing;
- $('#icsEv').hidden=!editing;
  dlg.showModal();
 }
 f.addEventListener('submit',ev=>{
@@ -758,10 +803,14 @@ f.addEventListener('submit',ev=>{
  try{localStorage.setItem('agenda.alertdef',JSON.stringify({pri:it.pri,atype:it.atype,arep:it.arep,snd:it.snd,img:it.img}))}catch(x){}
  if(!it.title||!it.date)return;
  Object.keys(fired).forEach(k=>{if(k.startsWith(it.id+'|'))delete fired[k]});
- const isNew=!editing;save(it);dlg.close();
- if(it.alert>=0){askNotif();if(isNew)calTip(it)}
+ save(it);dlg.close();
+ if(it.alert>=0)askNotif()
 });
 $('#cancelEv').onclick=()=>dlg.close();
+function tNote(){const n=$('#tNote'),al=+f.alert.value;if(f.time.value||al<0){n.hidden=true;return}
+ const m=9*60-al,d=Math.floor(m/1440),mm=((m%1440)+1440)%1440,hh=pad(Math.floor(mm/60))+':'+pad(mm%60);
+ n.textContent=`Sin hora: el aviso sonará ${d<0?(d===-1?'el día anterior':`${-d} días antes`)+' a las '+hh:'a las '+hh}. Pon una hora si quieres otro momento.`;n.hidden=false}
+f.time.addEventListener('input',tNote);f.alert.addEventListener('change',tNote);
 const curImg=()=>(f.querySelector('input[name=img]:checked')||{}).value||'tipo';
 const curEv=()=>({cat:f.cat.value,img:curImg(),snd:f.snd.value});
 function prevAv(){$('#prevAv').innerHTML=avisoSvg(f.date.value||cur,(CATS[f.cat.value]||CATS.cita)[1],f.pri.value,resImg(curEv()))}
@@ -771,8 +820,17 @@ function buildImgs(sel){const ds=f.date.value||cur,col=(CATS[f.cat.value]||CATS.
 $('#sndPlay').onclick=()=>{unlockAudio();setTimeout(()=>playSnd(resSnd(curEv()),f.pri.value),60)};
 f.addEventListener('change',e=>{if(['pri','date','cat'].includes(e.target.name)){buildImgs(curImg());prevAv()}else if(e.target.name==='img')prevAv()});
 $('#tryEv').onclick=()=>{unlockAudio();try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(x){}const n=new Date();n.setMinutes(n.getMinutes()+15);ring({id:'prueba-'+Date.now(),title:f.title.value.trim()||'Prueba de aviso',time:pad(n.getHours())+':'+pad(n.getMinutes()),cat:f.cat.value,pri:f.pri.value,atype:f.atype.value,arep:0,snd:f.snd.value,img:curImg(),notes:''},f.date.value||today(),n.getTime(),1)};
-$('#delEv').onclick=()=>{if(editing){remove(editing.id);dlg.close()}};
-$('#icsEv').onclick=()=>{if(editing)window.open(gcalUrl(editing),'_blank','noopener')};
+$('#delEv').onclick=()=>{if(!editing)return;const e=editing,ds=editDay&&occurs(e,editDay)?editDay:null;
+ if(e.repeat&&ds){const x=pd(ds);$('#delQ').textContent=`«${e.title}» se repite. ¿Qué quieres borrar?`;$('#delOne').textContent=`Solo el ${x.getDate()} de ${MES[x.getMonth()].toLowerCase()}`;$('#delD').dataset.d=ds;$('#delD').showModal();return}
+ if(confirm(`¿Borrar la cita «${e.title}»?`))delEv(e,null)};
+function delEv(e,ds){const old=JSON.parse(JSON.stringify(e));dlg.close();
+ if(ds)save({...e,ex:{...(e.ex||{}),[ds]:1}});else remove(e.id);
+ undoToast(ds?'Se borró solo ese día.':'Cita borrada.',()=>save(old))}
+$('#delD').addEventListener('click',ev=>{const k=ev.target.dataset&&ev.target.dataset.k;if(!k)return;const d=$('#delD').dataset.d;$('#delD').close();if(k==='one'&&editing)delEv(editing,d);else if(k==='all'&&editing)delEv(editing,null)});
+function undoToast(msg,fn){document.querySelectorAll('.toast.undo').forEach(t=>t.remove());
+ const x=document.createElement('div');x.className='toast undo';x.setAttribute('role','status');
+ x.innerHTML='<span class="ci" aria-hidden="true">🗑️</span><b></b><div class="tb"><button type="button" class="main" data-k="u">↶ Deshacer</button><button type="button" data-k="x">Cerrar</button></div>';x.querySelector('b').textContent=msg;
+ x.onclick=ev=>{const k=ev.target.dataset.k;if(!k)return;x.remove();if(k==='u')fn()};$('#ring').append(x);setTimeout(()=>x.remove(),10000)}
 
 /* ---------- herramientas: metas, notas, libros, diario, pegatinas ---------- */
 const qT={};
@@ -903,7 +961,8 @@ const tx=(id,f,ph,cls='')=>`<textarea class="paper p-rayas ${cls}" data-fid="${i
 function vInicio(){const y=pd(cur).getFullYear();
  const HOME=[['ano','Calendario '+y],['vision','Tablero de sueños'],['metas','Metas anuales'],['vistazo','Año de un vistazo'],['pixeles','Año en píxeles'],['ahorro','Plan de ahorro'],['proposito','Propósito anual'],['wishlist','Lista de deseos'],['fotos','Año en fotos'],['carta','Carta al yo de '+(y+1)],['journal','Diario anual'],['notas','Cuaderno de notas'],['semana','Mi semana'],['dia','Mi día'],['listas','Listas'],['habitos','Hábitos'],['libros','Mis libros'],['diario','Diario'],['viajes','Mis viajes'],['fechas','Fechas importantes'],['finanzas','Finanzas'],['pagos','Plan de pagos'],['estudio','Planificador de estudios'],['rapidas','Notas rápidas']];
  const ph=bliOn('cov')?bliUrl(bliFeat()):'';return `<div class="hcov${ph?' bli':''}" style="background:${temaVals()[2]}${ph?`;background-image:url('${ph}')`:''}">${ph?'':`<div class="pat" aria-hidden="true">${(TEMI[tema]+' ').repeat(40)}</div>`}${ph?`<img class="cpl3 blim" src="${ph}" alt="">`:''}<button class="ic2" data-act="shiftY" data-n="-1" aria-label="Año anterior" ${y<=2026?'disabled':''}>‹</button><button class="ttl" data-act="yp" aria-label="Elegir año">Agenda ${y}</button><button class="ic2" data-act="shiftY" data-n="1" aria-label="Año siguiente">›</button><button class="ic2 pal" data-act="tema" aria-label="Elegir colores">🎨</button></div>
- <div class="home">${HOME.map(([h,l],i)=>`<a class="hb hb${i%3}" href="#${h}">${l}</a>`).join('')}<button class="hb hb2" data-act="impFoto">📷 Importar cronograma</button><button class="hb hb0" data-act="impXls">📊 Importar Excel</button></div>
+ <div class="ihoy">${hoyCard()}</div>
+ <div class="home">${HOME.map(([h,l],i)=>`<a class="hb hb${i%3}" href="#${h}">${l}</a>`).join('')}<button class="hb hb2" data-act="impFoto">📷 Importar cronograma</button><button class="hb hb0" data-act="impXls">📊 Importar Excel</button><button class="hb hb1" data-act="backup">💾 Copia de seguridad</button></div>
  <div class="home hm">${MES.map((m,i)=>`<button class="hb hb${(i+1)%3}" data-act="month" data-m="${i}">${m.toUpperCase()}</button>`).join('')}</div>`}
 function vRapidas(){return `<p class="back"><a href="#inicio">‹ Inicio</a></p><div class="top"><h1>Notas rápidas${SPRIG}</h1></div>${inkBox('in-notas','body','Escribe lo que quieras…','rosa')}`}
 
@@ -1266,6 +1325,8 @@ document.addEventListener('click',ev=>{
  else if(a==='setTema'){palManual();tema=b.dataset.t;try{localStorage.setItem('agenda.tema',tema)}catch(e){}applyTema();drawTemas();render()}
  else if(a==='impFoto')$('#fotoBtn').click();
  else if(a==='impXls')$('#xlsBtn').click();
+ else if(a==='backup')openBk();
+ else if(a==='bkNow')bkExport();
  else if(a==='inkMode'){inkMode[b.dataset.id]=b.dataset.m||'tecla';render()}
  else if(a==='inkCol'){inkCol=b.dataset.c;inkEr=false;inkHl=false;render()}
  else if(a==='inkW'){inkW=+b.dataset.w;inkHl=false;render()}
@@ -1453,34 +1514,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)avSync()});
 
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}},60000);
 
-/* ---------- exportar a calendario (.ics) ---------- */
 let dl=null;
-function icsText(e){
- const st=e.date.replace(/-/g,'')+(e.time?'T'+e.time.replace(':','')+'00':'');
- const rr={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[e.repeat];
- const t=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
- return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mi agenda//ES','BEGIN:VEVENT','UID:'+e.id+'@mi-agenda','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
-  e.time?'DTSTART:'+st:'DTSTART;VALUE=DATE:'+st, rr?'RRULE:FREQ='+rr:'', 'SUMMARY:'+t(e.title), e.notes?'DESCRIPTION:'+t(e.notes):'',
-  e.alert>=0?'BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:'+t(e.title)+'\r\nTRIGGER:-PT'+e.alert+'M\r\nEND:VALARM':'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
-}
-async function exportIcs(e){
- if(!dl)return;
- try{await dl.save({filename:(e.title.replace(/[^\w\sáéíóúñ-]/gi,'').trim()||'cita')+'.ics',data:new Blob([icsText(e)],{type:'text/calendar'})})}catch(err){setStatus('No se descargó el archivo del calendario.')}
-}
-
-/* ---------- calendario del teléfono (Google Calendar) ---------- */
-function gcalUrl(e){const P=s=>s.split('-').map(Number),[Y,M,D]=P(e.date),f=x=>ymd(x).replace(/-/g,'')+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';let dates;
- if(e.time){const [h,m]=e.time.split(':').map(Number),s=new Date(Y,M-1,D,h,m);dates=f(s)+'/'+f(new Date(s.getTime()+3600000))}else dates=e.date.replace(/-/g,'')+'/'+ymd(new Date(Y,M-1,D+1)).replace(/-/g,'');
- const al=+e.alert,aviso=al>=0?`Aviso: ${al>=1440?Math.round(al/1440)+' día(s)':al>=60?Math.round(al/60)+' h':al+' min'} antes (puedes ajustarlo al guardar).`:'';
- const p=new URLSearchParams({action:'TEMPLATE',text:e.title,dates,details:[e.notes||'',aviso,'Desde Mi agenda'].filter(Boolean).join('\n')});
- try{p.set('ctz',Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(x){}
- const rr={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[e.repeat];if(rr)p.set('recur','RRULE:FREQ='+rr);
- return 'https://calendar.google.com/calendar/render?'+p}
-function calTip(e){try{if(localStorage.getItem('agenda.nocal'))return}catch(x){}
- const x=document.createElement('div');x.className='toast caltip';x.setAttribute('role','status');
- x.innerHTML=`<span class="ci" aria-hidden="true">📅</span><b>¿Que te avise aunque la app esté cerrada?</b><span>Añade “${esc(e.title)}” al calendario de tu teléfono. Así suena aunque no tengas la agenda abierta.</span><div class="tb"><button type="button" data-k="no">No preguntar más</button><button type="button" data-k="later">Ahora no</button><a class="btn main" data-k="go" href="${gcalUrl(e)}" target="_blank" rel="noopener">Añadir</a></div>`;
- x.onclick=ev=>{const k=ev.target.dataset.k;if(!k)return;if(k==='no')try{localStorage.setItem('agenda.nocal','1')}catch(y){}setTimeout(()=>x.remove(),k==='go'?300:0)};
- document.querySelectorAll('.toast.caltip').forEach(t=>t.remove());$('#ring').append(x);setTimeout(()=>x.remove(),45000)}
 /* ---------- buscador ---------- */
 const KN={ev:['📅','Cita','dia'],nt:['📝','Nota','notas'],jr:['📔','Diario','diario'],li:['✅','Lista','listas'],gl:['🎯','Meta','metas'],bk:['📚','Libro','libros'],wl:['🎁','Deseo','wishlist'],tv:['✈️','Viaje','viajes'],mv:['💰','Finanzas','finanzas'],tk:['📖','Estudio','estudio'],hb:['🌱','Hábito','habitos'],dp:['🐷','Ahorro','ahorro'],tx:['✏️','Escrito','inicio']};
 const SKIPF=new Set(['id','kind','cat','pri','atype','snd','img','repeat','list','paper','status','src','date','time','cover','mood']);
@@ -1795,17 +1829,58 @@ $('#testBtn').onclick=async()=>{
  $('#testMsg').textContent='La alerta de prueba sonará en 5 segundos…'+(perm==='granted'?' Puedes salir de la app para ver la notificación.':perm==='denied'?' (Las notificaciones están bloqueadas: actívalas en Ajustes de Android → Apps → Mi agenda → Notificaciones.)':'');
  setTimeout(()=>{const n=new Date();n.setMinutes(n.getMinutes()+15);const t=pad(n.getHours())+':'+pad(n.getMinutes());ring({id:'prueba',title:'Prueba de alerta',time:t,cat:'cita',pri:'media',notes:'Así te avisará la agenda.'},today(),n.getTime(),1);$('#testMsg').textContent=''},5000);
 };
+/* ---------- copia de seguridad en un archivo ---------- */
+const bkDays=()=>{let t=0;try{t=+localStorage.getItem('agenda.lastbk')||0}catch(e){}return t?Math.floor((Date.now()-t)/864e5):-1};
+function bkLastTxt(){const d=bkDays();return d<0?'Todavía no has guardado ninguna copia.':d===0?'Última copia: hoy.':d===1?'Última copia: ayer.':`Última copia: hace ${d} días.`}
+function openBk(){$('#bkLast').textContent=bkLastTxt();$('#bkSt').textContent='';$('#bkD').showModal()}
+const b2u=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(r.error);r.readAsDataURL(b)});
+async function bkExport(){const st=$('#bkSt');st.textContent='Preparando la copia…';
+ try{const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('agenda.')&&k!==LS&&k!=='agenda.lastbk'&&k!=='agenda.bksnooze')ls[k]=localStorage.getItem(k)}
+  let bl=[];try{const all=await bliTx('readonly',x=>x.getAll());for(const i of all||[]){const o={...i};if(i.b instanceof Blob)o.b=await b2u(i.b);bl.push(o)}}catch(e){}
+  const data={app:'mi-agenda',version:1,fecha:new Date().toISOString(),items,ls,bl};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),fn='mi-agenda-copia-'+today()+'.json';
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);
+  try{localStorage.setItem('agenda.lastbk',String(Date.now()))}catch(e){}
+  st.textContent=`Listo: se guardó «${fn}» en Descargas (${(blob.size/1048576).toFixed(1)} MB).`;$('#bkLast').textContent=bkLastTxt();
+  document.querySelectorAll('.bknag').forEach(x=>x.remove());
+ }catch(e){st.textContent='No se pudo crear la copia. Inténtalo otra vez.'}}
+async function bkImport(file){const st=$('#bkSt');st.textContent='Leyendo la copia…';
+ let d;try{d=JSON.parse(await file.text())}catch(e){st.textContent='Ese archivo no es una copia de Mi agenda.';return}
+ if(!d||d.app!=='mi-agenda'||!d.items){st.textContent='Ese archivo no es una copia de Mi agenda.';return}
+ const n=Object.keys(d.items).length;
+ if(!confirm(`La copia es del ${new Date(d.fecha).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'})} y tiene ${n} elementos. Se juntará con lo que ya tienes (si algo está en los dos lados, se queda la versión más reciente). ¿Continuar?`)){st.textContent='';return}
+ let add=0,upd=0;const t=i=>i.upd||i.at||0;
+ for(const [id,it] of Object.entries(d.items)){const mine=items[id];if(!mine){items[id]=it;add++}else if(t(it)>t(mine)){items[id]=it;upd++}else continue;pending[id]='set'}
+ for(const [k,v] of Object.entries(d.ls||{}))try{if(localStorage.getItem(k)==null)localStorage.setItem(k,v)}catch(e){}
+ let nb=0;if(Array.isArray(d.bl)&&d.bl.length){const have=new Set(BLI.map(i=>i.id));for(const o of d.bl){if(have.has(o.id))continue;try{const it={...o,b:typeof o.b==='string'?await (await fetch(o.b)).blob():o.b};await bliTx('readwrite',x=>x.put(it));nb++}catch(e){}}if(nb)await bliLoad()}
+ EVC=null;persist();Object.keys(pending).forEach(push);render();
+ st.textContent=`Listo: ${add} nuevos${upd?`, ${upd} actualizados`:''}${nb?` y ${nb} imágenes BL`:''}.`}
+function bkNag(){if(document.querySelector('.bknag'))return;try{if(Date.now()-(+localStorage.getItem('agenda.bksnooze')||0)<7*864e5)return}catch(e){}const d=bkDays(),n=Object.keys(items).length;if(n<5||(d>=0&&d<14))return;
+ const x=document.createElement('div');x.className='toast caltip bknag';x.setAttribute('role','status');
+ x.innerHTML=`<span class="ci" aria-hidden="true">💾</span><b>Guarda una copia de tu agenda</b><span>${d<0?'Aún no tienes ninguna copia.':`Tu última copia es de hace ${d} días.`} Así no pierdes nada si cambias de teléfono o se borran los datos.</span><div class="tb"><button type="button" data-k="later">Ahora no</button><button type="button" class="btn main" data-k="go">Guardar copia</button></div>`;
+ x.onclick=ev=>{const k=ev.target.dataset.k;if(!k)return;x.remove();if(k==='go'){openBk();bkExport()}else try{localStorage.setItem('agenda.bksnooze',String(Date.now()))}catch(e){}};
+ $('#ring').append(x);setTimeout(()=>x.remove(),30000)}
+$('#bkSave').onclick=bkExport;
+$('#bkFile').addEventListener('change',e=>{const fl=e.target.files[0];if(fl)bkImport(fl).finally(()=>{e.target.value=''})});
+
 /* ---------- arranque ---------- */
 cur=today();if(location.hash!=='#inicio')try{history.replaceState(null,'','#inicio')}catch(e){location.hash='inicio'}
-let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60000&&!document.querySelector('dialog[open]')){cur=today();if(location.hash!=='#inicio')location.hash='inicio';else render()}});
-render();check();bliLoad();avSync();avReg();setTimeout(rcCheck,1500);setInterval(rcCheck,10*60000);
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60000&&!document.querySelector('dialog[open]')){cur=today();render()}});
+{let late=false;Promise.race([stLoad(),new Promise(r=>setTimeout(()=>{late=true;r()},2500))]).then(()=>{render();check();avSync();bkNag()});stLoad().then(()=>{if(late)render()})}bliLoad();avReg();setTimeout(rcCheck,1500);setInterval(rcCheck,10*60000);
 $('#srchBtn').onclick=openSearch;$('#srchQ').addEventListener('input',e=>doSearch(e.target.value));
 $('#srchR').addEventListener('click',e=>{const b=e.target.closest('.srow');if(!b)return;$('#srchD').close();if(b.dataset.d){cur=b.dataset.d;keepCur=true}const g=b.dataset.go;if(location.hash==='#'+g)render();else location.hash=g;window.scrollTo(0,0)});
 $('#bliFile').addEventListener('change',e=>{const fl=e.target.files;if(fl&&fl.length)bliAdd(fl).then(()=>{e.target.value=''})});
 $('#bliD').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.bo){const k=t.dataset.bo;BLO[k]=BLO[k]===false;try{localStorage.setItem('agenda.bliopt',JSON.stringify(BLO))}catch(x){}drawBli();applyTema();render()}else if(t.dataset.bd){await bliDel(t.dataset.bd);drawBli();applyTema();render()}else if(t.id==='bliClr'&&BLI.length&&confirm('¿Quitar todas tus imágenes BL de esta tableta?')){for(const i of [...BLI])await bliDel(i.id);drawBli();applyTema();render()}});
 $('#bliD').addEventListener('change',async e=>{const t=e.target;if(t.dataset.bc){const i=BLI.find(x=>x.id===t.dataset.bc);if(!i)return;const v=+t.value;if(v>=0)for(const o of BLI)if(o.cov===v&&o!==i){o.cov=-1;bliTx('readwrite',s=>s.put(o)).catch(()=>{})}i.cov=v;try{await bliTx('readwrite',s=>s.put(i))}catch(x){}drawBli();render()}});
+/* deja listo el lector de Excel y de imágenes para usarlos sin internet */
+async function libsPrefetch(){try{if(!navigator.onLine||(navigator.connection&&navigator.connection.saveData))return;const r=await navigator.serviceWorker.ready;if(!r.active)return;
+ const v=a=>{try{return WebAssembly.validate(new Uint8Array(a))}catch(e){return false}};
+ const core=v([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,15,1,13,0,65,1,253,15,65,2,253,15,253,128,2,11])?'relaxedsimd-lstm':v([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])?'simd-lstm':'lstm';
+ r.active.postMessage({libs:['xlsx.full.min.js','ocr/tesseract.min.js','ocr/worker.min.js','ocr/lang/spa.traineddata.gz',`ocr/core/tesseract-core-${core}.wasm.js`]})}catch(e){}}
+if('serviceWorker'in navigator)setTimeout(libsPrefetch,15000);
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!document.querySelector('dialog[open]')){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}
 (async()=>{
+ await stLoad();
  if(!window.claude||!claude.use){dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};setStatus('Guardado en esta tableta. Funciona sin internet.');return}
  claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
  try{

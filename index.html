@@ -364,6 +364,7 @@ body[data-r=inicio] .wrap{padding-bottom:12px}
 .cover.bli{background-size:cover;background-position:center}.cover.bli::before,.hcov.bli::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--tint) 35%,transparent),color-mix(in srgb,var(--tint) 82%,transparent) 45%)}.hcov.bli{background-size:cover;background-position:center 30%}.hcov.bli .ttl{background:color-mix(in srgb,var(--tint) 88%,transparent)}
 .bhead{display:flex;justify-content:center;align-items:center;margin:0 0 10px;padding:8px;border-radius:16px;background:var(--h0);border:1px solid var(--hb)}.bhead img{display:block;max-width:100%;max-height:min(200px,32vh);object-fit:contain;border-radius:10px}
 .evr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}.calb{display:grid;place-items:center;min-width:44px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;font-size:20px}
+.toast.gctoast{width:min(380px,calc(100vw - 24px));align-items:center}.toast.gctoast .ci{font-size:24px}
 .toast.caltip{width:min(380px,calc(100vw - 24px))}.toast.caltip .ci{grid-row:span 2;font-size:30px}.toast.caltip .tb{flex-wrap:wrap}.toast.caltip .tb a{min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none}
 #srchBtn{padding:0 12px;font-size:18px}.srchR{display:grid;gap:6px;max-height:60vh;overflow:auto}.srow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px;min-height:52px;color:inherit;font:inherit}.srow .si{font-size:22px}.srow b{display:block;font-size:14px}.srow small{display:block;color:var(--muted,#7a6b72);font-size:13px;overflow:hidden;text-overflow:ellipsis}
 .bhead.vert,.cover.bcal.vert{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}.bhead.vert img,.bcal.vert img{max-height:min(62vh,560px);max-width:100%}
@@ -395,6 +396,7 @@ body.blibg::before{content:'';position:fixed;inset:0;z-index:-1;background:var(-
 <p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 27</p>
 </div>
 
+<dialog id="gcD"><form method="dialog" style="padding:18px;display:grid;gap:12px"><h2>📆 Google Calendar</h2><p class="note" style="margin:0">Al conectar, cada cita que crees, cambies o borres aquí se crea, cambia o borra también en tu Google Calendar, con su aviso. Así te suena aunque la agenda esté cerrada.</p><div id="gcBody" style="display:grid;gap:10px"></div><p id="gcSt" class="when" style="margin:0" aria-live="polite"></p><div class="foot"><span></span><button class="btn main">Listo</button></div></form></dialog>
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
 <dialog id="dlg">
  <form id="evf" method="dialog">
@@ -519,8 +521,8 @@ try{const old=Object.values(items).filter(i=>i.kind==='mh'||i.kind==='sr');if(ol
 const persist=()=>{EVC=null;try{localStorage.setItem(LS,JSON.stringify({items,pending,fired}))}catch(e){}};
 let db=null,col=null;
 
-function save(it){EVC=null;it.upd=Date.now();items[it.id]=it;pending[it.id]='set';persist();render();push(it.id)}
-function remove(id){EVC=null;delete items[id];pending[id]='del';persist();render();push(id)}
+function save(it){EVC=null;it.upd=Date.now();items[it.id]=it;pending[it.id]='set';persist();render();push(it.id);if(typeof gcOnSave==='function')gcOnSave(it)}
+function remove(id){EVC=null;const old=items[id];delete items[id];if(typeof gcOnDel==='function')gcOnDel(old);pending[id]='del';persist();render();push(id)}
 async function push(id){
  if(!col)return;
  try{
@@ -909,7 +911,7 @@ function applyTema(){applyBliBg();const B=document.body;B.dataset.th=tema;const 
  for(const k of Object.keys(palVars(0,0)))B.style.removeProperty(k);if(hv)for(const [k,v] of Object.entries(hv))B.style.setProperty(k,v);
  TEMI.aleatorio=r.e;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=hv?hv['--h0']:temaVals()[2]}
 applyTema();
-function drawTemas(){$('#temaG').innerHTML=`<button type="button" class="rndb" data-act="rndTema" aria-pressed="${tema==='aleatorio'}"><span class="sw3">${tema==='aleatorio'?temaVals().slice(2,5).concat(temaVals()[1]).map(c=>`<i style="background:${c}"></i>`).join(''):'<i style="background:linear-gradient(#f9c9d6,#c6def3,#c3e9d9,#f8e6a0)"></i>'}</span>🎲 Aleatorio</button>`+`<button type="button" class="blb" data-act="bliOpen"><span style="font-size:34px">🖼️</span><span>Importar imágenes<br><small class="when">${BLI.length?BLI.length+' cargadas · la app toma sus colores':'tus fotos decoran toda la app'}</small></span></button>`+Object.entries(TEMAS).filter(([k])=>k!=='bl').map(([k,[l,a,b,c,d]])=>`<button type="button" data-act="setTema" data-t="${k}" aria-pressed="${k===tema}"><span class="sw3"><i style="background:${b}"></i><i style="background:${c}"></i><i style="background:${d}"></i><i style="background:${a}"></i></span>${TEMI[k]} ${l}</button>`).join('')}
+function drawTemas(){$('#temaG').innerHTML=`<button type="button" class="rndb" data-act="rndTema" aria-pressed="${tema==='aleatorio'}"><span class="sw3">${tema==='aleatorio'?temaVals().slice(2,5).concat(temaVals()[1]).map(c=>`<i style="background:${c}"></i>`).join(''):'<i style="background:linear-gradient(#f9c9d6,#c6def3,#c3e9d9,#f8e6a0)"></i>'}</span>🎲 Aleatorio</button>`+`<button type="button" class="blb" data-act="gcOpen"><span style="font-size:34px">📆</span><span>Google Calendar<br><small class="when">${gcOn()?'✓ conectado · tus citas se copian solas':'crea y borra tus citas también allí'}</small></span></button>`+`<button type="button" class="blb" data-act="bliOpen"><span style="font-size:34px">🖼️</span><span>Importar imágenes<br><small class="when">${BLI.length?BLI.length+' cargadas · la app toma sus colores':'tus fotos decoran toda la app'}</small></span></button>`+Object.entries(TEMAS).filter(([k])=>k!=='bl').map(([k,[l,a,b,c,d]])=>`<button type="button" data-act="setTema" data-t="${k}" aria-pressed="${k===tema}"><span class="sw3"><i style="background:${b}"></i><i style="background:${c}"></i><i style="background:${d}"></i><i style="background:${a}"></i></span>${TEMI[k]} ${l}</button>`).join('')}
 /* ---------- extras v23: viajes, fechas, finanzas, estudio, prioridades, portadas, collage ---------- */
 const COV=[['❄️','#dcebf7'],['💗','#fde1ea'],['🌷','#fbe3ee'],['🌸','#fde8f0'],['🌼','#fdf3cf'],['🍓','#fde2e2'],['☀️','#dff1fb'],['🌻','#fff0c2'],['🍂','#f8e6d3'],['🎃','#fde5cc'],['🍁','#f6e1d6'],['🎄','#e3f1e3']];
 const covBg=(e,c)=>`background-color:${c};background-image:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'><text x='8' y='30' font-size='22'>${e}</text><text x='44' y='66' font-size='22'>${e}</text></svg>`)}")`;
@@ -1025,6 +1027,7 @@ document.addEventListener('click',ev=>{
  else if(a==='yp')$('#yrBtn').click();
  else if(a==='tema'){drawTemas();$('#temaD').showModal()}
  else if(a==='bliOpen'){$('#temaD').close();bliOpen()}
+ else if(a==='gcOpen'){$('#temaD').close();gcOpen()}
  else if(a==='rndTema'){const h=Math.floor(Math.random()*360),sa=35+Math.floor(Math.random()*45);try{localStorage.setItem('agenda.rnd',JSON.stringify({h,s:sa,e:RND[Math.floor(Math.random()*RND.length)]}));localStorage.setItem('agenda.tema','aleatorio')}catch(e){}tema='aleatorio';applyTema();drawTemas();render()}
  else if(a==='setTema'){tema=b.dataset.t;try{localStorage.setItem('agenda.tema',tema)}catch(e){}applyTema();drawTemas();render()}
  else if(a==='impFoto')$('#fotoBtn').click();
@@ -1071,7 +1074,8 @@ document.addEventListener('submit',ev=>{
  if(ev.target.id==='addItem'){ev.preventDefault();const v=$('#itx').value.trim();if(v){save({id:uid(),kind:'li',list,text:v,done:false,at:Date.now()});$('#itx').focus()}}
  if(ev.target.id==='addHab'){ev.preventDefault();const v=$('#hbx').value.trim();if(v){const n=Object.values(items).filter(i=>i.kind==='hb').length;save({id:uid(),kind:'hb',name:v,color:HCOL[n%HCOL.length],days:{},at:Date.now()});$('#hbx').focus()}}
 });
-addEventListener('hashchange',()=>{const r=route(),d=pd(cur),t=new Date();if((r==='dia'||r==='semana'||r==='diario')&&d.getDate()===1&&d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear())cur=today();render()});
+let keepCur=false;
+addEventListener('hashchange',()=>{const r=route(),d=pd(cur),t=new Date();if(!keepCur&&(r==='dia'||r==='semana'||r==='diario')&&d.getDate()===1&&d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear())cur=today();keepCur=false;render()});
 function step(s){const r=route();if(['listas','notas','libros','inicio','wishlist','viajes','fechas','estudio','rapidas'].includes(r))return false;if(YP.includes(r)){const y=pd(cur).getFullYear()+s;if(y<2026)return false;setYear(y);const v=$('#view');v.classList.remove('sl','sr2');void v.offsetWidth;v.classList.add(s>0?'sl':'sr2');return true}if(r==='ano'){const y=pd(cur).getFullYear()+s;if(y<2026)return false;setYear(y)}else{if(r==='mes'||r==='habitos'||r==='finanzas'){const d=pd(cur);const n=new Date(d.getFullYear(),d.getMonth()+s,1);if(n.getFullYear()<2026)return false;cur=ymd(n)}else cur=ymd(addD(pd(cur),s*(r==='semana'?7:1)));render()}
  const v=$('#view');v.classList.remove('sl','sr2');void v.offsetWidth;v.classList.add(s>0?'sl':'sr2');return true}
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/input|textarea|select/i.test(e.target.tagName))return;const k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight')return;step(k==='ArrowLeft'?-1:1)});
@@ -1215,7 +1219,7 @@ function gcalUrl(e){const P=s=>s.split('-').map(Number),[Y,M,D]=P(e.date),f=x=>y
  try{p.set('ctz',Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(x){}
  const rr={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[e.repeat];if(rr)p.set('recur','RRULE:FREQ='+rr);
  return 'https://calendar.google.com/calendar/render?'+p}
-function calTip(e){try{if(localStorage.getItem('agenda.nocal'))return}catch(x){}
+function calTip(e){if(typeof gcOn==='function'&&gcOn())return;try{if(localStorage.getItem('agenda.nocal'))return}catch(x){}
  const x=document.createElement('div');x.className='toast caltip';x.setAttribute('role','status');
  x.innerHTML=`<span class="ci" aria-hidden="true">📅</span><b>¿Que te avise aunque la app esté cerrada?</b><span>Añade “${esc(e.title)}” al calendario de tu teléfono. Así suena aunque no tengas la agenda abierta.</span><div class="tb"><button type="button" data-k="no">No preguntar más</button><button type="button" data-k="later">Ahora no</button><a class="btn main" data-k="go" href="${gcalUrl(e)}" target="_blank" rel="noopener">Añadir</a></div>`;
  x.onclick=ev=>{const k=ev.target.dataset.k;if(!k)return;if(k==='no')try{localStorage.setItem('agenda.nocal','1')}catch(y){}setTimeout(()=>x.remove(),k==='go'?300:0)};
@@ -1231,6 +1235,44 @@ function doSearch(q){const R=$('#srchR'),n=norm(q);if(n.length<2){R.innerHTML='<
  res.sort((a,b)=>b[4].localeCompare(a[4]));
  R.innerHTML=res.length?`<p class="when">${res.length} resultado${res.length>1?'s':''}</p>`+res.slice(0,80).map(([i,K,t,p,d])=>{const s=p>70?p-30:0,sn=(s?'…':'')+t.slice(s,s+120)+(t.length>s+120?'…':'');return `<button type="button" class="srow" data-go="${K[2]}" data-d="${d}"><span class="si" aria-hidden="true">${K[0]}</span><span><b>${K[1]}${d?' · '+fmtD(d):''}</b><small>${esc(sn)}</small></span></button>`}).join(''):'<p class="empty">No encontré nada con esa palabra.</p>'}
 function openSearch(){$('#srchQ').value='';doSearch('');$('#srchD').showModal();setTimeout(()=>$('#srchQ').focus(),50)}
+
+/* ---------- Google Calendar: sincronización directa (cuenta del usuario, desde su propio navegador) ---------- */
+const GC_ID_DEFAULT='';
+const GC={tok:null,exp:0,client:null,busy:false,wait:[]};
+const gcId=()=>{try{return localStorage.getItem('agenda.gcid')||GC_ID_DEFAULT}catch(e){return GC_ID_DEFAULT}};
+const gcOn=()=>{try{return localStorage.getItem('agenda.gcon')==='1'&&!!gcId()}catch(e){return false}};
+const gcQ=()=>{try{return JSON.parse(localStorage.getItem('agenda.gq')||'{}')}catch(e){return {}}};
+const gcQset=q=>{try{localStorage.setItem('agenda.gq',JSON.stringify(q))}catch(e){}};
+let gcLib=null;
+const gcLoad=()=>gcLib||(gcLib=new Promise((ok,ko)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>{gcLib=null;ko(new Error('gsi'))};document.head.append(s)}));
+function gcClient(){if(GC.client)return GC.client;GC.client=google.accounts.oauth2.initTokenClient({client_id:gcId(),scope:'https://www.googleapis.com/auth/calendar.events',callback:r=>{const w=GC.wait;GC.wait=[];if(r&&r.access_token){GC.tok=r.access_token;GC.exp=Date.now()+((+r.expires_in||3600)-120)*1000;try{localStorage.setItem('agenda.gcon','1')}catch(e){}w.forEach(f=>f.ok())}else w.forEach(f=>f.ko(new Error(r&&r.error||'auth')))},error_callback:e=>{const w=GC.wait;GC.wait=[];w.forEach(f=>f.ko(new Error(e&&e.type||'auth')))}});return GC.client}
+// pide permiso (debe llamarse dentro de un toque del usuario si hace falta mostrar la ventana de Google)
+function gcAuth(prompt=''){if(GC.tok&&Date.now()<GC.exp)return Promise.resolve();return new Promise((ok,ko)=>{if(!(window.google&&google.accounts&&google.accounts.oauth2)){gcLoad().then(()=>gcAuth(prompt).then(ok,ko),ko);return}GC.wait.push({ok,ko});try{gcClient().requestAccessToken({prompt})}catch(e){ko(e)}})}
+async function gcApi(method,path,body){const r=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events'+path,{method,headers:{Authorization:'Bearer '+GC.tok,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===401){GC.tok=null;throw new Error('401')}if(method==='DELETE'&&(r.status===404||r.status===410))return null;if(!r.ok)throw new Error('http '+r.status);return method==='DELETE'?null:r.json()}
+function gcBody(e){const [Y,M,D]=e.date.split('-').map(Number);let tz='UTC';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(x){}
+ const iso=d=>ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';let start,end;
+ if(e.time){const [h,m]=e.time.split(':').map(Number),s=new Date(Y,M-1,D,h,m);start={dateTime:iso(s),timeZone:tz};end={dateTime:iso(new Date(s.getTime()+3600000)),timeZone:tz}}
+ else{start={date:e.date};end={date:ymd(new Date(Y,M-1,D+1))}}
+ const rr={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[e.repeat],al=+e.alert;
+ return {summary:e.title,description:[e.notes||'','Desde Mi agenda'].filter(Boolean).join('\n'),start,end,recurrence:rr?['RRULE:FREQ='+rr]:[],reminders:al>=0?{useDefault:false,overrides:[{method:'popup',minutes:Math.min(al,40320)}]}:{useDefault:false,overrides:[]},extendedProperties:{private:{agendaId:e.id}}}}
+function gcMark(id,op){const q=gcQ();q[id]=op;gcQset(q)}
+async function gcFlush(){if(!gcOn()||GC.busy||!GC.tok||Date.now()>=GC.exp)return;GC.busy=true;const q=gcQ();let ok=0,bad=0;
+ for(const [k,op] of Object.entries(q)){try{
+   if(op.startsWith('del:')){await gcApi('DELETE','/'+encodeURIComponent(op.slice(4)))}
+   else{const e=items[k];if(e&&e.kind==='ev'){let g=null;if(e.gid){try{g=await gcApi('PUT','/'+encodeURIComponent(e.gid),gcBody(e))}catch(x){if(!/404|410/.test(x.message))throw x}}if(!g)g=await gcApi('POST','',gcBody(e));if(g&&g.id&&g.id!==e.gid){items[k]={...items[k],gid:g.id};persist()}}}
+   const q2=gcQ();delete q2[k];gcQset(q2);ok++}catch(x){bad++;if(x.message==='401')break}}
+ GC.busy=false;if(ok||bad)gcStat(bad?`Sincronizadas ${ok}. ${bad} quedaron pendientes; se reintentarán.`:ok?`✓ ${ok} ${ok===1?'cita sincronizada':'citas sincronizadas'} con Google Calendar.`:'')}
+function gcKick(){if(!gcOn())return;if(GC.tok&&Date.now()<GC.exp){gcFlush();return}gcAuth('').then(gcFlush).catch(()=>gcStat('Toca 🎨 → Google Calendar → Sincronizar para enviar los cambios.'))}
+function gcStat(t){const s=document.getElementById('gcSt');if(s)s.textContent=t;if(t&&!$('#gcD').open){const x=document.createElement('div');x.className='toast gctoast';x.setAttribute('role','status');x.innerHTML=`<span class="ci" aria-hidden="true">📆</span><span>${esc(t)}</span>`;$('#ring').append(x);setTimeout(()=>x.remove(),4000)}}
+// ganchos: se llaman desde save() y remove()
+function gcOnSave(it){if(it&&it.kind==='ev'&&gcOn()){gcMark(it.id,'set');gcKick()}}
+function gcOnDel(old){if(old&&old.kind==='ev'&&gcOn()){const q=gcQ();if(old.gid)q[old.id]='del:'+old.gid;else delete q[old.id];gcQset(q);gcKick()}}
+function gcAll(){Object.values(items).filter(i=>i.kind==='ev').forEach(e=>{const q=gcQ();if(!q[e.id])gcMark(e.id,'set')})}
+function drawGc(){const id=gcId(),on=gcOn(),n=Object.keys(gcQ()).length;
+ $('#gcBody').innerHTML=`${id?'':`<label class="note" style="display:grid;gap:4px">ID de cliente de Google (termina en .apps.googleusercontent.com)<input id="gcIdIn" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off"></label>`}
+ <p style="margin:0"><b>${on?'✓ Conectado':'No conectado'}</b>${on&&n?` · ${n} ${n===1?'cambio pendiente':'cambios pendientes'}`:''}</p>
+ <div class="row" style="flex-wrap:wrap;gap:8px">${on?`<button type="button" class="btn main" id="gcSync">Sincronizar ahora</button><button type="button" class="btn" id="gcOff">Desconectar</button>`:`<button type="button" class="btn main" id="gcOnB">Conectar con Google</button>`}${id&&!on?`<button type="button" class="btn" id="gcIdClr">Cambiar ID</button>`:''}</div>`}
+function gcOpen(){gcLoad().catch(()=>{});drawGc();$('#gcSt').textContent='';$('#gcD').showModal()}
 
 const XLSX_SRC='xlsx.full.min.js';
 /* ---------- importar Excel ---------- */
@@ -1536,9 +1578,15 @@ $('#testBtn').onclick=async()=>{
 /* ---------- arranque ---------- */
 cur=today();if(location.hash!=='#inicio')try{history.replaceState(null,'','#inicio')}catch(e){location.hash='inicio'}
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60000&&!document.querySelector('dialog[open]')){cur=today();if(location.hash!=='#inicio')location.hash='inicio';else render()}});
-render();check();bliLoad();
-$('#srchBtn').onclick=openSearch;$('#srchQ').addEventListener('input',e=>doSearch(e.target.value));
-$('#srchR').addEventListener('click',e=>{const b=e.target.closest('.srow');if(!b)return;$('#srchD').close();if(b.dataset.d)cur=b.dataset.d;const g=b.dataset.go;if(location.hash==='#'+g)render();else location.hash=g;window.scrollTo(0,0)});
+render();check();bliLoad();if(gcOn())gcLoad().catch(()=>{});
+$('#srchBtn').onclick=openSearch;
+$('#gcD').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='gcOnB'){const v=($('#gcIdIn')||{}).value;if(v!=null){const c=v.trim();if(!/\.apps\.googleusercontent\.com$/.test(c)){$('#gcSt').textContent='Pega el ID de cliente completo (termina en .apps.googleusercontent.com).';return}try{localStorage.setItem('agenda.gcid',c)}catch(x){}GC.client=null}
+  $('#gcSt').textContent='Abriendo Google…';gcAuth('consent').then(()=>{gcAll();drawGc();$('#gcSt').textContent='✓ Conectado. Copiando tus citas…';gcFlush()}).catch(err=>{$('#gcSt').textContent='No se pudo conectar ('+err.message+'). Revisa el ID de cliente y vuelve a intentar.'})}
+ else if(t.id==='gcSync'){gcAll();$('#gcSt').textContent='Sincronizando…';gcAuth('').then(gcFlush).catch(()=>gcAuth('consent').then(gcFlush)).catch(err=>{$('#gcSt').textContent='No se pudo sincronizar ('+err.message+').'})}
+ else if(t.id==='gcOff'){try{localStorage.removeItem('agenda.gcon')}catch(x){}try{if(GC.tok&&window.google)google.accounts.oauth2.revoke(GC.tok,()=>{})}catch(x){}GC.tok=null;drawGc();$('#gcSt').textContent='Desconectado. Las citas que ya estaban en Google Calendar se quedan allí.'}
+ else if(t.id==='gcIdClr'){try{localStorage.removeItem('agenda.gcid')}catch(x){}GC.client=null;drawGc()}});$('#srchQ').addEventListener('input',e=>doSearch(e.target.value));
+$('#srchR').addEventListener('click',e=>{const b=e.target.closest('.srow');if(!b)return;$('#srchD').close();if(b.dataset.d){cur=b.dataset.d;keepCur=true}const g=b.dataset.go;if(location.hash==='#'+g)render();else location.hash=g;window.scrollTo(0,0)});
 $('#bliFile').addEventListener('change',e=>{const fl=e.target.files;if(fl&&fl.length)bliAdd(fl).then(()=>{e.target.value=''})});
 $('#bliD').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.bo){const k=t.dataset.bo;BLO[k]=BLO[k]===false;try{localStorage.setItem('agenda.bliopt',JSON.stringify(BLO))}catch(x){}drawBli();applyTema();render()}else if(t.dataset.bd){await bliDel(t.dataset.bd);drawBli();applyTema();render()}else if(t.id==='bliClr'&&BLI.length&&confirm('¿Quitar todas tus imágenes BL de esta tableta?')){for(const i of [...BLI])await bliDel(i.id);drawBli();applyTema();render()}});
 $('#bliD').addEventListener('change',async e=>{const t=e.target;if(t.dataset.bc){const i=BLI.find(x=>x.id===t.dataset.bc);if(!i)return;const v=+t.value;if(v>=0)for(const o of BLI)if(o.cov===v&&o!==i){o.cov=-1;bliTx('readwrite',s=>s.put(o)).catch(()=>{})}i.cov=v;try{await bliTx('readwrite',s=>s.put(i))}catch(x){}drawBli();render()}});

@@ -312,6 +312,20 @@ input[type=number]{min-height:44px;font-size:16px;border:1px solid var(--line);b
 .svsum h2{margin-bottom:6px}.svtop{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center}.svr{width:130px;height:130px;color:var(--ink,#4a3540)}
 .svt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.svt div{background:var(--paper,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:2px;min-width:0}.svt span{font-size:12px;color:var(--soft)}.svt b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.svt small{font-size:11px;color:var(--soft)}
 .svmsg{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--rose2)}.svmsg.ok{background:#e6f4e8}.svmsg.bad{background:#fff0dc}
+.glar{display:flex;flex-wrap:wrap;gap:6px}.glar button{border:2px solid transparent;background:color-mix(in srgb,var(--ac) 35%,#fff);border-radius:999px;padding:8px 12px;min-height:40px;font:inherit;font-size:14px;cursor:pointer;color:inherit}.glar button[aria-checked=true]{border-color:var(--hot);background:var(--ac);font-weight:700}
+.glid{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.glid button{border:1px dashed var(--hb,#f3b6c8);background:var(--paper,#fff);border-radius:999px;padding:6px 10px;min-height:36px;font:inherit;font-size:13px;cursor:pointer;color:inherit;text-align:left}
+.svform label.note{display:grid;gap:4px}
+.glfr{margin:10px 0 0;text-align:center;font:italic 600 19px "Cormorant Garamond",serif;color:var(--hot)}
+.glg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.glc{border:1px solid var(--line);border-left:6px solid var(--ac);border-radius:14px;padding:12px;display:grid;gap:8px;background:var(--paper,#fff);align-content:start}.glc.done{background:color-mix(in srgb,var(--ac) 14%,#fff)}
+.glh{display:grid;grid-template-columns:40px minmax(0,1fr) 36px;gap:8px;align-items:center}.gle{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 45%,#fff);font-size:20px}
+.glt{display:grid;min-width:0}.glt b{overflow-wrap:anywhere}.glt small{color:var(--soft);font-size:12px}.glc.done .glt b{text-decoration:line-through;color:var(--soft)}
+.glbar{margin:0}.gldone{margin:0;font-weight:700;color:#3f7a46}.glwhy{display:grid;gap:4px;margin:0}.glwhy input{font-style:italic}
+.glst{list-style:none;margin:0;padding:0}.glst li{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;min-height:40px;border-bottom:1px dashed var(--line)}.glst li.d span{text-decoration:line-through;color:var(--soft)}.glst span{overflow-wrap:anywhere}
+.glsf{flex-wrap:nowrap}.glsf input{flex:1 1 auto;min-width:0}.glok{justify-self:start}
+.toast.gltoast{display:block;font-weight:600}
+.glsf .btn{white-space:nowrap}
+.glrv{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.glrv label{display:grid;gap:4px}.glrv textarea{min-height:84px}
 .svn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--hot);color:#fff;font:700 14px system-ui;margin-right:6px;vertical-align:middle}
 .svemo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.svemo button{width:42px;height:42px;border-radius:12px;border:2px solid transparent;background:var(--rose2);font-size:20px;cursor:pointer}.svemo button[aria-pressed=true]{border-color:var(--hot);background:#fff}
 .svrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.svform{display:grid;gap:8px}
@@ -796,14 +810,57 @@ function wheel(v){const cx=200,cy=190,R=140,n=8,p=(r,a)=>(cx+r*Math.cos(a)).toFi
   const am=(a0+a1)/2,c=Math.cos(am),lx=cx+(R+14)*c,ly=cy+(R+14)*Math.sin(am);
   s+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${Math.abs(c)<.3?'middle':c>0?'start':'end'}" dominant-baseline="middle" font-size="14" fill="#3b3137">${AREAS[i][0]} <tspan font-weight="700" fill="#c94a5e">${v[i]||0}</tspan></text>`}
  return `<svg viewBox="-60 0 520 380" role="img" aria-label="Rueda de la vida: toca un anillo para puntuar cada área del 1 al 10">${s}</svg>`}
-function vMetas(){const y=pd(cur).getFullYear(),w=items['wh-'+y]||{v:[]};
+const AEMO={Salud:'💪',Dinero:'💰',Trabajo:'💼',Familia:'🏡',Amor:'❤️',Amigos:'🤝','Diversión':'🎉',Crecimiento:'🌱'};
+const AIDEA={Salud:['Caminar 30 minutos 3 veces por semana','Tomar 2 litros de agua al día','Dormir antes de las 11 p. m.'],Dinero:['Ahorrar S/ 100 cada mes','Anotar todos mis gastos','Pagar una deuda por completo'],Trabajo:['Terminar un curso de mi área','Pedir una reunión sobre mi crecimiento','Ordenar mi espacio de trabajo'],Familia:['Almorzar en familia cada domingo','Llamar a mis papás cada semana','Hacer un viaje familiar'],Amor:['Una cita especial al mes','Escribir una carta a mano','Decir algo bonito cada día'],Amigos:['Ver a mis amigos una vez al mes','Escribirle a un amigo que no veo hace tiempo','Organizar una noche de juegos'],'Diversión':['Leer 12 libros este año','Aprender a cocinar 5 platos nuevos','Conocer un lugar nuevo cada mes'],Crecimiento:['Meditar 10 minutos al día','Escribir en mi diario cada noche','Aprender algo nuevo cada semana']};
+const GFR=['Pequeños pasos todos los días hacen grandes cambios.','No tiene que ser perfecto, solo constante.','Lo que haces hoy construye a la persona que serás mañana.','Celebra cada avance, por pequeño que sea.','Si te caes, vuelve a empezar: eso también es avanzar.','Tu único rival es quien eras ayer.','La disciplina es elegir lo que más quieres sobre lo que quieres ahora.','Hecho es mejor que perfecto.'];
+function glMsg(t){$('#glToast')?.remove();const x=document.createElement('div');x.className='toast gltoast';x.id='glToast';x.setAttribute('role','status');x.textContent=t;$('#ring').append(x);setTimeout(()=>x.remove(),3800)}
+let glArea='Salud';
+const glPc=g=>g.done?100:(g.steps&&g.steps.length?Math.round(g.steps.filter(s=>s.d).length/g.steps.length*100):0);
+function vMetas(){const y=pd(cur).getFullYear(),w=items['wh-'+y]||{v:[]},wv=w.v||[];
  const gs=Object.values(items).filter(i=>i.kind==='gl'&&(i.year||y)===y).sort((a,b)=>(a.done-b.done)||(a.at-b.at));
- const done=gs.filter(g=>g.done).length;
- return `<div class="top"><h1>Metas<small>${y}</small></h1><div class="ctrl"><button class="btn ic" data-act="shiftY" data-n="-1" aria-label="Año anterior" ${y<=2026?'disabled':''}>‹</button><button class="btn ic" data-act="shiftY" data-n="1" aria-label="Año siguiente">›</button></div></div>
- <div class="whl"><section class="card"><h2>Rueda de la vida</h2><p class="note" style="margin-top:0">Toca un anillo para puntuar cómo te sientes en cada área (1 al 10).</p>${wheel(w.v||[])}</section>
- <section class="card"><h2>Mis metas del año</h2>${gs.length?`<p class="note" style="margin-top:0">${done} de ${gs.length} cumplidas</p><div class="bar"><i style="width:${Math.round(done/gs.length*100)}%"></i></div>`:''}
- <form class="row gform" id="addGoal"><label class="sr" for="glx">Nueva meta</label><input type="text" id="glx" maxlength="200" placeholder="Escribe una meta…" autocomplete="off"><label class="sr" for="gla">Área</label><select id="gla">${AREAS.map(([a])=>`<option>${a}</option>`).join('')}</select><button class="btn main">Añadir</button></form>
- ${gs.length?`<ul class="items">${gs.map(g=>{const c=(AREAS.find(a=>a[0]===g.area)||AREAS[0])[1];return `<li class="${g.done?'done':''}"><input type="checkbox" data-act="tick" data-id="${g.id}" ${g.done?'checked':''} aria-label="Cumplida"><span>${esc(g.text)} <span class="tag" style="background:${c}">${esc(g.area)}</span></span><button class="x" data-act="delItem" data-id="${g.id}" aria-label="Borrar">×</button></li>`}).join('')}</ul>`:'<p class="empty">Aún no tienes metas para este año.</p>'}</section></div>`}
+ const done=gs.filter(g=>g.done).length,nSt=gs.reduce((a,g)=>a+(g.steps||[]).length,0),dSt=gs.reduce((a,g)=>a+(g.steps||[]).filter(s=>s.d).length,0);
+ const pc=gs.length?Math.round(gs.reduce((a,g)=>a+glPc(g),0)/gs.length):0;
+ const now=new Date(),thisY=now.getFullYear()===y,yp=thisY?Math.round((now-new Date(y,0,1))/(new Date(y+1,0,1)-new Date(y,0,1))*100):(y<now.getFullYear()?100:0);
+ let msg,tone='';
+ if(!gs.length)msg='Empieza por el paso 1: puntúa tu rueda de la vida y mira qué área necesita más cariño. Luego escribe tu primera meta en el paso 2.';
+ else if(done===gs.length){msg='¡Cumpliste todas tus metas del año! 🎉 Date un premio y piensa en tu próximo reto.';tone='ok'}
+ else if(!nSt){msg='Divide cada meta en pasos pequeños (paso 3). Así sabrás qué hacer hoy y verás tu avance.'}
+ else if(pc>=yp){msg=`¡Vas muy bien! Llevas <b>${pc}%</b> de avance y del año ha pasado el ${yp}%.`;tone='ok'}
+ else{const nx=gs.find(g=>!g.done&&(g.steps||[]).some(s=>!s.d));msg=`Llevas <b>${pc}%</b> y del año ha pasado el ${yp}%. ¡Tú puedes!${nx?` Tu próximo paso: <b>${esc(nx.steps.find(s=>!s.d).t)}</b>.`:''}`;tone='bad'}
+ const R=52,C=2*Math.PI*R;
+ const ring=`<svg class="svr" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--rose2)" stroke-width="12"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--hot)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*pc/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="56" text-anchor="middle" font-size="30">🎯</text><text x="60" y="84" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${pc}%</text></svg>`;
+ const tile=(l,v,sub='')=>`<div><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+ const scored=AREAS.map((a,i)=>[a[0],wv[i]||0]).filter(a=>a[1]>0),low=scored.length?scored.reduce((m,a)=>a[1]<m[1]?a:m):null;
+ const sinMeta=AREAS.map(a=>a[0]).filter(a=>!gs.some(g=>g.area===a));
+ const ins=!scored.length?'<p class="svmsg">Toca los anillos para puntuar del 1 al 10 cómo te sientes en cada área. Es tu punto de partida.</p>'
+  :`<p class="svmsg ${low[1]<=5?'bad':'ok'}">${low[1]<=5?`Tu área con menos puntos es <b>${AEMO[low[0]]} ${low[0]}</b> (${low[1]}/10). Una meta pequeña ahí puede cambiar mucho.`:`¡Tu rueda está bastante equilibrada! El área más baja es <b>${AEMO[low[0]]} ${low[0]}</b> (${low[1]}/10).`} <button type="button" class="btn" data-act="glFor" data-a="${low[0]}">Crear meta de ${low[0]}</button></p>`;
+ const ym=thisY?ymd(now).slice(0,7):y+'-'+(y<now.getFullYear()?'12':'01'),rid='gr-'+ym,rv=items[rid]||{},mN=MES[+ym.slice(5)-1].toLowerCase();
+ const card=g=>{const c=(AREAS.find(a=>a[0]===g.area)||AREAS[0])[1],st=g.steps||[],p=glPc(g);
+  return `<li class="glc${g.done?' done':''}" style="--ac:${c}"><div class="glh"><span class="gle" aria-hidden="true">${AEMO[g.area]||'🎯'}</span><div class="glt"><b>${esc(g.text)}</b><small>${esc(g.area)} · ${p}%</small></div><button class="x" data-act="delItem" data-id="${g.id}" aria-label="Borrar meta">×</button></div>
+  <div class="bar glbar"><i style="width:${p}%"></i></div>
+  ${g.done?`<p class="gldone">🎉 ¡Meta cumplida! Mira todo lo que lograste.</p>`:''}
+  <label class="note glwhy">💭 ¿Por qué es importante para mí?<input type="text" data-fid="${g.id}" data-f="why" maxlength="200" value="${esc(g.why||'')}" placeholder="Me recordará por qué empecé…"></label>
+  <ul class="glst">${st.map((s,k)=>`<li class="${s.d?'d':''}"><input type="checkbox" data-act="glStep" data-id="${g.id}" data-k="${k}" ${s.d?'checked':''} aria-label="Paso hecho"><span>${esc(s.t)}</span><button class="x" data-act="glStepDel" data-id="${g.id}" data-k="${k}" aria-label="Quitar paso">×</button></li>`).join('')}</ul>
+  ${g.done?'':`<form class="glsf row" data-id="${g.id}"><input type="text" name="s" maxlength="120" placeholder="${st.length?'Siguiente paso…':'Primer paso pequeño…'}" aria-label="Nuevo paso" autocomplete="off"><button class="btn">+ Paso</button></form>`}
+  <button class="btn ${g.done?'':'main'} glok" data-act="glDone" data-id="${g.id}">${g.done?'↩ Aún no la cumplo':'✓ ¡La cumplí!'}</button></li>`};
+ return `${yHead('Metas',y)}
+ <section class="card svsum" aria-label="Resumen"><h2>Mi año en metas</h2><div class="svtop">${ring}<div class="svt">
+ ${tile('Metas',gs.length)}${tile('Cumplidas',done)}${tile('Pasos dados',nSt?dSt+' de '+nSt:'—')}
+ ${tile('Avance',pc+'%')}${tile('Año pasado',yp+'%')}${tile('Áreas sin meta',sinMeta.length,sinMeta.length&&sinMeta.length<8?sinMeta.slice(0,3).join(', ')+(sinMeta.length>3?'…':''):'')}
+ </div></div><p class="svmsg ${tone}">${msg}</p><p class="glfr">✨ ${GFR[(Math.floor(now/864e5))%GFR.length]}</p></section>
+ <div class="whl"><section class="card"><h2><span class="svn">1</span> ¿Cómo estoy hoy?</h2><p class="note" style="margin-top:0">Toca un anillo para puntuar cómo te sientes en cada área (1 al 10).</p>${wheel(wv)}${ins}</section>
+ <section class="card" id="glNew"><h2><span class="svn">2</span> Nueva meta</h2>
+ <form id="addGoal" class="svform"><p class="note" style="margin:0">¿En qué área quieres crecer?</p>
+ <div class="glar" role="radiogroup" aria-label="Área">${AREAS.map(([a,c])=>`<button type="button" role="radio" data-act="glArea" data-a="${a}" aria-checked="${a===glArea}" style="--ac:${c}">${AEMO[a]} ${a}</button>`).join('')}</div>
+ <label class="note">Mi meta<input type="text" id="glx" maxlength="200" placeholder="Escribe tu meta en positivo…" autocomplete="off" required></label>
+ <div class="glid"><span class="note">Ideas:</span>${AIDEA[glArea].map(t=>`<button type="button" data-act="glIdea" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+ <label class="note">💭 ¿Por qué es importante para ti? (opcional)<input type="text" id="glw" maxlength="200" placeholder="Ej.: quiero sentirme con más energía" autocomplete="off"></label>
+ <label class="note">👣 Primer paso pequeño (opcional)<input type="text" id="gls" maxlength="120" placeholder="Ej.: comprar zapatillas para caminar" autocomplete="off"></label>
+ <p class="note" style="margin:0">Consejo: una buena meta es clara y se puede medir. «Leer 12 libros» funciona mejor que «leer más».</p>
+ <button class="btn main">Añadir meta</button></form></section></div>
+ <section class="card"><h2><span class="svn">3</span> Mis metas y sus pasos</h2>${gs.length?`<p class="note" style="margin-top:0">Divide cada meta en pasos pequeños y márcalos al cumplirlos. Cada paso suma a tu avance.</p><ul class="glg">${gs.map(card).join('')}</ul>`:'<p class="empty">Aún no tienes metas para este año. Escribe la primera en el paso 2.</p>'}</section>
+ <section class="card"><h2><span class="svn">4</span> Mi revisión de ${mN}</h2><p class="note" style="margin-top:0">Unos minutos al final de cada mes para mirar atrás y crecer.</p>
+ <div class="glrv">${[['logre','🏆 ¿Qué logré este mes?','Aunque sea pequeño, cuenta'],['aprendi','📖 ¿Qué aprendí?','Sobre mí, sobre los demás…'],['mejorar','🌱 ¿Qué haré distinto el próximo mes?','Un cambio pequeño y concreto'],['gracias','💗 ¿Qué agradezco de este mes?','Tres cosas buenas']].map(([f,l,ph])=>`<label class="note">${l}<textarea data-fid="${rid}" data-f="${f}" placeholder="${ph}">${esc(rv[f]||'')}</textarea></label>`).join('')}</div></section>`}
 
 /* Cuaderno de notas */
 const PAPERS={cuadros:'Cuadros',rayas:'Rayas',puntos:'Puntos',liso:'Liso'};
@@ -1177,6 +1234,11 @@ document.addEventListener('click',ev=>{
  else if(a==='new')openEv(null,ds||cur,b.dataset.t);
  else if(a==='edit')openEv(b.dataset.id,ds);
  else if(a==='list'){list=b.dataset.l;render();$('#itx').focus()}
+ else if(a==='glArea'){glArea=b.dataset.a;document.querySelectorAll('[data-act=glArea]').forEach(x=>x.setAttribute('aria-checked',x===b));const d=document.querySelector('.glid');if(d)d.innerHTML='<span class="note">Ideas:</span>'+AIDEA[glArea].map(t=>`<button type="button" data-act="glIdea" data-t="${esc(t)}">${esc(t)}</button>`).join('')}
+ else if(a==='glIdea'){const x=$('#glx');if(x){x.value=b.dataset.t;x.focus()}}
+ else if(a==='glFor'){glArea=b.dataset.a;render();const n=$('#glNew');if(n)n.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const x=$('#glx');if(x)x.focus({preventScroll:true})},400)}
+ else if(a==='glStep'||a==='glStepDel'){const g=items[b.dataset.id];if(g){const st=[...(g.steps||[])],k=+b.dataset.k;if(a==='glStep')st[k]={...st[k],d:b.checked};else st.splice(k,1);const all=st.length&&st.every(x=>x.d);save({...g,steps:st});if(a==='glStep'&&b.checked&&all&&!g.done)glMsg('👏 ¡Completaste todos los pasos! Si ya la cumpliste, toca «¡La cumplí!».');else if(a==='glStep'&&b.checked)glMsg('👣 ¡Un paso más! Sigue así.')}}
+ else if(a==='glDone'){const g=items[b.dataset.id];if(g){save({...g,done:!g.done});if(!g.done)glMsg('🎉 ¡Felicidades! Cumpliste tu meta: «'+g.text+'».')}}
  else if(a==='tick'){const i=items[b.dataset.id];if(i)save({...i,done:b.checked})}
  else if(a==='delItem')remove(b.dataset.id);
  else if(a==='pgPay'){const ev=items['pgev-'+b.dataset.id];if(ev){const dn={...(ev.doneOn||{})};if(dn[b.dataset.d])delete dn[b.dataset.d];else dn[b.dataset.d]=true;save({...ev,doneOn:dn})}}
@@ -1246,7 +1308,8 @@ document.addEventListener('submit',ev=>{
  if(ev.target.id==='pgF'){ev.preventDefault();pgAdd();return}
  if(ev.target.id==='addDep'){ev.preventDefault();const v=parseFloat($('#dpA').value);if(v>0){const d=$('#dpD').value||today();save({id:uid(),kind:'dp',year:+d.slice(0,4),amount:v,type:(document.querySelector('input[name=dpT]:checked')||{}).value==='out'?'out':'in',note:$('#dpN').value.trim(),date:d,at:Date.now()})}}
  if(ev.target.id==='addWish'){ev.preventDefault();const v=$('#wlx').value.trim();if(v){save({id:uid(),kind:'wl',text:v,price:parseFloat($('#wlp').value)||0,done:false,at:Date.now()});$('#wlx').focus()}}
- if(ev.target.id==='addGoal'){ev.preventDefault();const v=$('#glx').value.trim();if(v){save({id:uid(),kind:'gl',text:v,area:$('#gla').value,year:pd(cur).getFullYear(),done:false,at:Date.now()});$('#glx').focus()}}
+ if(ev.target.id==='addGoal'){ev.preventDefault();const v=$('#glx').value.trim();if(v){const st=$('#gls').value.trim();save({id:uid(),kind:'gl',text:v,area:glArea,why:$('#glw').value.trim(),steps:st?[{t:st,d:false}]:[],year:pd(cur).getFullYear(),done:false,at:Date.now()});glMsg('🎯 Meta añadida. Ahora divídela en pasos pequeños.')}}
+ if(ev.target.classList&&ev.target.classList.contains('glsf')){ev.preventDefault();const id=ev.target.dataset.id,g=items[id],v=ev.target.s.value.trim();if(g&&v){save({...g,steps:[...(g.steps||[]),{t:v,d:false}]});const f=document.querySelector(`.glsf[data-id="${id}"] input`);if(f)f.focus()}}
  if(ev.target.id==='addBook'){ev.preventDefault();const F=ev.target,t=F.t.value.trim();if(!t)return;const fl=F.c.files[0];(fl?shrink(fl,360).catch(()=>''):Promise.resolve('')).then(cv=>{bkF='todos';save({id:uid(),kind:'bk',title:t,author:F.a.value.trim(),status:F.s.value,stars:0,cover:cv,fin:F.s.value==='leido'?Date.now():0,at:Date.now()})})}
  if(ev.target.id==='addItem'){ev.preventDefault();const v=$('#itx').value.trim();if(v){save({id:uid(),kind:'li',list,text:v,done:false,at:Date.now()});$('#itx').focus()}}
  if(ev.target.id==='addHab'){ev.preventDefault();const v=$('#hbx').value.trim();if(v){const n=Object.values(items).filter(i=>i.kind==='hb').length;save({id:uid(),kind:'hb',name:v,color:HCOL[n%HCOL.length],days:{},at:Date.now()});$('#hbx').focus()}}

@@ -361,10 +361,12 @@ body[data-r=inicio] .wrap{padding-bottom:12px}
 @media(max-width:520px){.hb{font-size:13.5px;min-height:34px;padding:2px 3px;border-radius:10px}.hm .hb{font-size:12px;letter-spacing:.5px}.hcov .ttl{font-size:28px;padding:0 14px}.hcov button{min-height:36px}.hcov .ic2{width:36px}}
 .scn{width:100%;height:auto;display:block}
 .blim{object-fit:contain;border-radius:12px;box-shadow:0 4px 10px -6px #0004;background:var(--h0)}.cpl3.blim{border-radius:10px}.blst{object-fit:contain;border-radius:6px}
-.cover.bli{background-size:cover;background-position:center}.cover.bli::before,.hcov.bli::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--tint) 35%,transparent),color-mix(in srgb,var(--tint) 82%,transparent) 45%)}.hcov.bli{background-size:cover;background-position:center 30%}.hcov.bli .ttl{background:color-mix(in srgb,var(--tint) 88%,transparent)}
+.cover.bli{background-size:cover;background-position:center}.cover.bli::before,.hcov.bli::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--tint) 35%,transparent),color-mix(in srgb,var(--tint) 82%,transparent) 45%)}.hcov.bli{padding-right:52px;background-size:cover;background-position:center 30%}.hcov.bli .ttl{background:color-mix(in srgb,var(--tint) 88%,transparent)}
 .bhead{display:flex;justify-content:center;align-items:center;margin:0 0 10px;padding:8px;border-radius:16px;background:var(--h0);border:1px solid var(--hb)}.bhead img{display:block;max-width:100%;max-height:min(200px,32vh);object-fit:contain;border-radius:10px}
 .evr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}.calb{display:grid;place-items:center;min-width:44px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;font-size:20px}
 .toast.caltip{width:min(380px,calc(100vw - 24px))}.toast.caltip .ci{grid-row:span 2;font-size:30px}.toast.caltip .tb{flex-wrap:wrap}.toast.caltip .tb a{min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none}
+#spBtn{padding:0 10px}#spD a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}#spD a.btn.main{color:#fff}
+@media(max-width:520px){header{gap:8px 8px}.brand b{font-size:38px}#homeBtn{padding:0 10px;font-size:14px}#srchBtn,#spBtn{padding:0 9px;min-width:40px;justify-content:center}}.spfr{width:100%;height:352px;border:0;border-radius:12px}
 #srchBtn{padding:0 12px;font-size:18px}.srchR{display:grid;gap:6px;max-height:60vh;overflow:auto}.srow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px;min-height:52px;color:inherit;font:inherit}.srow .si{font-size:22px}.srow b{display:block;font-size:14px}.srow small{display:block;color:var(--muted,#7a6b72);font-size:13px;overflow:hidden;text-overflow:ellipsis}
 .bhead.vert,.cover.bcal.vert{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}.bhead.vert img,.bcal.vert img{max-height:min(62vh,560px);max-width:100%}
 @media(min-width:1100px){#view.vlay{display:grid;grid-template-columns:minmax(220px,32%) minmax(0,1fr);column-gap:22px;align-items:start}#view.vlay>*{grid-column:2;min-width:0}#view.vlay>.vert{grid-column:1;grid-row:1 / span 60;position:sticky;top:12px;width:auto;margin:0}#view.vlay>.vert img{width:100%;max-height:calc(100vh - 150px);object-fit:contain}}
@@ -383,6 +385,7 @@ body.blibg::before{content:'';position:fixed;inset:0;z-index:-1;background:var(-
  <div class="brand"><b>Mi agenda</b></div>
  <a class="menuBtn" id="homeBtn" href="#inicio">🏠 Inicio</a>
  <button class="menuBtn" id="srchBtn" type="button" aria-label="Buscar">🔍</button>
+ <button class="menuBtn spbtn" id="spBtn" type="button" aria-label="Spotify"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1DB954"/><path d="M6.5 9.2c3.8-1.1 7.9-.8 11.2 1.1M7 12.3c3.1-.9 6.5-.6 9.2.9M7.6 15.2c2.5-.7 5.1-.5 7.2.7" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></button>
  <nav id="nav" aria-label="Secciones" hidden>
   <a href="#inicio">Inicio</a><a href="#ano">Año</a><a href="#mes">Mes</a><a href="#semana">Semana</a><a href="#dia">Día</a><a href="#listas">Listas</a><a href="#habitos">Hábitos</a><a href="#metas">Metas</a><a href="#notas">Notas</a><a href="#libros">Libros</a><a href="#diario">Diario</a>
  </nav>
@@ -395,7 +398,7 @@ body.blibg::before{content:'';position:fixed;inset:0;z-index:-1;background:var(-
 <p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 27</p>
 </div>
 
-<dialog id="nubeD"><form method="dialog" style="padding:18px;display:grid;gap:12px"><h2>☁️ Copia en la nube</h2><p class="note" style="margin:0">Guarda tus citas, diario, metas, notas e imágenes en tu cuenta privada. Si cambias de tableta o borras el navegador, no pierdes nada, y puedes usar la misma agenda en el celular. Sin internet, todo sigue funcionando y se sube al volver la conexión.</p><div id="nubeBody" style="display:grid;gap:10px"></div><p id="nubeSt" class="when" style="margin:0" aria-live="polite"></p><div class="foot"><span></span><button class="btn main">Listo</button></div></form></dialog>
+<dialog id="spD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🎵 Mi música</h2><div id="spBody" style="display:grid;gap:10px"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
 <dialog id="dlg">
  <form id="evf" method="dialog">
@@ -523,7 +526,6 @@ let db=null,col=null;
 function save(it){EVC=null;it.upd=Date.now();items[it.id]=it;pending[it.id]='set';persist();render();push(it.id)}
 function remove(id){EVC=null;delete items[id];pending[id]='del';persist();render();push(id)}
 async function push(id){
- if(typeof sbSoon==='function')sbSoon();
  if(!col)return;
  try{
   if(pending[id]==='del')await col.doc(id).delete();else if(items[id])await col.doc(id).set(items[id]);
@@ -858,6 +860,8 @@ const stkR=e=>isSvgStk(e)?'':typeof e==='string'&&e[0]==='#'?(BLU[e.slice(1)]?`<
 let BLI=[],BLO={};const BLU={};try{BLO=JSON.parse(localStorage.getItem('agenda.bliopt')||'{}')}catch(e){}
 const BLOK={cov:'Portadas',cab:'Encabezados',fondo:'Fondo',pal:'Colores',av:'Alertas',stk:'Pegatinas'};
 const bliOn=k=>BLI.length>0&&BLO[k]!==false;
+// al elegir una paleta a mano, deja de usar los colores de las imágenes
+function palManual(){if(BLO.pal!==false){BLO.pal=false;try{localStorage.setItem('agenda.bliopt',JSON.stringify(BLO))}catch(e){}}}
 const bliFeat=()=>bliPick(today());
 async function bliHue(b){try{const bm=await createImageBitmap(b),c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(bm,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let sx=0,sy=0,ws=0,ss=0;for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,q=d[i+2]/255,mx=Math.max(r,g,q),mn=Math.min(r,g,q),l=(mx+mn)/2,dd=mx-mn;if(dd<.08||l<.12||l>.94)continue;const sa=dd/(1-Math.abs(2*l-1));let h=mx===r?((g-q)/dd+6)%6:mx===g?(q-r)/dd+2:(r-g)/dd+4;h*=60;const w=sa*dd;sx+=Math.cos(h*Math.PI/180)*w;sy+=Math.sin(h*Math.PI/180)*w;ws+=w;ss+=sa*w}if(!ws)return {h:330,s:30};let h=Math.atan2(sy,sx)*180/Math.PI;if(h<0)h+=360;return {h:Math.round(h),s:Math.round(Math.min(68,Math.max(30,ss/ws*68)))}}catch(e){return {h:330,s:40}}}
 const bhs=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
@@ -883,7 +887,7 @@ async function bliFix(i){try{const bm=await createImageBitmap(i.b),c=document.cr
 function shrinkB(file,max){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const r=bliClean(c);toBlobP(c,r.alpha).then(ok,ko)};im.onerror=()=>{URL.revokeObjectURL(u);ko()};im.src=u})}
 async function bliAdd(files){const st=$('#bliSt'),L=[...files];let n=0,bad=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  for(const f of L){st.textContent=`Cargando ${n+bad+1} de ${L.length}…`;try{const b=await shrinkB(f,800),it={id:'bi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),b,at:Date.now()+n,cov:-1,ck:1,r:await bliDim(b),...(await bliHue(b))};await bliTx('readwrite',s=>s.put(it));BLI.push(it);BLU[it.id]=URL.createObjectURL(b);n++}catch(e){bad++}}
- st.textContent=`Listo: ${n} ${n===1?'imagen añadida':'imágenes añadidas'}${bad?` (${bad} no se pudieron abrir)`:''}.`;drawBli();applyTema();render();if(typeof sbSoon==='function')sbSoon()}
+ st.textContent=`Listo: ${n} ${n===1?'imagen añadida':'imágenes añadidas'}${bad?` (${bad} no se pudieron abrir)`:''}.`;drawBli();applyTema();render()}
 async function bliDel(id){try{await bliTx('readwrite',s=>s.delete(id))}catch(e){}BLI=BLI.filter(i=>i.id!==id);if(BLU[id]){URL.revokeObjectURL(BLU[id]);delete BLU[id]}}
 function drawBli(){
  $('#bliOpt').innerHTML='<span class="when">Usar mis imágenes en:</span> '+Object.entries(BLOK).map(([k,l])=>`<button type="button" data-bo="${k}" aria-pressed="${BLO[k]!==false}">${BLO[k]!==false?'✓ ':''}${l}</button>`).join('');
@@ -911,7 +915,7 @@ function applyTema(){applyBliBg();const B=document.body;B.dataset.th=tema;const 
  for(const k of Object.keys(palVars(0,0)))B.style.removeProperty(k);if(hv)for(const [k,v] of Object.entries(hv))B.style.setProperty(k,v);
  TEMI.aleatorio=r.e;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=hv?hv['--h0']:temaVals()[2]}
 applyTema();
-function drawTemas(){$('#temaG').innerHTML=`<button type="button" class="rndb" data-act="rndTema" aria-pressed="${tema==='aleatorio'}"><span class="sw3">${tema==='aleatorio'?temaVals().slice(2,5).concat(temaVals()[1]).map(c=>`<i style="background:${c}"></i>`).join(''):'<i style="background:linear-gradient(#f9c9d6,#c6def3,#c3e9d9,#f8e6a0)"></i>'}</span>🎲 Aleatorio</button>`+`<button type="button" class="blb" data-act="nubeOpen"><span style="font-size:34px">☁️</span><span>Copia en la nube<br><small class="when">${SBU?'✓ conectada · tus datos están a salvo':'guarda todo y úsalo en el celular y la tableta'}</small></span></button>`+`<button type="button" class="blb" data-act="bliOpen"><span style="font-size:34px">🖼️</span><span>Importar imágenes<br><small class="when">${BLI.length?BLI.length+' cargadas · la app toma sus colores':'tus fotos decoran toda la app'}</small></span></button>`+Object.entries(TEMAS).filter(([k])=>k!=='bl').map(([k,[l,a,b,c,d]])=>`<button type="button" data-act="setTema" data-t="${k}" aria-pressed="${k===tema}"><span class="sw3"><i style="background:${b}"></i><i style="background:${c}"></i><i style="background:${d}"></i><i style="background:${a}"></i></span>${TEMI[k]} ${l}</button>`).join('')}
+function drawTemas(){$('#temaG').innerHTML=`<button type="button" class="rndb" data-act="rndTema" aria-pressed="${tema==='aleatorio'}"><span class="sw3">${tema==='aleatorio'?temaVals().slice(2,5).concat(temaVals()[1]).map(c=>`<i style="background:${c}"></i>`).join(''):'<i style="background:linear-gradient(#f9c9d6,#c6def3,#c3e9d9,#f8e6a0)"></i>'}</span>🎲 Aleatorio</button>`+`<button type="button" class="blb" data-act="bliOpen"><span style="font-size:34px">🖼️</span><span>Importar imágenes<br><small class="when">${BLI.length?BLI.length+' cargadas · la app toma sus colores':'tus fotos decoran toda la app'}</small></span></button>`+Object.entries(TEMAS).filter(([k])=>k!=='bl').map(([k,[l,a,b,c,d]])=>`<button type="button" data-act="setTema" data-t="${k}" aria-pressed="${k===tema}"><span class="sw3"><i style="background:${b}"></i><i style="background:${c}"></i><i style="background:${d}"></i><i style="background:${a}"></i></span>${TEMI[k]} ${l}</button>`).join('')}
 /* ---------- extras v23: viajes, fechas, finanzas, estudio, prioridades, portadas, collage ---------- */
 const COV=[['❄️','#dcebf7'],['💗','#fde1ea'],['🌷','#fbe3ee'],['🌸','#fde8f0'],['🌼','#fdf3cf'],['🍓','#fde2e2'],['☀️','#dff1fb'],['🌻','#fff0c2'],['🍂','#f8e6d3'],['🎃','#fde5cc'],['🍁','#f6e1d6'],['🎄','#e3f1e3']];
 const covBg=(e,c)=>`background-color:${c};background-image:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'><text x='8' y='30' font-size='22'>${e}</text><text x='44' y='66' font-size='22'>${e}</text></svg>`)}")`;
@@ -1027,9 +1031,8 @@ document.addEventListener('click',ev=>{
  else if(a==='yp')$('#yrBtn').click();
  else if(a==='tema'){drawTemas();$('#temaD').showModal()}
  else if(a==='bliOpen'){$('#temaD').close();bliOpen()}
- else if(a==='nubeOpen'){$('#temaD').close();nubeOpen()}
- else if(a==='rndTema'){const h=Math.floor(Math.random()*360),sa=35+Math.floor(Math.random()*45);try{localStorage.setItem('agenda.rnd',JSON.stringify({h,s:sa,e:RND[Math.floor(Math.random()*RND.length)]}));localStorage.setItem('agenda.tema','aleatorio')}catch(e){}tema='aleatorio';applyTema();drawTemas();render()}
- else if(a==='setTema'){tema=b.dataset.t;try{localStorage.setItem('agenda.tema',tema)}catch(e){}applyTema();drawTemas();render()}
+ else if(a==='rndTema'){palManual();const h=Math.floor(Math.random()*360),sa=35+Math.floor(Math.random()*45);try{localStorage.setItem('agenda.rnd',JSON.stringify({h,s:sa,e:RND[Math.floor(Math.random()*RND.length)]}));localStorage.setItem('agenda.tema','aleatorio')}catch(e){}tema='aleatorio';applyTema();drawTemas();render()}
+ else if(a==='setTema'){palManual();tema=b.dataset.t;try{localStorage.setItem('agenda.tema',tema)}catch(e){}applyTema();drawTemas();render()}
  else if(a==='impFoto')$('#fotoBtn').click();
  else if(a==='impXls')$('#xlsBtn').click();
  else if(a==='inkMode'){inkMode[b.dataset.id]=b.dataset.m||'tecla';render()}
@@ -1236,53 +1239,13 @@ function doSearch(q){const R=$('#srchR'),n=norm(q);if(n.length<2){R.innerHTML='<
  R.innerHTML=res.length?`<p class="when">${res.length} resultado${res.length>1?'s':''}</p>`+res.slice(0,80).map(([i,K,t,p,d])=>{const s=p>70?p-30:0,sn=(s?'…':'')+t.slice(s,s+120)+(t.length>s+120?'…':'');return `<button type="button" class="srow" data-go="${K[2]}" data-d="${d}"><span class="si" aria-hidden="true">${K[0]}</span><span><b>${K[1]}${d?' · '+fmtD(d):''}</b><small>${esc(sn)}</small></span></button>`}).join(''):'<p class="empty">No encontré nada con esa palabra.</p>'}
 function openSearch(){$('#srchQ').value='';doSearch('');$('#srchD').showModal();setTimeout(()=>$('#srchQ').focus(),50)}
 
-/* ---------- Copia en la nube (Supabase): los datos siguen guardándose primero en este dispositivo ---------- */
-const SB_URL='https://mpifrvcyufrstmwxosec.supabase.co',SB_KEY='sb_publishable_48S3F6N0Hzi-g2jL2ZSBJA_LH3eZls1';
-const sbCfg=()=>{let u=SB_URL,k=SB_KEY;try{u=u||localStorage.getItem('agenda.sburl')||'';k=k||localStorage.getItem('agenda.sbkey')||''}catch(e){}return u&&k?{u,k}:null};
-let SB=null,SBU=null,sbLib=null,sbBusy=false,sbT=null,sbLast='';
-const sbLoad=()=>sbLib||(sbLib=new Promise((ok,ko)=>{if(window.supabase&&window.supabase.createClient)return ok();const s=document.createElement('script');s.src='supabase.min.js';s.onload=ok;s.onerror=()=>{sbLib=null;ko(new Error('lib'))};document.head.append(s)}));
-async function sbInit(){const c=sbCfg();if(!c||SB)return;try{await sbLoad();SB=window.supabase.createClient(c.u,c.k,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'agenda.sbauth'}});
- const {data}=await SB.auth.getSession();SBU=data&&data.session?data.session.user:null;
- SB.auth.onAuthStateChange((ev,s)=>{const was=SBU&&SBU.id;SBU=s?s.user:null;if(document.getElementById('nubeD').open)drawNube();if(SBU&&SBU.id!==was)sbSync()});
- if(SBU)sbSync()}catch(e){SB=null}}
-const sbKey=k=>'agenda.'+k+'.'+(SBU?SBU.id:'');
-function sbSoon(){if(!SB||!SBU)return;clearTimeout(sbT);sbT=setTimeout(sbSync,2500)}
-async function sbSync(){if(!SB||!SBU||sbBusy||!navigator.onLine)return;sbBusy=true;nubeSt('Sincronizando…');
- try{const uid=SBU.id;
-  // primera vez en este dispositivo con esta cuenta: subir todo lo local
-  if(!localStorage.getItem(sbKey('sbfirst'))){Object.keys(items).forEach(k=>{if(!pending[k])pending[k]='set'});persist()}
-  // 1) subir cambios pendientes
-  const ids=Object.keys(pending);
-  for(let i=0;i<ids.length;i+=100){const part=ids.slice(i,i+100),snap={};part.forEach(id=>snap[id]=items[id]?items[id].upd||0:-1);const rows=part.map(id=>pending[id]==='del'||!items[id]?{user_id:uid,id,data:null,deleted:true}:{user_id:uid,id,data:items[id],deleted:false});
-   const {error}=await SB.from('agenda_items').upsert(rows,{onConflict:'user_id,id'});if(error)throw error;part.forEach(id=>{if((items[id]?items[id].upd||0:-1)===snap[id])delete pending[id]})}
-  persist();localStorage.setItem(sbKey('sbfirst'),'1');
-  // 2) bajar lo que cambió en otros dispositivos
-  let since=localStorage.getItem(sbKey('sbpull'))||'1970-01-01T00:00:00Z',got=0,changed=false;
-  for(;;){const {data,error}=await SB.from('agenda_items').select('id,data,deleted,updated_at').gt('updated_at',since).order('updated_at',{ascending:true}).limit(500);if(error)throw error;
-   for(const r of data){if(pending[r.id])continue;if(r.deleted){if(items[r.id]){delete items[r.id];changed=true}}else if(r.data){items[r.id]=r.data;changed=true}since=r.updated_at}
-   got+=data.length;if(data.length<500)break}
-  localStorage.setItem(sbKey('sbpull'),since);if(changed){EVC=null;persist();render()}
-  await sbImgs();
-  sbLast=new Date().toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});localStorage.setItem(sbKey('sblast'),sbLast);nubeSt('✓ Todo guardado en la nube · '+sbLast);
- }catch(e){nubeSt('Sin conexión con la nube por ahora; todo sigue guardado en este dispositivo.')}
- sbBusy=false;if(Object.keys(pending).length)sbSoon()}
-// imágenes: carpeta privada de cada cuenta
-async function sbImgs(){const uid=SBU.id,B=SB.storage.from('imagenes');const {data,error}=await B.list(uid,{limit:1000});if(error)throw error;
- const cloud=new Set((data||[]).map(o=>o.name.replace(/\.\w+$/,''))),gone=new Set(Object.values(items).filter(i=>i.kind==='imgdel').map(i=>i.img));let add=0;
- for(const i of [...BLI])if(gone.has(i.id)){await bliDel(i.id);add++}
- for(const i of BLI)if(!cloud.has(i.id)&&!gone.has(i.id)){const ext=i.b.type==='image/webp'?'webp':'jpg';await B.upload(uid+'/'+i.id+'.'+ext,i.b,{contentType:i.b.type||'image/jpeg',upsert:true})}
- const have=new Set(BLI.map(i=>i.id));
- for(const o of data||[]){const id=o.name.replace(/\.\w+$/,'');if(have.has(id)||gone.has(id))continue;const r=await B.download(uid+'/'+o.name);if(r.error||!r.data)continue;const b=r.data,it={id,b,at:Date.now(),cov:-1,ck:1,r:await bliDim(b),...(await bliHue(b))};await bliTx('readwrite',s=>s.put(it));BLI.push(it);BLU[id]=URL.createObjectURL(b);add++}
- if(add){applyTema();render()}}
-async function sbImgDel(id){save({id:'imgdel-'+id,kind:'imgdel',img:id,at:Date.now()});if(SB&&SBU)try{await SB.storage.from('imagenes').remove([SBU.id+'/'+id+'.jpg',SBU.id+'/'+id+'.webp'])}catch(e){}}
-function nubeSt(t){const s=document.getElementById('nubeSt');if(s)s.textContent=t}
-function drawNube(){const c=sbCfg(),B=$('#nubeBody');
- if(!c){B.innerHTML=`<p class="note" style="margin:0">La copia en la nube todavía no está configurada en esta app.</p>`;return}
- if(!SB){B.innerHTML='<p class="note" style="margin:0">Conectando…</p>';sbInit().then(drawNube);return}
- if(!SBU){B.innerHTML=`<label class="note" style="display:grid;gap:4px">Correo<input type="email" id="sbE" autocomplete="email" placeholder="tucorreo@gmail.com"></label><label class="note" style="display:grid;gap:4px">Contraseña (mínimo 6 letras o números)<input type="password" id="sbP" autocomplete="current-password"></label><div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn main" id="sbIn">Entrar</button><button type="button" class="btn" id="sbUp">Crear mi cuenta</button></div><p class="when" style="margin:0">Usa el mismo correo y contraseña en el celular y en la tableta para ver la misma agenda.</p>`;return}
- const last=localStorage.getItem(sbKey('sblast'));
- B.innerHTML=`<p style="margin:0"><b>✓ Conectado</b> como ${esc(SBU.email||'')}</p><p class="when" style="margin:0">${last?'Última copia: '+esc(last):'Aún sin copia'}${Object.keys(pending).length?' · '+Object.keys(pending).length+' cambios por subir':''}</p><div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn main" id="sbNow">Sincronizar ahora</button><button type="button" class="btn" id="sbOut">Cerrar sesión</button></div>`}
-function nubeOpen(){nubeSt('');drawNube();$('#nubeD').showModal()}
+/* ---------- Spotify: botón con tu playlist ---------- */
+const spGet=()=>{try{return localStorage.getItem('agenda.spotify')||''}catch(e){return ''}};
+function spParse(u){const m=String(u||'').match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/)||String(u||'').match(/spotify:(playlist|album|track|artist|show|episode):([A-Za-z0-9]+)/);return m?{t:m[1],id:m[2]}:null}
+function drawSp(){const p=spParse(spGet()),B=$('#spBody');
+ if(p)B.innerHTML=`<iframe class="spfr" title="Reproductor de Spotify" src="https://open.spotify.com/embed/${p.t}/${p.id}?utm_source=generator" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe><div class="row" style="flex-wrap:wrap;gap:8px"><a class="btn main" href="https://open.spotify.com/${p.t}/${p.id}" target="_blank" rel="noopener">Abrir en Spotify</a><button type="button" class="btn" id="spChg">Cambiar playlist</button></div>`;
+ else B.innerHTML=`<p class="note" style="margin:0">Pega el enlace de tu playlist favorita. En Spotify toca ⋯ → Compartir → Copiar enlace.</p><input type="url" id="spIn" placeholder="https://open.spotify.com/playlist/…" autocomplete="off" aria-label="Enlace de Spotify"><div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn main" id="spSave">Guardar</button><a class="btn" href="https://open.spotify.com/" target="_blank" rel="noopener">Abrir Spotify</a></div><p id="spSt" class="when" style="margin:0"></p>`}
+function spOpen(){drawSp();$('#spD').showModal()}
 
 const XLSX_SRC='xlsx.full.min.js';
 /* ---------- importar Excel ---------- */
@@ -1588,19 +1551,13 @@ $('#testBtn').onclick=async()=>{
 /* ---------- arranque ---------- */
 cur=today();if(location.hash!=='#inicio')try{history.replaceState(null,'','#inicio')}catch(e){location.hash='inicio'}
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60000&&!document.querySelector('dialog[open]')){cur=today();if(location.hash!=='#inicio')location.hash='inicio';else render()}});
-render();check();bliLoad();sbInit();addEventListener('online',()=>sbSoon());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sbSoon()});setInterval(()=>sbSoon(),300000);
-$('#nubeD').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!SB)return;const em=(($('#sbE')||{}).value||'').trim(),pw=($('#sbP')||{}).value||'';
- if(t.id==='sbIn'||t.id==='sbUp'){if(!/^\S+@\S+\.\S+$/.test(em)||pw.length<6){nubeSt('Escribe tu correo y una contraseña de al menos 6 caracteres.');return}nubeSt(t.id==='sbIn'?'Entrando…':'Creando tu cuenta…');
-  const r=t.id==='sbIn'?await SB.auth.signInWithPassword({email:em,password:pw}):await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
-  if(r.error){const m=r.error.message||'';nubeSt(/Invalid login/i.test(m)?'Correo o contraseña incorrectos.':/not confirmed/i.test(m)?'Primero confirma tu correo: abre el enlace que te llegó y luego toca Entrar.':/already registered/i.test(m)?'Ese correo ya tiene cuenta: toca Entrar.':/fetch|network/i.test(m)?'No hay conexión a internet. Inténtalo cuando estés conectado.':'No se pudo: '+m);return}
-  if(t.id==='sbUp'&&!r.data.session){nubeSt('📧 Te enviamos un correo. Abre el enlace para confirmar tu cuenta y luego vuelve aquí y toca Entrar.');return}
-  SBU=r.data.user;drawNube();sbSync()}
- else if(t.id==='sbNow'){sbSync().then(drawNube)}
- else if(t.id==='sbOut'){await SB.auth.signOut();SBU=null;drawNube();nubeSt('Sesión cerrada. Tus datos siguen en este dispositivo y en la nube.')}});
+render();check();bliLoad();
+$('#spBtn').onclick=spOpen;
+$('#spD').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='spChg'){try{localStorage.removeItem('agenda.spotify')}catch(x){}drawSp()}else if(t.id==='spSave'){const v=$('#spIn').value.trim();if(!spParse(v)){$('#spSt').textContent='Ese enlace no parece de Spotify. Cópialo desde Compartir → Copiar enlace.';return}try{localStorage.setItem('agenda.spotify',v)}catch(x){}drawSp()}});
 $('#srchBtn').onclick=openSearch;$('#srchQ').addEventListener('input',e=>doSearch(e.target.value));
 $('#srchR').addEventListener('click',e=>{const b=e.target.closest('.srow');if(!b)return;$('#srchD').close();if(b.dataset.d){cur=b.dataset.d;keepCur=true}const g=b.dataset.go;if(location.hash==='#'+g)render();else location.hash=g;window.scrollTo(0,0)});
 $('#bliFile').addEventListener('change',e=>{const fl=e.target.files;if(fl&&fl.length)bliAdd(fl).then(()=>{e.target.value=''})});
-$('#bliD').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.bo){const k=t.dataset.bo;BLO[k]=BLO[k]===false;try{localStorage.setItem('agenda.bliopt',JSON.stringify(BLO))}catch(x){}drawBli();applyTema();render()}else if(t.dataset.bd){await bliDel(t.dataset.bd);sbImgDel(t.dataset.bd);drawBli();applyTema();render()}else if(t.id==='bliClr'&&BLI.length&&confirm('¿Quitar todas tus imágenes BL de esta tableta?')){for(const i of [...BLI]){await bliDel(i.id);sbImgDel(i.id)}drawBli();applyTema();render()}});
+$('#bliD').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.bo){const k=t.dataset.bo;BLO[k]=BLO[k]===false;try{localStorage.setItem('agenda.bliopt',JSON.stringify(BLO))}catch(x){}drawBli();applyTema();render()}else if(t.dataset.bd){await bliDel(t.dataset.bd);drawBli();applyTema();render()}else if(t.id==='bliClr'&&BLI.length&&confirm('¿Quitar todas tus imágenes BL de esta tableta?')){for(const i of [...BLI])await bliDel(i.id);drawBli();applyTema();render()}});
 $('#bliD').addEventListener('change',async e=>{const t=e.target;if(t.dataset.bc){const i=BLI.find(x=>x.id===t.dataset.bc);if(!i)return;const v=+t.value;if(v>=0)for(const o of BLI)if(o.cov===v&&o!==i){o.cov=-1;bliTx('readwrite',s=>s.put(o)).catch(()=>{})}i.cov=v;try{await bliTx('readwrite',s=>s.put(i))}catch(x){}drawBli();render()}});
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!document.querySelector('dialog[open]')){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}
 (async()=>{

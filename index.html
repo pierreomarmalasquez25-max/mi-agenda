@@ -365,10 +365,7 @@ body[data-r=inicio] .wrap{padding-bottom:12px}
 .bhead{display:flex;justify-content:center;align-items:center;margin:0 0 10px;padding:8px;border-radius:16px;background:var(--h0);border:1px solid var(--hb)}.bhead img{display:block;max-width:100%;max-height:min(200px,32vh);object-fit:contain;border-radius:10px}
 .evr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}.calb{display:grid;place-items:center;min-width:44px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;font-size:20px}
 .toast.caltip{width:min(380px,calc(100vw - 24px))}.toast.caltip .ci{grid-row:span 2;font-size:30px}.toast.caltip .tb{flex-wrap:wrap}.toast.caltip .tb a{min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;text-decoration:none}
-#spBtn{padding:0 10px}.spl{display:grid;gap:6px}.spi{display:grid;grid-template-columns:1fr auto;gap:6px}.spp{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border:1.5px solid #e4dce8;border-radius:12px;background:#fff;font:inherit;text-align:left;cursor:pointer}.spp:hover,.spp:focus-visible{border-color:#1DB954}.spe{font-size:22px}.spx{min-width:44px;border:1.5px solid #e4dce8;border-radius:12px;background:#fff;font-size:18px;cursor:pointer}.spem{display:flex;flex-wrap:wrap;gap:4px}.spem label{cursor:pointer}.spem input{position:absolute;opacity:0;pointer-events:none}.spem span{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;font-size:20px;border:2px solid transparent;background:#f6f2f7}.spem input:checked+span{border-color:#1DB954;background:#e8f8ee}.spem input:focus-visible+span{outline:2px solid #1DB954}
-#spFloat{position:fixed;left:12px;bottom:12px;z-index:45;width:min(360px,calc(100vw - 24px));background:#fff;border:2px solid #1DB954;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);overflow:hidden}#spFloat iframe{display:block;width:100%;height:232px;border:0}#spFloat.mini iframe{height:80px}.sfh{display:flex;align-items:center;gap:4px;padding:6px;background:#f3fbf6}.sfc{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}.sfc button{flex:none;display:flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border:1.5px solid #d6eadc;border-radius:99px;background:#fff;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}.sfc button span{max-width:90px;overflow:hidden;text-overflow:ellipsis}.sfc button:not([aria-current]) span{display:none}.sfc button[aria-current]{background:#1DB954;border-color:#1DB954;color:#fff;font-weight:700}.sfb{flex:none;width:36px;height:36px;border:0;border-radius:10px;background:transparent;font-size:16px;cursor:pointer}.sfb:hover{background:#e2f3e8}
-#spD a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}#spD a.btn.main{color:#fff}
-@media(max-width:520px){header{gap:8px 8px}.brand b{font-size:38px}#homeBtn{padding:0 10px;font-size:14px}#srchBtn,#spBtn{padding:0 9px;min-width:40px;justify-content:center}}
+@media(max-width:520px){header{gap:8px 8px}.brand b{font-size:38px}#homeBtn{padding:0 10px;font-size:14px}#srchBtn{padding:0 9px;min-width:40px;justify-content:center}}
 #srchBtn{padding:0 12px;font-size:18px}.srchR{display:grid;gap:6px;max-height:60vh;overflow:auto}.srow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px;min-height:52px;color:inherit;font:inherit}.srow .si{font-size:22px}.srow b{display:block;font-size:14px}.srow small{display:block;color:var(--muted,#7a6b72);font-size:13px;overflow:hidden;text-overflow:ellipsis}
 .bhead.vert,.cover.bcal.vert{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}.bhead.vert img,.bcal.vert img{max-height:min(62vh,560px);max-width:100%}
 @media(min-width:1100px){#view.vlay{display:grid;grid-template-columns:minmax(220px,32%) minmax(0,1fr);column-gap:22px;align-items:start}#view.vlay>*{grid-column:2;min-width:0}#view.vlay>.vert{grid-column:1;grid-row:1 / span 60;position:sticky;top:12px;width:auto;margin:0}#view.vlay>.vert img{width:100%;max-height:calc(100vh - 150px);object-fit:contain}}
@@ -387,7 +384,6 @@ body.blibg::before{content:'';position:fixed;inset:0;z-index:-1;background:var(-
  <div class="brand"><b>Mi agenda</b></div>
  <a class="menuBtn" id="homeBtn" href="#inicio">🏠 Inicio</a>
  <button class="menuBtn" id="srchBtn" type="button" aria-label="Buscar">🔍</button>
- <button class="menuBtn spbtn" id="spBtn" type="button" aria-label="Spotify"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1DB954"/><path d="M6.5 9.2c3.8-1.1 7.9-.8 11.2 1.1M7 12.3c3.1-.9 6.5-.6 9.2.9M7.6 15.2c2.5-.7 5.1-.5 7.2.7" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></button>
  <nav id="nav" aria-label="Secciones" hidden>
   <a href="#inicio">Inicio</a><a href="#ano">Año</a><a href="#mes">Mes</a><a href="#semana">Semana</a><a href="#dia">Día</a><a href="#listas">Listas</a><a href="#habitos">Hábitos</a><a href="#metas">Metas</a><a href="#notas">Notas</a><a href="#libros">Libros</a><a href="#diario">Diario</a>
  </nav>
@@ -400,7 +396,6 @@ body.blibg::before{content:'';position:fixed;inset:0;z-index:-1;background:var(-
 <p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 27</p>
 </div>
 
-<dialog id="spD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🎵 Mi música</h2><div id="spBody" style="display:grid;gap:10px"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
 <dialog id="dlg">
  <form id="evf" method="dialog">
@@ -1241,25 +1236,6 @@ function doSearch(q){const R=$('#srchR'),n=norm(q);if(n.length<2){R.innerHTML='<
  R.innerHTML=res.length?`<p class="when">${res.length} resultado${res.length>1?'s':''}</p>`+res.slice(0,80).map(([i,K,t,p,d])=>{const s=p>70?p-30:0,sn=(s?'…':'')+t.slice(s,s+120)+(t.length>s+120?'…':'');return `<button type="button" class="srow" data-go="${K[2]}" data-d="${d}"><span class="si" aria-hidden="true">${K[0]}</span><span><b>${K[1]}${d?' · '+fmtD(d):''}</b><small>${esc(sn)}</small></span></button>`}).join(''):'<p class="empty">No encontré nada con esa palabra.</p>'}
 function openSearch(){$('#srchQ').value='';doSearch('');$('#srchD').showModal();setTimeout(()=>$('#srchQ').focus(),50)}
 
-/* ---------- Spotify: varias playlists y ventana flotante ---------- */
-function spParse(u){const m=String(u||'').match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/)||String(u||'').match(/spotify:(playlist|album|track|artist|show|episode):([A-Za-z0-9]+)/);return m?{t:m[1],id:m[2]}:null}
-const SPE=['🎵','📚','🌙','💜','☕','🔥','🌸','💪','🚗','😴','🎉','💔'];
-let spCur=null,spMini=false;
-function spList(){let L=[];try{L=JSON.parse(localStorage.getItem('agenda.spl')||'[]')}catch(e){}
- if(!L.length){let old='';try{old=localStorage.getItem('agenda.spotify')||''}catch(e){}const p=spParse(old);if(p){L=[{id:'sp'+Date.now(),n:'Mi playlist',e:'🎵',t:p.t,k:p.id}];spSave(L);try{localStorage.removeItem('agenda.spotify')}catch(e){}}}
- return L}
-const spSave=L=>{try{localStorage.setItem('agenda.spl',JSON.stringify(L))}catch(e){}};
-function drawSp(){const L=spList();
- $('#spBody').innerHTML=`${L.length?`<p class="when" style="margin:0">Toca una para escucharla en la ventana flotante.</p><div class="spl">${L.map(x=>`<div class="spi"><button type="button" class="spp" data-sp="${x.id}"><span class="spe">${x.e}</span><b>${esc(x.n)}</b></button><button type="button" class="spx" data-spdel="${x.id}" aria-label="Quitar ${esc(x.n)}">🗑</button></div>`).join('')}</div>`:'<p class="note" style="margin:0">Aún no tienes playlists. Agrega la primera abajo.</p>'}
- <details class="card" ${L.length?'':'open'} style="margin:0"><summary><b>➕ Agregar playlist</b></summary><div style="display:grid;gap:8px;margin-top:8px"><div class="spem" role="radiogroup" aria-label="Emoji">${SPE.map((e,i)=>`<label><input type="radio" name="spem" value="${e}" ${i?'':'checked'}><span>${e}</span></label>`).join('')}</div><input id="spN" maxlength="30" placeholder="Nombre (ej. Estudiar)" aria-label="Nombre"><input type="url" id="spIn" placeholder="Enlace: https://open.spotify.com/playlist/…" autocomplete="off" aria-label="Enlace de Spotify"><p class="when" style="margin:0">En Spotify toca ⋯ → Compartir → Copiar enlace.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn main" id="spAdd">Guardar</button><a class="btn" href="https://open.spotify.com/" target="_blank" rel="noopener">Abrir Spotify</a></div><p id="spSt" class="when" style="margin:0"></p></div></details>`}
-function spOpen(){const L=spList();if(!L.length||$('#spFloat')){drawSp();$('#spD').showModal();return}spPlay(spCur||(()=>{try{return localStorage.getItem('agenda.spa')}catch(e){return null}})()||L[0].id)}
-function spPlay(id){const L=spList(),x=L.find(p=>p.id===id)||L[0];if(!x)return;spCur=x.id;try{localStorage.setItem('agenda.spa',x.id)}catch(e){}
- let F=$('#spFloat');if(!F){F=document.createElement('div');F.id='spFloat';F.setAttribute('role','region');F.setAttribute('aria-label','Reproductor de Spotify');F.innerHTML='<div class="sfh"></div>';document.body.append(F)}
- const src=`https://open.spotify.com/embed/${x.t}/${x.k}?utm_source=generator`;
- F.querySelector('.sfh').innerHTML=`<div class="sfc">${L.map(p=>`<button type="button" data-sf="${p.id}" ${p.id===x.id?'aria-current="true"':''} title="${esc(p.n)}">${p.e}<span>${esc(p.n)}</span></button>`).join('')}</div><button type="button" class="sfb" data-sfa="list" aria-label="Mis playlists">⚙️</button><button type="button" class="sfb" data-sfa="mini" aria-label="${spMini?'Agrandar':'Achicar'}">${spMini?'⬆️':'⬇️'}</button><button type="button" class="sfb" data-sfa="close" aria-label="Cerrar y parar la música">✕</button>`;
- let fr=F.querySelector('iframe');if(!fr){fr=document.createElement('iframe');fr.title='Reproductor de Spotify';fr.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';F.append(fr)}
- if(fr.getAttribute('src')!==src)fr.src=src;
- F.classList.toggle('mini',spMini)}
 
 const XLSX_SRC='xlsx.full.min.js';
 /* ---------- importar Excel ---------- */
@@ -1565,18 +1541,7 @@ $('#testBtn').onclick=async()=>{
 /* ---------- arranque ---------- */
 cur=today();if(location.hash!=='#inicio')try{history.replaceState(null,'','#inicio')}catch(e){location.hash='inicio'}
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60000&&!document.querySelector('dialog[open]')){cur=today();if(location.hash!=='#inicio')location.hash='inicio';else render()}});
-render();check();bliLoad();
-$('#spBtn').onclick=spOpen;
-$('#spD').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
- if(t.dataset.sp){$('#spD').close();spPlay(t.dataset.sp)}
- else if(t.dataset.spdel){const L=spList().filter(x=>x.id!==t.dataset.spdel);spSave(L);if(spCur===t.dataset.spdel){spCur=null;$('#spFloat')?.remove()}else if($('#spFloat')&&spCur)spPlay(spCur);drawSp()}
- else if(t.id==='spAdd'){const v=$('#spIn').value.trim(),p=spParse(v);if(!p){$('#spSt').textContent='Ese enlace no parece de Spotify. Copia el enlace de la playlist y pégalo aquí.';return}
-  const n=$('#spN').value.trim()||'Mi playlist',em=(document.querySelector('#spD input[name=spem]:checked')||{}).value||'🎵',L=spList();L.push({id:'sp'+Date.now(),n,e:em,t:p.t,k:p.id});spSave(L);drawSp();if($('#spFloat')&&spCur)spPlay(spCur)}});
-document.addEventListener('click',e=>{const t=e.target.closest('#spFloat button');if(!t)return;
- if(t.dataset.sf)spPlay(t.dataset.sf);
- else if(t.dataset.sfa==='mini'){spMini=!spMini;spPlay(spCur)}
- else if(t.dataset.sfa==='list'){drawSp();$('#spD').showModal()}
- else if(t.dataset.sfa==='close'){$('#spFloat').remove()}});
+render();check();bliLoad();try{['agenda.spl','agenda.spa','agenda.spotify'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 $('#srchBtn').onclick=openSearch;$('#srchQ').addEventListener('input',e=>doSearch(e.target.value));
 $('#srchR').addEventListener('click',e=>{const b=e.target.closest('.srow');if(!b)return;$('#srchD').close();if(b.dataset.d){cur=b.dataset.d;keepCur=true}const g=b.dataset.go;if(location.hash==='#'+g)render();else location.hash=g;window.scrollTo(0,0)});
 $('#bliFile').addEventListener('change',e=>{const fl=e.target.files;if(fl&&fl.length)bliAdd(fl).then(()=>{e.target.value=''})});

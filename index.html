@@ -289,6 +289,7 @@ textarea.paper{min-height:58vh;padding:10px 16px;font-size:17px;line-height:28px
 .hst{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--rose2);white-space:nowrap}.hst.ok{background:#e0f2e4;color:#2f6b3a}
 .hsh{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;font-size:15px}.hsh:first-of-type{margin-top:0}.hsh>span{font-size:13px;color:var(--soft)}
 .hsy{display:grid;gap:6px}.hsy button{display:grid;grid-template-columns:100px 1fr 36px;gap:10px;align-items:center;border:0;background:none;font:inherit;padding:4px 0;cursor:pointer;text-align:left}.hsy button:disabled{opacity:.45;cursor:default}.hsy i{height:12px;border-radius:6px;background:var(--rose2);overflow:hidden}.hsy em{display:block;height:100%;background:var(--hot);border-radius:6px}.hsy b{text-align:right}
+.ipo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ipo button{display:grid;gap:4px;justify-items:center;text-align:center;padding:16px 12px;border-radius:16px;border:2px solid var(--line);background:var(--paper);font:inherit;cursor:pointer}.ipo button:hover,.ipo button:focus-visible{border-color:var(--hot)}.ipo span{font-size:34px}.ipo b{font-size:17px}.ipo small{color:var(--soft);font-size:13px}@media(max-width:480px){.ipo{grid-template-columns:1fr}}
 .pxl{background:none;border:0;padding:0;font:inherit;color:var(--hot);text-decoration:underline;cursor:pointer}
 .pxst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.pxst div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;display:grid;gap:2px}.pxst b{font-size:24px}.pxst span{font-size:12px;color:var(--soft)}
 .pxbars{display:grid;gap:6px}.pxbars div{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:14px}.pxbars i{height:12px;border-radius:6px;background:var(--rose2);overflow:hidden}.pxbars em{display:block;height:100%;border-radius:6px}.pxbars b{font-size:13px;font-weight:600;color:var(--soft)}
@@ -534,7 +535,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 32</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 33</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -629,6 +630,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  </form>
 </dialog>
 <dialog id="bliD"><form method="dialog" style="padding:20px;display:grid;gap:12px"><h2>Importar imágenes</h2><p class="note" style="margin:0">Se guardan solo en esta tableta y no se suben a internet. La app se adapta a ellas: portadas, encabezados de cada pestaña, fondo, colores, alertas y pegatinas.</p><label class="btn main" style="cursor:pointer;text-align:center;display:grid;place-items:center">📥 Añadir imágenes (puedes elegir varias)<input type="file" id="bliFile" accept="image/*" multiple hidden></label><p id="bliSt" class="when" style="margin:0" aria-live="polite"></p><div id="bliOpt" class="sugs"></div><p id="bliN" class="when" style="margin:0"></p><div id="bliG" class="bliG"></div><div class="foot"><button type="button" class="btn" id="bliClr">Borrar todas</button><button class="btn main">Listo</button></div></form></dialog>
+<dialog id="ipD" aria-labelledby="ipT"><form method="dialog" style="padding:20px;display:grid;gap:12px"><h2 id="ipT">📥 Importar</h2><p class="note" style="margin:0">Elige qué quieres traer a tu agenda.</p><div class="ipo"><button type="button" data-act="impFoto"><span>📷</span><b>Importar cronograma</b><small>Desde fotos o capturas: reconoce las fechas y crea las citas con su alerta.</small></button><button type="button" data-act="impXls"><span>📊</span><b>Importar Excel</b><small>Desde una hoja de Excel con tus citas.</small></button></div><div class="foot"><span></span><button class="btn">Cerrar</button></div></form></dialog>
 <dialog id="bkD"><form method="dialog" style="padding:20px;display:grid;gap:12px"><h2>💾 Copia de seguridad</h2>
 <p class="note" style="margin:0">Tu agenda se guarda solo en este aparato. Guarda una copia en un archivo de vez en cuando (por ejemplo, cada semana). Si cambias de teléfono, borras los datos de Chrome o desinstalas la app, con ese archivo lo recuperas todo: citas, notas, diario, fotos e imágenes BL.</p>
 <p class="when" id="bkLast" style="margin:0"></p>
@@ -1038,7 +1040,7 @@ function vInicio(){const y=pd(cur).getFullYear();
  const HOME=[['ano','Calendario '+y],['vision','Tablero de sueños'],['metas','Metas anuales'],['vistazo','Año de un vistazo'],['pixeles','Año en píxeles'],['ahorro','Plan de ahorro'],['proposito','Propósito anual'],['wishlist','Lista de deseos'],['fotos','Año en fotos'],['carta','Carta al yo de '+(y+1)],['journal','Diario anual'],['notas','Cuaderno de notas'],['semana','Mi semana'],['dia','Mi día'],['listas','Listas'],['habitos','Hábitos'],['libros','Mis libros'],['diario','Diario'],['viajes','Mis viajes'],['fechas','Fechas importantes'],['finanzas','Finanzas'],['pagos','Plan de pagos'],['historial','Historial de citas'],['estudio','Planificador de estudios'],['rapidas','Notas rápidas']];
  const ph=bliOn('cov')?bliUrl(bliFeat()):'';return `<div class="hcov${ph?' bli':''}" style="background:${temaVals()[2]}${ph?`;background-image:url('${ph}')`:''}">${ph?'':`<div class="pat" aria-hidden="true">${(TEMI[tema]+' ').repeat(40)}</div>`}${ph?`<img class="cpl3 blim" src="${ph}" alt="">`:''}<h1 class="hname">Mi agenda</h1><div class="yrs"><button class="ic2" data-act="shiftY" data-n="-1" aria-label="Año anterior" ${y<=2026?'disabled':''}>‹</button><button class="ttl" data-act="yp" aria-label="Elegir año">${y}</button><button class="ic2" data-act="shiftY" data-n="1" aria-label="Año siguiente">›</button></div><div class="hact"><button class="ic2" data-act="search" aria-label="Buscar">🔍</button><button class="ic2 pal" data-act="tema" aria-label="Elegir colores">🎨</button></div></div>
  <div class="ihoy">${hoyCard()}</div>
- <div class="home">${HOME.map(([h,l],i)=>`<a class="hb hb${i%3}" href="#${h}">${l}</a>`).join('')}<button class="hb hb2" data-act="impFoto">📷 Importar cronograma</button><button class="hb hb0" data-act="impXls">📊 Importar Excel</button><button class="hb hb1" data-act="backup">💾 Copia de seguridad</button></div>
+ <div class="home">${HOME.map(([h,l],i)=>`<a class="hb hb${i%3}" href="#${h}">${l}</a>`).join('')}<button class="hb hb2" data-act="impPick" aria-haspopup="dialog">📥 Importar</button><button class="hb hb0" data-act="backup">💾 Copia de seguridad</button></div>
  <div class="home hm">${MES.map((m,i)=>`<button class="hb hb${(i+1)%3}" data-act="month" data-m="${i}">${m.toUpperCase()}</button>`).join('')}</div>`}
 function vRapidas(){return `<p class="back"><a href="#inicio">‹ Inicio</a></p><div class="top"><h1>Notas rápidas${SPRIG}</h1></div>${inkBox('in-notas','body','Escribe lo que quieras…','rosa')}`}
 
@@ -1424,8 +1426,9 @@ document.addEventListener('click',ev=>{
  else if(a==='bliOpen'){$('#temaD').close();bliOpen()}
  else if(a==='rndTema'){palManual();const h=Math.floor(Math.random()*360),sa=35+Math.floor(Math.random()*45);try{localStorage.setItem('agenda.rnd',JSON.stringify({h,s:sa,e:RND[Math.floor(Math.random()*RND.length)]}));localStorage.setItem('agenda.tema','aleatorio')}catch(e){}tema='aleatorio';applyTema();drawTemas();render()}
  else if(a==='setTema'){palManual();tema=b.dataset.t;try{localStorage.setItem('agenda.tema',tema)}catch(e){}applyTema();drawTemas();render()}
- else if(a==='impFoto')$('#fotoBtn').click();
- else if(a==='impXls')$('#xlsBtn').click();
+ else if(a==='impPick')$('#ipD').showModal();
+ else if(a==='impFoto'){if($('#ipD').open)$('#ipD').close();$('#fotoBtn').click()}
+ else if(a==='impXls'){if($('#ipD').open)$('#ipD').close();$('#xlsBtn').click()}
  else if(a==='backup')openBk();
  else if(a==='search')openSearch();
  else if(a==='bkNow')bkExport();

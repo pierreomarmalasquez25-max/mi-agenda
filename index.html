@@ -346,12 +346,13 @@ textarea.paper{min-height:58vh;padding:10px 16px;font-size:17px;line-height:28px
 #portada.pt-mia .pty{color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.6)}#portada.pt-mia .ptsc,#portada.pt-mia .ptsub,#portada.pt-mia .ptd{color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 #portada.pt-mia .ptgo{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip:rect(0 0 0 0);animation:none}
 @media (orientation:landscape){
-#portada.pt-mia.vimg .ptcov{background:none;grid-template-columns:1fr 1fr;grid-template-rows:1fr;place-items:center;padding:4% 5% 4% 8%}
+#portada.pt-mia.vimg .ptcov{background:none;grid-template-columns:1fr;grid-template-rows:1fr;place-items:center;padding:4% 5%}
 #portada.pt-mia.vimg .ptcov::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ptmia) center/cover;filter:blur(22px) brightness(.7) saturate(1.1);clip-path:inset(0 round 10px 22px 22px 10px)}
-#portada.pt-mia.vimg .ptcov::after{inset:3% auto 3% 6%;width:44%;height:auto;border-radius:12px;background:var(--ptmia) center/contain no-repeat;box-shadow:none}
-#portada.pt-mia.vimg .ptlab{grid-column:2}
+#portada.pt-mia.vimg .ptcov::after{display:none}#portada.pt-mia.vimg .ptimg{display:block;position:absolute;top:3%;bottom:3%;width:30%;background:var(--ptmia) center/contain no-repeat;z-index:1}#portada.pt-mia.vimg .ptimgL{left:4%}#portada.pt-mia.vimg .ptimgR{right:2%}
+#portada.pt-mia.vimg .ptlab{grid-column:1;z-index:2;max-width:36%}
 #portada.pt-mia.vimg .ptrings{z-index:2}
 }
+.ptimg{display:none}
 .ptmia{display:flex;gap:12px;align-items:center}.ptmia img{width:72px;height:96px;object-fit:cover;border-radius:10px;box-shadow:0 4px 10px -4px rgba(0,0,0,.3)}.ptmia>div{display:grid;gap:4px}
 #portada.pt-foto{background:var(--ptimg) center/cover,#222}#portada.pt-foto::before{content:"";position:absolute;inset:0;backdrop-filter:blur(14px) brightness(.85)}
 #portada.pt-foto .ptbook{z-index:1}#portada.pt-foto .ptcov{background:linear-gradient(#ffffff33,#ffffff22),var(--ptimg) center/contain no-repeat,#fff}
@@ -606,7 +607,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 42</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 43</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -1245,7 +1246,7 @@ function ptWreath(){const L=(x,y,r,c)=>`<path d="M0 0c5-8 16-10 24-5c-6 7-17 9-2
  [[200,1.05,'var(--hot)'],[340,1.05,'var(--hot)'],[160,.8,'var(--hb,#f2b8c8)'],[380,.8,'var(--hb,#f2b8c8)'],[90,1.35,'var(--hot)'],[60,.85,'var(--hb,#f2b8c8)'],[120,.85,'var(--hb,#f2b8c8)'],[235,.7,'var(--gold,#e2b765)'],[305,.7,'var(--gold,#e2b765)']].forEach(([d,sc,c])=>{const a=d*Math.PI/180;s+=F(cx+rx*Math.cos(a),cy+ry*Math.sin(a),sc,c)});
  return `<svg class="ptw" viewBox="0 0 300 300" aria-hidden="true">${s}</svg>`}
 function showPortada(){if($('#portada'))return;const t=new Date(),y=pd(cur).getFullYear(),P=document.createElement('div');P.id='portada';P.setAttribute('role','dialog');P.setAttribute('aria-label','Portada de Mi agenda');
- P.innerHTML=`<div class="ptbook"><div class="ptcov"><div class="ptrings" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
+ P.innerHTML=`<div class="ptbook"><div class="ptcov"><i class="ptimg ptimgL" aria-hidden="true"></i><i class="ptimg ptimgR" aria-hidden="true"></i><div class="ptrings" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
  <div class="ptlab"><div class="ptfr">${ptWreath()}<b class="pty">${y}</b><span class="ptsc">Mi agenda</span></div><p class="ptsub">AGENDA DIGITAL</p><p class="ptd">${DIA[t.getDay()]} ${t.getDate()} de ${MES[t.getMonth()].toLowerCase()}</p></div>
  <button class="ptgo" data-pt="open">Toca para abrir <span aria-hidden="true">›</span></button>
 </div>

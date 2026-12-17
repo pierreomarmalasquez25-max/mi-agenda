@@ -290,6 +290,23 @@ textarea.paper{min-height:58vh;padding:10px 16px;font-size:17px;line-height:28px
 .hsh{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;font-size:15px}.hsh:first-of-type{margin-top:0}.hsh>span{font-size:13px;color:var(--soft)}
 .hsy{display:grid;gap:6px}.hsy button{display:grid;grid-template-columns:100px 1fr 36px;gap:10px;align-items:center;border:0;background:none;font:inherit;padding:4px 0;cursor:pointer;text-align:left}.hsy button:disabled{opacity:.45;cursor:default}.hsy i{height:12px;border-radius:6px;background:var(--rose2);overflow:hidden}.hsy em{display:block;height:100%;background:var(--hot);border-radius:6px}.hsy b{text-align:right}
 .ipo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ipo button{display:grid;gap:4px;justify-items:center;text-align:center;padding:16px 12px;border-radius:16px;border:2px solid var(--line);background:var(--paper);font:inherit;cursor:pointer}.ipo button:hover,.ipo button:focus-visible{border-color:var(--hot)}.ipo span{font-size:34px}.ipo b{font-size:17px}.ipo small{color:var(--soft);font-size:13px}@media(max-width:480px){.ipo{grid-template-columns:1fr}}
+#portada{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:clamp(10px,3vmin,28px);background:repeating-linear-gradient(90deg,var(--rose2,#fbe3ea) 0 22px,#fffafb 22px 44px);perspective:1800px;cursor:pointer;transition:background-color .6s}body.ptopen{overflow:hidden}
+.ptbook{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;height:min(100%,980px);aspect-ratio:3/4;max-width:100%;transform-origin:left center;transition:transform .9s cubic-bezier(.6,.05,.4,1),opacity .9s}
+#portada.out{pointer-events:none;animation:ptfade .9s forwards}#portada.out .ptbook{transform:rotateY(-105deg);opacity:0}@keyframes ptfade{to{background-color:transparent;opacity:0}}
+.ptcov{position:relative;background:repeating-linear-gradient(90deg,#fff 0 18px,color-mix(in srgb,var(--hb,#f2b8c8) 35%,#fff) 18px 36px);border-radius:10px 22px 22px 10px;box-shadow:0 30px 60px -20px rgba(80,40,60,.45),inset 0 0 0 1px var(--line);display:grid;grid-template-rows:1fr auto;place-items:center;padding:6% 8% 5% 14%;animation:ptin .8s ease both}
+@keyframes ptin{from{transform:translateY(24px) scale(.97);opacity:0}}
+.ptrings{position:absolute;left:-10px;top:4%;bottom:4%;display:flex;flex-direction:column;justify-content:space-between}.ptrings i{display:block;width:30px;height:11px;border-radius:6px;background:linear-gradient(#8a8a8a,#d8d8d8 45%,#777);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.ptlab{background:#fffdf8;border:2px solid var(--gold,#c9a15a);outline:6px solid #fffdf8;box-shadow:0 0 0 8px var(--gold,#c9a15a)33,0 10px 30px -12px rgba(0,0,0,.25);border-radius:48% 48% 14px 14px/26% 26% 14px 14px;padding:7% 9% 8%;text-align:center;width:min(100%,440px)}
+.ptfr{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;width:88%;margin:0 auto}.ptw{position:absolute;inset:0;width:100%;height:100%}
+.pty{position:relative;font:600 clamp(54px,12vmin,110px)/1 "Cormorant Garamond",serif;color:var(--gold,#b88a3b);letter-spacing:2px;text-shadow:0 2px 0 #fff}
+.ptsc{position:relative;font:400 clamp(28px,6vmin,52px)/1 Allura,cursive;color:var(--hink,#4a3540);margin-top:2%}
+.ptsub{margin:6% 0 0;font:600 clamp(14px,2.6vmin,22px) "Cormorant Garamond",serif;letter-spacing:.35em;color:var(--hink,#4a3540)}.ptd{margin:4px 0 0;font-size:clamp(12px,2vmin,16px);color:var(--soft)}
+.ptgo:focus-visible{outline:3px solid #fff;outline-offset:2px}.ptgo:focus:not(:focus-visible){outline:0}.ptgo{margin-top:5%;border:0;border-radius:99px;background:var(--hot);color:#fff;font:700 clamp(14px,2.4vmin,19px)/1 inherit;padding:14px 26px;box-shadow:0 8px 18px -8px var(--hot);cursor:pointer;animation:ptpulse 2.2s ease-in-out infinite}.ptgo span{display:inline-block;margin-left:4px}
+@keyframes ptpulse{50%{transform:scale(1.05)}}
+.pttabs{display:flex;flex-direction:column;justify-content:space-between;padding:5% 0;gap:3px}.pttabs button{flex:1;min-height:0;width:clamp(34px,6vmin,52px);margin-left:-4px;border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;background:hsl(calc(var(--k)*30) 60% 88%);font:700 clamp(9px,1.6vmin,13px)/1 system-ui;letter-spacing:.5px;text-transform:uppercase;writing-mode:vertical-rl;color:#5a4650;cursor:pointer;box-shadow:2px 2px 4px -2px rgba(0,0,0,.25)}.pttabs button[aria-current]{width:clamp(42px,7.5vmin,62px);font-weight:900;outline:2px solid var(--hot);outline-offset:-2px}
+@media (orientation:landscape){.ptbook{aspect-ratio:4/3;height:min(100%,900px)}.ptcov{padding:4% 7% 4% 10%}.ptlab{width:auto;height:100%;max-height:100%;aspect-ratio:.82;padding:5% 7% 6%;display:flex;flex-direction:column;justify-content:center}.ptfr{width:auto;height:62%;flex:none}}
+@media (orientation:landscape) and (max-height:520px){.ptcov{grid-template-columns:1fr auto;grid-template-rows:1fr;column-gap:6%}.ptgo{padding:10px 18px;margin:0}.ptsub{letter-spacing:.2em}}
+@media (prefers-reduced-motion:reduce){.ptcov,.ptgo{animation:none}#portada.out .ptbook{transition:none}}
 .pxl{background:none;border:0;padding:0;font:inherit;color:var(--hot);text-decoration:underline;cursor:pointer}
 .pxst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.pxst div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;display:grid;gap:2px}.pxst b{font-size:24px}.pxst span{font-size:12px;color:var(--soft)}
 .pxbars{display:grid;gap:6px}.pxbars div{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:14px}.pxbars i{height:12px;border-radius:6px;background:var(--rose2);overflow:hidden}.pxbars em{display:block;height:100%;border-radius:6px}.pxbars b{font-size:13px;font-weight:600;color:var(--soft)}
@@ -535,7 +552,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 33</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 34</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -1166,6 +1183,24 @@ function vHistorial(){const td=today();if(cur>td)cur=td;const d=pd(cur),y=d.getF
  <p class="when">Las citas que ya pasaron salen de la agenda (Inicio, Mes, Semana y Día) y quedan guardadas solo aquí. Las de hoy se ven tachadas hasta que termina el día.</p>`}
 function hsTick(){const td=today(),hm=nowHM();document.querySelectorAll(`.ev[data-d="${td}"]`).forEach(b=>{const e=items[b.dataset.id];if(e)b.classList.toggle('gone',!!e.time&&e.time<=hm)})}
 setInterval(hsTick,30000);
+/* ---------- Portada de ingreso (antes del Inicio) ---------- */
+function ptWreath(){const L=(x,y,r,c)=>`<path d="M0 0c5-8 16-10 24-5c-6 7-17 9-24 5z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)})" fill="${c}"/>`,F=(x,y,s=1,c='var(--hot)')=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})">${[0,72,144,216,288].map(a=>`<ellipse rx="5" ry="9" cy="-8" transform="rotate(${a})" fill="${c}" opacity=".9"/>`).join('')}<circle r="4" fill="var(--gold,#d9a441)"/></g>`;
+ let s='';const cx=150,cy=150,rx=128,ry=128;
+ for(let d=110;d<=430;d+=11){if(d>250&&d<290)continue;const a=d*Math.PI/180,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a),k=(d/11|0)%2;s+=L(x,y,d+(k?60:120),k?'#a9c99f':'#7fae84')}
+ s+=`<ellipse cx="150" cy="150" rx="${rx}" ry="${ry}" fill="none" stroke="#9cbf94" stroke-width="1.6" stroke-dasharray="${2*Math.PI*rx*0.89} 999" transform="rotate(${110-90+90} 150 150)"/>`;
+ [[200,1.05,'var(--hot)'],[340,1.05,'var(--hot)'],[160,.8,'var(--hb,#f2b8c8)'],[380,.8,'var(--hb,#f2b8c8)'],[90,1.35,'var(--hot)'],[60,.85,'var(--hb,#f2b8c8)'],[120,.85,'var(--hb,#f2b8c8)'],[235,.7,'var(--gold,#e2b765)'],[305,.7,'var(--gold,#e2b765)']].forEach(([d,sc,c])=>{const a=d*Math.PI/180;s+=F(cx+rx*Math.cos(a),cy+ry*Math.sin(a),sc,c)});
+ return `<svg class="ptw" viewBox="0 0 300 300" aria-hidden="true">${s}</svg>`}
+function showPortada(){if($('#portada'))return;const t=new Date(),y=pd(cur).getFullYear(),P=document.createElement('div');P.id='portada';P.setAttribute('role','dialog');P.setAttribute('aria-label','Portada de Mi agenda');
+ P.innerHTML=`<div class="ptbook"><div class="ptcov"><div class="ptrings" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
+ <div class="ptlab"><div class="ptfr">${ptWreath()}<b class="pty">${y}</b><span class="ptsc">Mi agenda</span></div><p class="ptsub">AGENDA DIGITAL</p><p class="ptd">${DIA[t.getDay()]} ${t.getDate()} de ${MES[t.getMonth()].toLowerCase()}</p></div>
+ <button class="ptgo" data-pt="open">Toca para abrir <span aria-hidden="true">›</span></button></div>
+ <nav class="pttabs" aria-label="Ir a un mes">${MES.map((m,i)=>`<button data-pt="m" data-m="${i}" style="--k:${i}" ${i===t.getMonth()&&y===t.getFullYear()?'aria-current="true"':''}>${m.slice(0,3)}</button>`).join('')}</nav></div>`;
+ document.body.append(P);document.body.classList.add('ptopen');setTimeout(()=>P.querySelector('.ptgo').focus({preventScroll:true}),50)}
+function closePortada(go){const P=$('#portada');if(!P||P.classList.contains('out'))return;try{sessionStorage.setItem('agenda.portada','1')}catch(e){}
+ if(go!=null){cur=ymd(new Date(pd(cur).getFullYear(),go,1));keepCur=true;if(location.hash==='#mes')render();else location.hash='mes'}
+ P.classList.add('out');document.body.classList.remove('ptopen');setTimeout(()=>P.remove(),matchMedia('(prefers-reduced-motion: reduce)').matches?0:900)}
+document.addEventListener('click',e=>{const P=e.target.closest('#portada');if(!P)return;const b=e.target.closest('[data-pt]');if(b&&b.dataset.pt==='m'){closePortada(+b.dataset.m);return}closePortada()});
+document.addEventListener('keydown',e=>{if($('#portada')&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')&&!e.target.closest('.pttabs')){e.preventDefault();closePortada()}});
 const money=n=>'S/ '+(+n||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 let svT=0;function svLive(){clearTimeout(svT);svT=setTimeout(()=>{const T=document.createElement('div');T.innerHTML=vAhorro();for(const k of ['svSum','svMes']){const a=document.getElementById(k),b=T.querySelector('#'+k);if(a&&b)a.replaceWith(b)}},250)}
 const SVE=['🐷','✈️','💻','🏠','🚗','🎓','💍','🎁','🛟','📱'];
@@ -1974,7 +2009,8 @@ $('#bkFile').addEventListener('change',e=>{const fl=e.target.files[0];if(fl)bkIm
 
 /* ---------- arranque ---------- */
 cur=today();if(location.hash!=='#inicio')try{history.replaceState(null,'','#inicio')}catch(e){location.hash='inicio'}
-let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60000&&!document.querySelector('dialog[open]')){cur=today();render()}});
+try{if(!sessionStorage.getItem('agenda.portada'))showPortada()}catch(e){showPortada()}
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60000&&!document.querySelector('dialog[open]')){cur=today();render();showPortada()}});
 {let late=false;Promise.race([stLoad(),new Promise(r=>setTimeout(()=>{late=true;r()},2500))]).then(()=>{render();check();avSync();bkNag()});stLoad().then(()=>{if(late)render()})}bliLoad();avReg();setTimeout(rcCheck,1500);setInterval(rcCheck,10*60000);
 $('#srchBtn').onclick=openSearch;$('#srchQ').addEventListener('input',e=>doSearch(e.target.value));
 $('#srchR').addEventListener('click',e=>{const b=e.target.closest('.srow');if(!b)return;$('#srchD').close();if(b.dataset.d){cur=b.dataset.d;keepCur=true}const g=b.dataset.go;if(location.hash==='#'+g)render();else location.hash=g;window.scrollTo(0,0)});

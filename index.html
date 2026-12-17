@@ -554,6 +554,37 @@ body[data-r=inicio] .hm .hb{font-size:12.5px;letter-spacing:.3px}
 body[data-r=inicio] .ihoy .card>div:nth-child(2){max-height:26dvh;overflow:auto}
 }
 @media(max-width:700px) and (orientation:portrait) and (max-height:680px){body[data-r=inicio] .hb{font-size:12.5px}body[data-r=inicio] .hm .hb{font-size:11.5px}}
+/* Todas las pestañas en horizontal (tableta y celular) */
+@media (orientation:landscape){
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow:visible}
+.wd{min-width:0;min-height:clamp(220px,52vh,420px);padding:8px 6px}
+.wd h3,.wd b{font-size:clamp(14px,1.6vw,20px)}
+.cell{min-height:clamp(44px,calc((100dvh - 330px) / 6),110px)}
+.day{grid-template-columns:minmax(0,1fr) minmax(240px,32%)}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (orientation:landscape) and (max-height:600px){
+header{gap:6px 10px}.wrap{padding-top:6px}
+.brand b{font-size:30px}
+header .menuBtn,header .btn,#homeBtn,#srchBtn{min-height:34px}
+h1{font-size:clamp(34px,6vh,46px)}
+.top{margin-bottom:8px}
+.cover{min-height:52px;margin-bottom:8px}.cover.big{min-height:64px}
+.cover .ttl,.cover h2{font-size:28px}
+.cell{min-height:46px}
+.page{padding-top:10px}
+.wd{min-height:220px}
+}
+@media (orientation:landscape) and (min-width:820px){
+body[data-r=pixeles] #view,body[data-r=pagos] #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:14px;align-items:start}
+body[data-r=pixeles] #view>*,body[data-r=pagos] #view>*{grid-column:1;margin-top:0}
+body[data-r=pixeles] #view>.back,body[data-r=pixeles] #view>.top,body[data-r=pagos] #view>.back,body[data-r=pagos] #view>.top,body[data-r=pixeles] #view>.bhead,body[data-r=pagos] #view>.bhead{grid-column:1/-1}
+body[data-r=pixeles] #view>section:last-of-type{grid-column:2;grid-row:3/span 3}
+body[data-r=pagos] #view>section:last-of-type{grid-column:2;grid-row:3/span 3}
+body[data-r=pixeles] .pxmo{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-r=pixeles] .px{width:100%;height:clamp(12px,2.2vh,20px)}body[data-r=pixeles] .pxw .pxt{width:100%;table-layout:fixed}
+}
+@media (orientation:landscape) and (max-width:760px){.week{grid-template-columns:repeat(7,minmax(96px,1fr));overflow-x:auto}}
 /* Inicio en tableta (vertical u horizontal) y celular horizontal: ocupa el 100% de la pantalla, sin bajar */
 @media(min-width:701px),(orientation:landscape){
 body[data-r=inicio] .wrap{max-width:none;padding:8px 10px 0}
@@ -607,7 +638,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 43</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 44</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -1593,7 +1624,7 @@ document.addEventListener('submit',ev=>{
  if(ev.target.id==='addHab'){ev.preventDefault();const v=$('#hbx').value.trim();if(v){const n=Object.values(items).filter(i=>i.kind==='hb').length;save({id:uid(),kind:'hb',name:v,color:HCOL[n%HCOL.length],days:{},at:Date.now()});$('#hbx').focus()}}
 });
 let keepCur=false;
-addEventListener('hashchange',()=>{const r=route(),d=pd(cur),t=new Date();if(!keepCur&&(r==='dia'||r==='semana'||r==='diario')&&d.getDate()===1&&d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear())cur=today();keepCur=false;render()});
+addEventListener('hashchange',()=>{const r=route(),d=pd(cur),t=new Date();if(!keepCur&&(r==='dia'||r==='semana'||r==='diario')&&d.getDate()===1&&d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear())cur=today();keepCur=false;render();scrollTo(0,0)});
 function step(s){const r=route();if(['listas','notas','libros','inicio','wishlist','viajes','fechas','estudio','rapidas'].includes(r))return false;if(YP.includes(r)){const y=pd(cur).getFullYear()+s;if(y<2026)return false;setYear(y);const v=$('#view');v.classList.remove('sl','sr2');void v.offsetWidth;v.classList.add(s>0?'sl':'sr2');return true}if(r==='ano'){const y=pd(cur).getFullYear()+s;if(y<2026)return false;setYear(y)}else{if(r==='mes'||r==='habitos'||r==='finanzas'){const d=pd(cur);const n=new Date(d.getFullYear(),d.getMonth()+s,1);if(n.getFullYear()<2026)return false;cur=ymd(n)}else cur=ymd(addD(pd(cur),s*(r==='semana'?7:1)));render()}
  const v=$('#view');v.classList.remove('sl','sr2');void v.offsetWidth;v.classList.add(s>0?'sl':'sr2');return true}
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/input|textarea|select/i.test(e.target.tagName))return;const k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight')return;step(k==='ArrowLeft'?-1:1)});

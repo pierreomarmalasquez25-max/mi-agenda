@@ -345,6 +345,13 @@ textarea.paper{min-height:58vh;padding:10px 16px;font-size:17px;line-height:28px
 #portada.pt-mia .ptw{display:none}#portada.pt-mia .ptfr{aspect-ratio:auto;width:auto;height:auto}
 #portada.pt-mia .pty{color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.6)}#portada.pt-mia .ptsc,#portada.pt-mia .ptsub,#portada.pt-mia .ptd{color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 #portada.pt-mia .ptgo{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip:rect(0 0 0 0);animation:none}
+@media (orientation:landscape){
+#portada.pt-mia.vimg .ptcov{background:none;grid-template-columns:1fr 1fr;grid-template-rows:1fr;place-items:center;padding:4% 5% 4% 8%}
+#portada.pt-mia.vimg .ptcov::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ptmia) center/cover;filter:blur(22px) brightness(.7) saturate(1.1);clip-path:inset(0 round 10px 22px 22px 10px)}
+#portada.pt-mia.vimg .ptcov::after{inset:3% auto 3% 6%;width:44%;height:auto;border-radius:12px;background:var(--ptmia) center/contain no-repeat;box-shadow:none}
+#portada.pt-mia.vimg .ptlab{grid-column:2}
+#portada.pt-mia.vimg .ptrings{z-index:2}
+}
 .ptmia{display:flex;gap:12px;align-items:center}.ptmia img{width:72px;height:96px;object-fit:cover;border-radius:10px;box-shadow:0 4px 10px -4px rgba(0,0,0,.3)}.ptmia>div{display:grid;gap:4px}
 #portada.pt-foto{background:var(--ptimg) center/cover,#222}#portada.pt-foto::before{content:"";position:absolute;inset:0;backdrop-filter:blur(14px) brightness(.85)}
 #portada.pt-foto .ptbook{z-index:1}#portada.pt-foto .ptcov{background:linear-gradient(#ffffff33,#ffffff22),var(--ptimg) center/contain no-repeat,#fff}
@@ -599,7 +606,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 40</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 41</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -1247,10 +1254,10 @@ function showPortada(){if($('#portada'))return;const t=new Date(),y=pd(cur).getF
 const PTS=[['rayas','Rayas rosadas'],['vichy','Cuadros vichy'],['puntos','Lunares'],['flores','Jardín'],['kraft','Papel kraft'],['noche','Noche estrellada'],['corazones','Corazones'],['acuarela','Acuarela'],['marmol','Mármol'],['cuaderno','Cuaderno'],['cielo','Cielo y nubes'],['sakura','Sakura'],['atardecer','Atardecer'],['otono','Otoño'],['lavanda','Lavanda'],['menta','Menta fresca'],['mia','Mi portada (imagen)'],['foto','Imagen de la app']];
 let PTM=null;
 function ptHue(blob){return new Promise(ok=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let X=0,Y=0,W=0,L=0;for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx-mn;L+=(mx+mn)/2;if(sat<.08)continue;let h=mx===r?((g-b)/sat)%6:mx===g?(b-r)/sat+2:(r-g)/sat+4;h*=60;const w=sat;X+=Math.cos(h*Math.PI/180)*w;Y+=Math.sin(h*Math.PI/180)*w;W+=w}URL.revokeObjectURL(u);const h=W?((Math.atan2(Y,X)*180/Math.PI)+360)%360:340;ok({h:Math.round(h),s:Math.min(70,Math.round(W/(d.length/4)*160)+20),l:L/(d.length/4)})};im.onerror=()=>{URL.revokeObjectURL(u);ok({h:340,s:50,l:.6})};im.src=u})}
-function ptMiaLoad(){return sGet('ptimg').then(v=>{if(PTM&&PTM.u)URL.revokeObjectURL(PTM.u);PTM=v&&v.b?{...v,u:URL.createObjectURL(v.b)}:null;ptApply()}).catch(()=>{})}
+function ptMiaLoad(){return sGet('ptimg').then(v=>{if(PTM&&PTM.u)URL.revokeObjectURL(PTM.u);PTM=v&&v.b?{...v,u:URL.createObjectURL(v.b)}:null;ptApply();if(PTM){const im=new Image();im.onload=()=>{PTM.r=im.width/im.height;ptApply()};im.src=PTM.u}}).catch(()=>{})}
 async function ptMiaSet(file){try{const b=await shrinkB(file,1800),c=await ptHue(b);await sPut('ptimg',{b,...c,at:Date.now()});try{localStorage.setItem('agenda.ptsty','mia')}catch(e){}await ptMiaLoad();drawPt()}catch(e){setStatus('No se pudo leer la imagen.')}}
 const ptSty=()=>{try{return localStorage.getItem('agenda.ptsty')||'rayas'}catch(e){return 'rayas'}};
-function ptApply(){const P=$('#portada');if(!P)return;let k=ptSty();const f=typeof bliFeat==='function'&&BLI.length?bliFeat():null,u=f&&BLU[f.id];if(k==='foto'&&!u)k=BLI.length?'foto':'rayas';if(k==='mia'&&!PTM)k='rayas';if(PTM){P.style.setProperty('--ptmia',`url("${PTM.u}")`);P.style.setProperty('--pth',PTM.h);P.style.setProperty('--pts',PTM.s+'%')}
+function ptApply(){const P=$('#portada');if(!P)return;let k=ptSty();const f=typeof bliFeat==='function'&&BLI.length?bliFeat():null,u=f&&BLU[f.id];if(k==='foto'&&!u)k=BLI.length?'foto':'rayas';if(k==='mia'&&!PTM)k='rayas';P.classList.toggle('vimg',!!(PTM&&PTM.r&&PTM.r<.9));if(PTM){P.style.setProperty('--ptmia',`url("${PTM.u}")`);P.style.setProperty('--pth',PTM.h);P.style.setProperty('--pts',PTM.s+'%')}
  PTS.forEach(([x])=>P.classList.toggle('pt-'+x,x===k));if(u)P.style.setProperty('--ptimg',`url("${u}")`);
  P.querySelectorAll('[data-pt=sty]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.s===ptSty());if(b.dataset.s==='foto'){b.hidden=!u;if(u)b.style.backgroundImage=`url("${u}")`}})}
 const ptIdleOn=()=>{try{return localStorage.getItem('agenda.ptidle')!=='0'}catch(e){return true}};

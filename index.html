@@ -339,6 +339,12 @@ textarea.paper{min-height:58vh;padding:10px 16px;font-size:17px;line-height:28px
 #portada.pt-mia .ptbook{z-index:1}#portada.pt-mia .ptcov{background:var(--ptmia) center/cover,#fff;box-shadow:0 30px 60px -20px hsl(var(--pth) 40% 25% / .6),inset 0 0 0 1px #fff8}
 #portada.pt-mia .ptlab{background:hsl(var(--pth) 45% 97% / .82);backdrop-filter:blur(6px);border-color:hsl(var(--pth) var(--pts) 45%);outline-color:transparent;box-shadow:0 0 0 6px hsl(var(--pth) 50% 97% / .5),0 14px 34px -14px rgba(0,0,0,.35)}
 #portada.pt-mia .pty{color:hsl(var(--pth) var(--pts) 38%)}#portada.pt-mia .ptsc{color:hsl(var(--pth) 35% 22%)}#portada.pt-mia .ptgo{background:hsl(var(--pth) var(--pts) 48%);box-shadow:0 8px 18px -8px hsl(var(--pth) 50% 30%)}#portada.pt-mia .pttabs button{background:hsl(calc(var(--pth) + var(--k)*12) 55% 88%)}
+#portada.pt-mia .ptcov{grid-template-rows:1fr;place-items:end center;padding:0 6% 9% 12%}
+#portada.pt-mia .ptcov::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;border-radius:0 0 22px 10px;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
+#portada.pt-mia .ptlab{position:relative;z-index:1;background:none!important;backdrop-filter:none!important;border:0!important;outline:0!important;box-shadow:none!important;padding:0;width:auto;height:auto;aspect-ratio:auto;transform:none}
+#portada.pt-mia .ptw{display:none}#portada.pt-mia .ptfr{aspect-ratio:auto;width:auto;height:auto}
+#portada.pt-mia .pty{color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.6)}#portada.pt-mia .ptsc,#portada.pt-mia .ptsub,#portada.pt-mia .ptd{color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+#portada.pt-mia .ptgo{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip:rect(0 0 0 0);animation:none}
 .ptmia{display:flex;gap:12px;align-items:center}.ptmia img{width:72px;height:96px;object-fit:cover;border-radius:10px;box-shadow:0 4px 10px -4px rgba(0,0,0,.3)}.ptmia>div{display:grid;gap:4px}
 #portada.pt-foto{background:var(--ptimg) center/cover,#222}#portada.pt-foto::before{content:"";position:absolute;inset:0;backdrop-filter:blur(14px) brightness(.85)}
 #portada.pt-foto .ptbook{z-index:1}#portada.pt-foto .ptcov{background:linear-gradient(#ffffff33,#ffffff22),var(--ptimg) center/contain no-repeat,#fff}
@@ -593,7 +599,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 39</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 40</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>

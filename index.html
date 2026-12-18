@@ -246,11 +246,11 @@ body.rdOn{overflow:hidden}
 .rdr[data-th=sepia]{--rb:#f5ecd7;--ri:#5b4636;--rs:#e8dcc0}.rdr[data-th=noche]{--rb:#1d1b1a;--ri:#ddd5cb;--rs:#2c2927}
 .rdr[data-fmt=pdf],.rdr[data-fmt=cbz],.rdr[data-fmt=img]{--rb:#ece6df}.rdr[data-fmt=pdf][data-th=noche],.rdr[data-fmt=cbz][data-th=noche],.rdr[data-fmt=img][data-th=noche]{--rb:#141312}.rdr[data-fmt=pdf][data-th=sepia],.rdr[data-fmt=cbz][data-th=sepia]{--rb:#e6dbc3}
 .rdr [hidden]{display:none!important}
-#rdM{position:absolute;inset:0;overflow:hidden;touch-action:pan-y pinch-zoom}
+#rdM{position:absolute;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:none}.rdr{overscroll-behavior:none;touch-action:none}.rdr header,.rdr footer,.rdpanel{touch-action:manipulation}.rdpanel{touch-action:pan-y}
 .rdload{position:absolute;inset:0;display:grid;place-items:center;margin:0;opacity:.7;font:500 18px "Cormorant Garamond",serif}
 .rdfr{width:100%;height:100%;border:0;display:block;background:var(--rb)}
 .rdpg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px 44px;box-sizing:border-box;will-change:transform}
-.rdpg.zoom{overflow:auto;align-items:flex-start;justify-content:flex-start;touch-action:auto}
+.rdpg.zoom{overflow:auto;align-items:flex-start;justify-content:flex-start;touch-action:pan-x pan-y}
 .rdpage{display:block;background:#fff;box-shadow:0 3px 16px #0000002e;border-radius:2px;flex:none}
 .rdinfo{position:absolute;left:0;right:0;bottom:0;height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font:13px system-ui,sans-serif;opacity:.55;pointer-events:none;gap:12px}
 .rdinfo span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -681,7 +681,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 49</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 50</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -1440,10 +1440,12 @@ function rdGo(p,anim=true){if(!RD||!RD.ready)return;const st=RD.step||1;if(st>1)
 const rdNext=()=>RD&&rdGo(RD.p+(RD.step||1)),rdPrev=()=>RD&&rdGo(RD.p-(RD.step||1));
 function rdTap(x,w){if(x<w*.3)rdPrev();else if(x>w*.7)rdNext();else rdBars(!$('#rdr').classList.contains('bars'))}
 /* Arrastre con el dedo: mueve la página y al soltar pasa a la siguiente o vuelve */
-function rdDrag(T,{move,end,ok}){let x0=0,y0=0,t0=0,on=false,dx=0;
- T.addEventListener('touchstart',e=>{if(e.touches.length!==1||!ok())return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();on=null;dx=0},{passive:true});
- T.addEventListener('touchmove',e=>{if(on===false||e.touches.length!==1||!ok())return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;if(on===null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;on=Math.abs(dx)>Math.abs(dy);if(on)RD.dragged=1}if(on){e.preventDefault();move(dx)}},{passive:false});
- T.addEventListener('touchend',()=>{if(!on){on=false;return}on=false;const v=Math.abs(dx)/Math.max(1,Date.now()-t0);end(dx,v);setTimeout(()=>{if(RD)RD.dragged=0},60)},{passive:true})}
+function rdDrag(T,{move,end,ok}){let x0=0,y0=0,on=false,dx=0,hist=[];
+ const fin=cancel=>{if(!on){on=false;return}on=false;const now=performance.now();let k=hist.length-1;while(k>0&&now-hist[k-1][1]<120)k--;const h0=hist[Math.max(0,k-1)]||[x0,now-1],v=(x0+dx-h0[0])/Math.max(16,now-h0[1]);end(dx,v,cancel);setTimeout(()=>{if(RD)RD.dragged=0},80)};
+ T.addEventListener('touchstart',e=>{if(e.touches.length!==1||!ok()){if(on)fin(true);on=false;return}const t=e.touches[0];x0=t.clientX;y0=t.clientY;on=null;dx=0;hist=[[x0,performance.now()]]},{passive:true});
+ T.addEventListener('touchmove',e=>{if(on===false||e.touches.length!==1||!ok())return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;if(on===null){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;on=Math.abs(dx)>=Math.abs(dy)*.7;if(on)RD.dragged=1;else return}if(e.cancelable)e.preventDefault();hist.push([t.clientX,performance.now()]);if(hist.length>12)hist.shift();move(dx)},{passive:false});
+ T.addEventListener('touchend',()=>fin(false),{passive:true});T.addEventListener('touchcancel',()=>fin(true),{passive:true})}
+const rdTurn=(dx,v,W)=>Math.abs(dx)>24&&(Math.abs(dx)>W*.12||(Math.abs(v)>.25&&Math.sign(v)===Math.sign(dx)));
 /* Libros de texto (ePub, TXT, web): todo el libro seguido y paginado como un libro */
 const RDF={
  async init(pos){const M=$('#rdM');let body='',css='',toc=[];
@@ -1468,14 +1470,14 @@ const RDF={
   if(pos.v===2)RD.p=Math.round((pos.s||0)*(RD.n-1));else if(RD.fmt==='epub'&&pos.i>0){const sec=D.getElementById('rdc'+pos.i);RD.p=sec?this.pageOf(sec):0}else if(pos.s)RD.p=Math.round(pos.s*(RD.n-1));
   RD.p=Math.max(0,Math.min(RD.n-1,RD.p));this.go(RD.p,0);
   const self=this;
-  rdDrag(D,{ok:()=>!!RD,move:dx=>{D.body.style.transition='none';D.body.style.transform=`translateX(${-RD.p*RD.W+dx}px)`},end:(dx,v)=>{if((Math.abs(dx)>RD.W*.18||v>.45)&&Math.abs(dx)>30){if(dx<0&&RD.p<RD.n-1)return rdNext();if(dx>0&&RD.p>0)return rdPrev()}self.go(RD.p,1)}});
+  rdDrag(D,{ok:()=>!!RD,move:dx=>{D.body.style.transition='none';D.body.style.transform=`translateX(${-RD.p*RD.W+dx}px)`},end:(dx,v)=>{if(rdTurn(dx,v,RD.W)){if(dx<0&&RD.p<RD.n-1)return rdNext();if(dx>0&&RD.p>0)return rdPrev()}self.go(RD.p,1)}});
   D.addEventListener('click',e=>{if(!RD||RD.dragged)return;const a=e.target.closest&&e.target.closest('a[href]');if(a){e.preventDefault();const h=a.getAttribute('href');if(/^https?:/i.test(h)){window.open(h,'_blank','noopener');return}self.link(a,h);return}rdTap(e.clientX,RD.W)});
   let rt;RD.onResize=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!RD||!RD.fr)return;const fr=RD.frac();self.lay();RD.p=Math.round(fr*(RD.n-1));self.go(RD.p,0);rdInfo()},180)};addEventListener('resize',RD.onResize)},
  lay(){const D=RD.fr.contentDocument,M=$('#rdM'),W=M.clientWidth,H=M.clientHeight,s=RD.set,th=RDTH[s.th]||RDTH.claro,spread=W>=900&&W>H*1.05,px=spread?Math.round(W*.05):Math.max(20,Math.round(W*.06)),pt=Math.max(28,Math.round(H*.05)),pb=Math.max(44,Math.round(H*.06)),gap=px*2,colW=spread?(W-2*px-gap)/2:W-2*px;
   RD.W=W;RD.spread=spread;
   const ff=s.ff==='serif'?'Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif':s.ff==='sans'?'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif':'';
-  D.getElementById('rdlay').textContent=`html{margin:0!important;padding:0!important;height:100%!important;overflow:hidden!important;background:${th[0]}!important;-webkit-text-size-adjust:100%}
-body{margin:0!important;box-sizing:border-box!important;width:${W}px!important;height:${H}px!important;max-width:none!important;padding:${pt}px ${px}px ${pb}px!important;column-width:${colW}px!important;column-gap:${gap}px!important;column-fill:auto!important;overflow:visible!important;background:${th[0]}!important;color:${th[1]}!important;font-size:${(1.12*s.fs/100).toFixed(3)}rem!important;line-height:1.65;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  D.getElementById('rdlay').textContent=`html{margin:0!important;padding:0!important;height:100%!important;overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;background:${th[0]}!important;-webkit-text-size-adjust:100%}
+body{margin:0!important;box-sizing:border-box!important;width:${W}px!important;height:${H}px!important;max-width:none!important;padding:${pt}px ${px}px ${pb}px!important;column-width:${colW}px!important;column-gap:${gap}px!important;column-fill:auto!important;overflow:visible!important;touch-action:none!important;background:${th[0]}!important;color:${th[1]}!important;font-size:${(1.12*s.fs/100).toFixed(3)}rem!important;line-height:1.65;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 ${ff?`body,body *:not(code):not(pre):not(kbd){font-family:${ff}!important}`:''}
 body p{text-align:justify;hyphens:auto;-webkit-hyphens:auto;orphans:2;widows:2}
 img,svg,video{max-width:100%!important;max-height:${H-pt-pb-8}px!important;height:auto!important;object-fit:contain;break-inside:avoid;page-break-inside:avoid}
@@ -1505,7 +1507,7 @@ const RDP={
   RD.cache=new Map();RD.z=1;this.lay();
   RD.p=pos.v===2?Math.round((pos.s||0)*(RD.n-1)):(pos.i||0);if(RD.step>1)RD.p=Math.floor(RD.p/2)*2;RD.p=Math.max(0,Math.min(RD.n-1,RD.p));
   const M=$('#rdM');M.innerHTML='';await this.go(RD.p,0);const self=this;
-  rdDrag(M,{ok:()=>!!RD&&RD.z<=1,move:dx=>{const c=M.querySelector('.rdpg:last-child');if(c){c.style.transition='none';c.style.transform=`translateX(${dx}px)`}},end:(dx,v)=>{if((Math.abs(dx)>M.clientWidth*.18||v>.45)&&Math.abs(dx)>30){if(dx<0&&RD.p+RD.step<=RD.n-1)return rdNext();if(dx>0&&RD.p>0)return rdPrev()}const c=M.querySelector('.rdpg:last-child');if(c){c.style.transition='transform .25s';c.style.transform='none'}}});
+  rdDrag(M,{ok:()=>!!RD&&RD.z<=1,move:dx=>{const c=M.querySelector('.rdpg:last-child');if(c){c.style.transition='none';c.style.transform=`translateX(${dx}px)`}},end:(dx,v)=>{if(rdTurn(dx,v,M.clientWidth)){if(dx<0&&RD.p+RD.step<=RD.n-1)return rdNext();if(dx>0&&RD.p>0)return rdPrev()}const c=M.querySelector('.rdpg:last-child');if(c){c.style.transition='transform .25s';c.style.transform='none'}}});
   M.addEventListener('click',e=>{if(!RD||RD.dragged||e.target.closest('button,a'))return;const r=M.getBoundingClientRect();rdTap(e.clientX-r.left,r.width)});
   let rt;RD.onResize=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!RD)return;self.lay();RD.cache.clear();if(RD.step>1)RD.p=Math.floor(RD.p/2)*2;self.go(RD.p,0);rdInfo()},180)};addEventListener('resize',RD.onResize)},
  lay(){const M=$('#rdM');RD.W=M.clientWidth;RD.H=M.clientHeight;RD.step=RD.n>2&&RD.W>=800&&RD.W>RD.H*1.05?2:1;RD.spreadP=RD.step>1},

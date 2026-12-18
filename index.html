@@ -327,7 +327,7 @@ body.rdOn{overflow:hidden}
 .rcs.on.rcc .rcg img{animation:rcin .6s ease both}.rcb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.rcb .btn{color:#4a3540}.rcb .btn.main{color:#fff}
 .rctoast .rcth{display:flex;gap:4px;margin-bottom:6px}.rctoast .rcth img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 @media (prefers-reduced-motion:reduce){.rcs,.rcs.on *{animation:none!important;transition:none}}
-.ev.gone{opacity:.55}.ev.gone span:not(.bell):not(.pmark),.ev.gone time{text-decoration:line-through;text-decoration-thickness:2px}
+.ev.gone{opacity:.7}.ev.gone span:not(.bell):not(.pmark),.ev.gone time{text-decoration:line-through;text-decoration-thickness:2px}
 .hsbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.hsseg{display:inline-flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden}.hsseg button{border:0;background:var(--paper);padding:0 18px;min-height:40px;font:inherit;cursor:pointer}.hsseg button[aria-pressed=true]{background:var(--hot);color:#fff;font-weight:700}
 .hsnav{display:flex;align-items:center;gap:8px}.hsnav b{min-width:150px;text-align:center;font:600 20px "Cormorant Garamond",serif}
 .hschips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hschips span{padding:4px 10px;border-radius:99px;font-size:13px}.hschips .pz{background:var(--rose2)}
@@ -684,7 +684,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 51</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 52</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -874,7 +874,7 @@ function occurs(e,ds){
  return false;
 }
 const onAll=ds=>evs().filter(e=>occurs(e,ds)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
-const on=ds=>ds<today()?[]:onAll(ds); // las citas de días pasados solo se ven en el Historial
+const on=ds=>onAll(ds); // las citas pasadas se quedan en la agenda (tachadas) y también en el Historial
 const isDone=(e,ds)=>!!(e.doneOn&&e.doneOn[ds]);
 
 /* ---------- estado de vista ---------- */

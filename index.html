@@ -103,7 +103,11 @@ form.row{display:flex;gap:8px;margin-bottom:12px}
 input[type=text],input[type=date],input[type=time],select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);width:100%}
 textarea{min-height:80px;resize:vertical}
 .items{list-style:none;padding:0;margin:0;max-width:720px}
-.items li{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;border-bottom:1px solid var(--line);min-height:48px}
+.items li{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;align-items:center;border-bottom:1px solid var(--line);min-height:48px}
+.items .litx{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 4px;cursor:text;line-height:1.45}.items .lied{font-size:16px;opacity:.75}
+.items li.liedit{display:block;padding:8px 0}.liedit textarea,.liadd textarea{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;font:inherit;line-height:1.45;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper,#fff)}
+.libtns{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.row.liadd{align-items:flex-end}.row.liadd textarea{flex:1}
 .items li.done span{text-decoration:line-through;color:var(--soft)}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);justify-self:center}
 .x{border:0;background:none;width:44px;height:44px;color:var(--soft);font-size:20px}
@@ -687,7 +691,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 53</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 54</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -990,13 +994,15 @@ function vDia0(){
   <aside class="side">${diaMood(ds)}<div class="card"><h2>Pegatinas y diario</h2><p class="bigstk">${stkOf(ds).map(stkR).join(' ')||'<span class="note">Sin pegatinas</span>'}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="stk" data-d="${ds}">Pegatinas</button><a class="btn" href="#diario">Escribir en el diario${(items['jr-'+ds]||{}).mood?' '+items['jr-'+ds].mood:''}</a></div></div><div class="card"><h2>Pendientes</h2>${tasks.length?`<ul class="items">${tasks.slice(0,8).map(itemLi).join('')}</ul>`:'<p class="empty">Sin pendientes.</p>'}<p class="note"><a href="#listas">Ver todas las listas</a></p></div>${upcoming()}</aside></div>`;
 }
 
-const itemLi=i=>`<li class="${i.done?'done':''}"><input type="checkbox" data-act="tick" data-id="${i.id}" ${i.done?'checked':''} aria-label="Hecho"><span>${esc(i.text)}</span><button class="x" data-act="delItem" data-id="${i.id}" aria-label="Borrar">×</button></li>`;
+let liEdit=null;
+const itemLi=i=>i.id===liEdit?`<li class="liedit"><form id="liEditF" data-id="${i.id}"><textarea name="t" rows="3" maxlength="2000" data-grow aria-label="Editar pendiente">${esc(i.text)}</textarea><div class="libtns"><button type="button" class="btn" data-act="liCancel">Cancelar</button><button class="btn main">Guardar</button></div></form></li>`
+ :`<li class="${i.done?'done':''}"><input type="checkbox" data-act="tick" data-id="${i.id}" ${i.done?'checked':''} aria-label="Hecho"><span class="litx" data-act="editLi" data-id="${i.id}" role="button" tabindex="0" title="Toca para editar">${esc(i.text)}</span><button class="x lied" data-act="editLi" data-id="${i.id}" aria-label="Editar">✏️</button><button class="x" data-act="delItem" data-id="${i.id}" aria-label="Borrar">×</button></li>`;
 
 function vListas(){
  const its=Object.values(items).filter(i=>i.kind==='li'&&i.list===list).sort((a,b)=>(a.done-b.done)||(a.at-b.at));
  return `<div class="top"><h1>Listas${SPRIG}</h1></div>
   <div class="ltabs">${Object.entries(LISTS).map(([k,v])=>`<button data-act="list" data-l="${k}" ${k===list?'aria-current="true"':''}>${v} <span class="when">${Object.values(items).filter(i=>i.kind==='li'&&i.list===k&&!i.done).length}</span></button>`).join('')}</div>
-  <form class="row" id="addItem"><label class="sr" for="itx">Nuevo elemento</label><input type="text" id="itx" maxlength="200" placeholder="Añadir a ${LISTS[list].toLowerCase()}…" autocomplete="off"><button class="btn main">Añadir</button></form>
+  <form class="row liadd" id="addItem"><label class="sr" for="itx">Nuevo elemento</label><textarea id="itx" rows="3" maxlength="2000" data-grow placeholder="Escribe aquí… (Enter hace un salto de línea; toca Añadir para guardar)"></textarea><button class="btn main">Añadir</button></form>
   ${its.length?`<ul class="items">${its.map(itemLi).join('')}</ul>`:'<p class="empty">Esta lista está vacía.</p>'}
   ${its.some(i=>i.done)?`<p><button class="btn" data-act="clearDone">Quitar los marcados</button></p>`:''}`;
 }
@@ -1809,6 +1815,8 @@ document.addEventListener('click',ev=>{
  else if(a==='pgDel'){const p=items[b.dataset.id];if(p&&confirm('¿Borrar el pago "'+p.name+'"? También se quitan sus avisos.')){EVC=null;delete items['pgev-'+p.id];pending['pgev-'+p.id]='del';push('pgev-'+p.id);remove(p.id)}}
  else if(a==='dpQ'){const i=$('#dpA');if(i){i.value=(+i.value||0)+ +b.dataset.v;i.focus()}}
  else if(a==='svEmo'){const id='sv-'+pd(cur).getFullYear();save({...(items[id]||{id,kind:'tx',at:Date.now()}),emo:b.dataset.e})}
+ else if(a==='editLi'){liEdit=b.dataset.id;render();const t=document.querySelector('#liEditF textarea');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length);t.style.height='auto';t.style.height=t.scrollHeight+'px'}}
+ else if(a==='liCancel'){liEdit=null;render()}
  else if(a==='clearDone')Object.values(items).filter(i=>i.kind==='li'&&i.list===list&&i.done).forEach(i=>remove(i.id));
  else if(a==='hab'){const h=items[b.dataset.id];if(h){const days={...(h.days||{})};if(days[ds])delete days[ds];else days[ds]=1;save({...h,days})}}
  else if(a==='delHab')remove(b.dataset.id);
@@ -1871,6 +1879,7 @@ document.addEventListener('click',ev=>{
  unlockAudio();
 });
 document.addEventListener('input',ev=>{const t=ev.target;
+ if(t.dataset&&t.dataset.grow!=null){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,innerHeight*.6)+'px'}
  if(t.dataset.kdpct){const v=+t.value,pv=$('#kdPv');if(pv)pv.textContent=v+'%';return}
  if(t.id==='kdQ'){kdQ=t.value;const q=norm(kdQ);document.querySelectorAll('.kdq').forEach(e=>{e.hidden=!!q&&!norm(e.textContent).includes(q)});return}
  if(t.dataset.fid){const id=t.dataset.fid;editQ(id,{id,kind:'tx',at:Date.now()},{[t.dataset.f]:t.value});if(t.dataset.sv)svLive();return}
@@ -1898,6 +1907,7 @@ document.addEventListener('submit',ev=>{
  if(ev.target.id==='kdAdd'){ev.preventDefault();const k=items[bkOpen],x=ev.target.x.value.trim();if(k&&x)save({...k,hl:[...(k.hl||[]),{id:uid(),x,n:'',loc:'',pg:'',at:Date.now()}]});return}
  if(ev.target.id==='addBook'){ev.preventDefault();const F=ev.target,t=F.t.value.trim();if(!t)return;const fl=F.c.files[0];(fl?shrink(fl,360).catch(()=>''):Promise.resolve('')).then(cv=>{bkF='todos';const bf=F.f&&F.f.files[0];if(bf){lAdd([bf],{title:t,author:F.a.value.trim(),status:F.s.value,cover:cv});return}save({id:uid(),kind:'bk',title:t,author:F.a.value.trim(),status:F.s.value,pct:F.s.value==='leido'?100:F.s.value==='leyendo'?1:0,stars:0,cover:cv,fin:F.s.value==='leido'?Date.now():0,at:Date.now()})})}
  if(ev.target.id==='addItem'){ev.preventDefault();const v=$('#itx').value.trim();if(v){save({id:uid(),kind:'li',list,text:v,done:false,at:Date.now()});$('#itx').focus()}}
+ if(ev.target.id==='liEditF'){ev.preventDefault();const k=items[ev.target.dataset.id],v=ev.target.t.value.trim();liEdit=null;if(k&&v)save({...k,text:v});else render()}
  if(ev.target.id==='addHab'){ev.preventDefault();const v=$('#hbx').value.trim();if(v){const n=Object.values(items).filter(i=>i.kind==='hb').length;save({id:uid(),kind:'hb',name:v,color:HCOL[n%HCOL.length],days:{},at:Date.now()});$('#hbx').focus()}}
 });
 let keepCur=false;

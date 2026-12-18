@@ -236,6 +236,17 @@ textarea.paper{min-height:58vh;padding:10px 16px;font-size:17px;line-height:28px
 .stars{display:flex}.stars button{background:none;border:0;font-size:24px;padding:0 1px;min-height:40px;min-width:26px;color:#e2b33c}
 .chipb{justify-self:start;border:1px solid var(--line);background:var(--rose2);border-radius:14px;padding:4px 10px;font-size:13px;min-height:32px}
 .bk .x{position:absolute;top:2px;right:2px;background:#fffc;border-radius:50%;width:36px;height:36px}
+.bk .cv[data-act]{cursor:pointer}
+.kdbtns{display:flex;gap:8px;flex-wrap:wrap}.kdbtns .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;position:relative}
+.kdhow p{margin:6px 0}.kdbtns a.btn{color:inherit}[data-kdpct]{accent-color:var(--hot)}.kdhl{margin-top:12px}#kdAdd{margin-top:8px}
+.kdbar{height:6px;border-radius:4px;background:var(--line);overflow:hidden}.kdbar i{display:block;height:100%;background:var(--hot);border-radius:4px}
+.kdn{background:var(--paper)}
+.kdhead{display:grid;grid-template-columns:minmax(110px,160px) 1fr;gap:14px;align-items:start}.kdcv{border:0;padding:0;background:none}
+.kdhl{display:grid;gap:10px}
+.kdq{margin:0;background:var(--paper);border:1px solid var(--line);border-left:4px solid #e2b33c;border-radius:12px;padding:10px 44px 10px 14px;position:relative}
+.kdq.nt{border-left-color:#8fb4d9}.kdq p{margin:0 0 6px;font:500 17px/1.45 "Cormorant Garamond",serif}.kdq .kdnote{font:14px/1.4 inherit;opacity:.8}
+.kdq .x{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:50%;background:none}
+@media (min-width:820px){.kdhl{grid-template-columns:1fr 1fr}}
 .moods{display:flex;gap:6px;flex-wrap:wrap}
 .moods button{font-size:30px;background:none;border:2px solid transparent;border-radius:50%;width:56px;height:56px;padding:0}
 .moods button[aria-pressed=true]{border-color:var(--hot);background:var(--rose2)}
@@ -638,7 +649,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 44</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 45</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -1116,13 +1127,14 @@ function vNotas(){const ns=Object.values(items).filter(i=>i.kind==='nt').sort((a
 const BST={leyendo:'Leyendo',leido:'Leído',quiero:'Quiero leer'};
 const BCOL=['#f9c9d6','#cfe3f5','#d9edd2','#fbe7b5','#e3d6f5','#fcd9c2'];
 let bkF='todos';
-function vLibros(){const all=Object.values(items).filter(i=>i.kind==='bk').sort((a,b)=>b.at-a.at),bs=bkF==='todos'?all:all.filter(b=>b.status===bkF);
+function vLibros(){if(bkOpen&&items[bkOpen])return vLibro(items[bkOpen]);bkOpen=null;const all=Object.values(items).filter(i=>i.kind==='bk').sort((a,b)=>b.at-a.at),bs=bkF==='todos'?all:all.filter(b=>b.status===bkF);
  const y=new Date().getFullYear(),leidos=all.filter(b=>b.status==='leido'&&new Date(b.fin||b.at).getFullYear()===y).length;
  return `<div class="top"><h1>Mis libros${SPRIG}</h1></div>
  <p class="note" style="margin-top:0">Este año has leído <b>${leidos}</b> ${leidos===1?'libro':'libros'}.</p>
  <details class="card" ${all.length?'':'open'}><summary><b>+ Añadir libro</b></summary><form id="addBook" style="display:grid;gap:8px;margin-top:10px"><input type="text" name="t" maxlength="120" placeholder="Título" required><input type="text" name="a" maxlength="80" placeholder="Autor"><select name="s">${Object.entries(BST).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><label class="note">Portada (opcional) <input type="file" name="c" accept="image/*"></label><button class="btn main">Guardar libro</button></form></details>
+ ${kdBox()}
  <div class="ltabs" style="margin-top:14px">${Object.entries({todos:'Todos',...BST}).map(([k,l])=>`<button data-act="bkF" data-f="${k}" ${k===bkF?'aria-current="true"':''}>${l} <span class="when">${k==='todos'?all.length:all.filter(b=>b.status===k).length}</span></button>`).join('')}</div>
- ${bs.length?`<div class="bks">${bs.map((b,i)=>`<article class="bk"><div class="cv" style="background:${BCOL[i%BCOL.length]}">${b.cover?`<img src="${b.cover}" alt="">`:esc(b.title)}</div><b>${esc(b.title)}</b>${b.author?`<span class="when">${esc(b.author)}</span>`:''}<div class="stars" role="group" aria-label="Calificación">${[1,2,3,4,5].map(n=>`<button data-act="star" data-id="${b.id}" data-n="${n}" aria-label="${n} estrellas">${n<=(b.stars||0)?'★':'☆'}</button>`).join('')}</div><button class="chipb" data-act="bkSt" data-id="${b.id}">${BST[b.status]||'Leyendo'}</button><button class="x" data-act="delItem" data-id="${b.id}" aria-label="Borrar libro">×</button></article>`).join('')}</div>`:'<p class="empty">No hay libros aquí todavía.</p>'}`}
+ ${bs.length?`<div class="bks">${bs.map((b,i)=>`<article class="bk"><div class="cv" data-act="bkOpen" data-id="${b.id}" role="button" tabindex="0" aria-label="Abrir ${esc(b.title)}" style="background:${BCOL[i%BCOL.length]}">${b.cover?`<img src="${b.cover}" alt="">`:esc(b.title)}</div><b>${esc(b.title)}</b>${b.author?`<span class="when">${esc(b.author)}</span>`:''}<div class="stars" role="group" aria-label="Calificación">${[1,2,3,4,5].map(n=>`<button data-act="star" data-id="${b.id}" data-n="${n}" aria-label="${n} estrellas">${n<=(b.stars||0)?'★':'☆'}</button>`).join('')}</div><button class="chipb" data-act="bkSt" data-id="${b.id}">${BST[b.status]||'Leyendo'}</button>${kdCard(b)}<button class="x" data-act="delItem" data-id="${b.id}" aria-label="Borrar libro">×</button></article>`).join('')}</div>`:'<p class="empty">No hay libros aquí todavía.</p>'}`}
 
 /* Diario (journaling) */
 const MOODS=[['😄','Feliz'],['🙂','Bien'],['😐','Normal'],['😔','Triste'],['😢','Mal'],['😡','Enojado'],['😴','Cansado']];
@@ -1300,6 +1312,49 @@ function closePortada(go){const P=$('#portada');if(!P||P.classList.contains('out
  P.classList.add('out');document.body.classList.remove('ptopen');setTimeout(()=>P.remove(),matchMedia('(prefers-reduced-motion: reduce)').matches?0:900)}
 document.addEventListener('click',e=>{const P=e.target.closest('#portada');if(!P)return;const b=e.target.closest('[data-pt]');if(b&&b.dataset.pt==='idle'){if(e.target.matches('input')){try{localStorage.setItem('agenda.ptidle',e.target.checked?'1':'0')}catch(x){}}return}if(b&&b.dataset.pt==='m'){closePortada(+b.dataset.m);return}closePortada()});
 document.addEventListener('keydown',e=>{if($('#portada')&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')&&!e.target.closest('.pttabs')){e.preventDefault();closePortada()}});
+/* Kindle: importar subrayados (My Clippings.txt o cuaderno exportado de la app) */
+let bkOpen=null,kdQ='';
+const KD_READ='https://read.amazon.com/';
+function kdNorm(s){return norm(String(s||'').replace(/^\uFEFF/,'')).replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim()}
+function kdLoc(m){const r=/(?:location|loc\.?|posici[oó]n|ubicaci[oó]n)\s*([\d]+(?:-[\d]+)?)/i.exec(m),p=/(?:page|p[aá]gina)\s*([\divxlc]+(?:-[\d]+)?)/i.exec(m);return{loc:r?r[1]:'',pg:p?p[1]:''}}
+function kdKind(m){m=m.toLowerCase();if(/bookmark|marcador/.test(m))return 'bm';if(/\bnote\b|\bnota\b/.test(m))return 'nt';return 'hl'}
+function kdSplitTitle(l){l=l.replace(/^\uFEFF/,'').trim();const m=/^(.*?)\s*\(([^()]*)\)\s*$/.exec(l);return m?{t:m[1].trim(),a:m[2].trim()}:{t:l,a:''}}
+function kdClip(txt){const out={};for(const ch of txt.split(/={5,}/)){const L=ch.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(L.length<2||L[1][0]!=='-')continue;const {t,a}=kdSplitTitle(L[0]),k=kdKind(L[1]);if(k==='bm'||!t)continue;const body=L.slice(2).join('\n').trim();if(!body)continue;const b=out[t]||(out[t]={t,a,hl:[]});if(!b.a&&a)b.a=a;b.hl.push({k,x:body,...kdLoc(L[1])})}return Object.values(out)}
+function kdHtml(txt){const D=new DOMParser().parseFromString(txt,'text/html'),t=(D.querySelector('.bookTitle')||{}).textContent,a=(D.querySelector('.authors')||{}).textContent;if(!t)return[];const b={t:t.trim(),a:(a||'').trim(),hl:[]};let h='';for(const el of D.querySelectorAll('.noteHeading,.noteText')){if(el.classList.contains('noteHeading')){h=el.textContent;continue}const x=Array.from(el.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim()||el.textContent.trim();if(x)b.hl.push({k:kdKind(h.split('-')[0]),x,...kdLoc(h)})}return[b]}
+function kdMerge(list){const byT={};for(const i of Object.values(items))if(i.kind==='bk')byT[kdNorm(i.title)]=i;let nb=0,nh=0;
+ for(const B of list){const key=kdNorm(B.t);let bk=byT[key];const isNew=!bk;bk=bk?{...bk,hl:(bk.hl||[]).slice()}:{id:uid(),kind:'bk',title:B.t.slice(0,120),author:(B.a||'').slice(0,80),status:'leyendo',stars:0,cover:'',fin:0,at:Date.now(),hl:[]};
+  const seen=new Set(bk.hl.flatMap(h=>[kdNorm(h.x),h.n?kdNorm(h.n):'']));let add=0;
+  for(const h of B.hl){if(h.k==='nt'){if(seen.has(kdNorm(h.x)))continue;const last=bk.hl[bk.hl.length-1];if(last&&last.loc&&h.loc&&String(last.loc).split('-').pop()===String(h.loc).split('-')[0]&&!last.n){last.n=h.x;seen.add(kdNorm(h.x));add++;continue}}const k=kdNorm(h.x);if(seen.has(k))continue;seen.add(k);bk.hl.push({id:uid(),x:h.x,n:'',note:h.k==='nt',loc:h.loc||'',pg:h.pg||'',at:Date.now()});add++}
+  if(isNew&&!add)continue;if(isNew){nb++;bk.src='kindle'}if(!bk.author&&B.a)bk.author=B.a.slice(0,80);nh+=add;bk.kup=Date.now();items[bk.id]=bk;byT[key]=bk;bk.upd=Date.now();pending[bk.id]='set';push(bk.id)}
+ EVC=null;persist();render();return{nb,nh}}
+async function kdImport(fl){const st=document.getElementById('kdSt');const say=m=>{if(st)st.textContent=m};say('Leyendo el archivo…');
+ try{const txt=await fl.text();const list=/class=["']?(bookTitle|noteText)/.test(txt)?kdHtml(txt):kdClip(txt);
+  if(!list.length){say('No encontré subrayados en ese archivo. Usa “My Clippings.txt” del Kindle o el cuaderno exportado desde la app Kindle.');return}
+  const r=kdMerge(list);const m=!r.nh&&!r.nb?'Ya tenías todo importado: no hay subrayados nuevos.':`Listo: ${r.nh} ${r.nh===1?'subrayado nuevo':'subrayados nuevos'}${r.nb?` y ${r.nb} ${r.nb===1?'libro nuevo':'libros nuevos'}`:''} de Kindle.`;const s2=document.getElementById('kdSt');if(s2)s2.textContent=m;setStatus(m)}
+ catch(e){say('No se pudo leer el archivo.')}}
+function kdSearchUrl(b){return 'https://www.amazon.com/s?i=digital-text&k='+encodeURIComponent((b.title+' '+(b.author||'')).trim())}
+function kdOpenUrl(b){return b.asin?KD_READ+'?asin='+encodeURIComponent(b.asin):KD_READ}
+function kdBox(){return `<details class="card kdbox"><summary><b>📖 Vincular con Kindle</b> <span class="when">subrayados, notas y avance</span></summary>
+ <div style="display:grid;gap:10px;margin-top:10px">
+ <div class="kdbtns"><label class="btn main">📥 Importar de Kindle<input type="file" id="kdFile" accept=".txt,.html,.htm,text/plain,text/html" class="sr"></label><a class="btn" href="${KD_READ}" target="_blank" rel="noopener">📱 Abrir Kindle</a></div>
+ <p class="status" id="kdSt" aria-live="polite" style="margin:0"></p>
+ <div class="note kdhow"><b>¿Cómo saco mis subrayados?</b>
+ <p><b>Desde la app Kindle (celular o tableta):</b> abre el libro → toca el ícono del cuaderno (Notas) → Compartir / Exportar cuaderno → guarda o envíate el archivo y elígelo aquí.</p>
+ <p><b>Desde un lector Kindle:</b> conéctalo por cable USB → abre la carpeta <i>documents</i> → copia <i>My Clippings.txt</i> (o <i>Mis recortes.txt</i>) y elígelo aquí. Trae todos tus libros a la vez.</p>
+ <p>Todo se guarda solo en este equipo. Si vuelves a importar, solo se agregan los subrayados nuevos.</p></div></div></details>`}
+function kdCard(b){const p=+b.pct||0,n=(b.hl||[]).length;return (p?`<div class="kdbar" title="${p}% leído"><i style="width:${p}%"></i></div><span class="when">${p}% leído</span>`:'')+(n?`<button class="chipb kdn" data-act="bkOpen" data-id="${b.id}">✍ ${n} ${n===1?'subrayado':'subrayados'}</button>`:'')}
+function vLibro(b){const hl=(b.hl||[]),q=norm(kdQ),sh=q?hl.filter(h=>norm(h.x+' '+(h.n||'')).includes(q)):hl,p=+b.pct||0;
+ return `<div class="top"><button class="btn" data-act="bkOpen" data-id="">← Mis libros</button></div>
+ <div class="kdhead card"><div class="bk kdcv"><div class="cv" style="background:${BCOL[0]}">${b.cover?`<img src="${b.cover}" alt="">`:esc(b.title)}</div></div>
+ <div style="display:grid;gap:8px;align-content:start"><h2 style="margin:0">${esc(b.title)}</h2>${b.author?`<span class="when">${esc(b.author)}</span>`:''}
+ <label class="note">Avance de lectura: <b id="kdPv">${p}%</b><input type="range" min="0" max="100" step="1" value="${p}" data-kdpct="${b.id}" style="width:100%"></label>
+ <div class="kdbtns"><a class="btn main" href="${kdOpenUrl(b)}" target="_blank" rel="noopener">📱 Leer en Kindle</a><a class="btn" href="${kdSearchUrl(b)}" target="_blank" rel="noopener">🔎 Buscar en Kindle</a></div>
+ <details><summary class="note">Código del libro en Kindle (ASIN, opcional)</summary><input type="text" maxlength="12" placeholder="Ej. B00XXXXXXX" value="${esc(b.asin||'')}" data-kdasin="${b.id}" style="margin-top:6px"><p class="note">Con el ASIN, “Leer en Kindle” abre directo ese libro. Lo ves en la página del libro en Amazon.</p></details></div></div>
+ <h2>Subrayados y notas <span class="when">${hl.length}</span></h2>
+ ${hl.length>3?`<input type="search" id="kdQ" placeholder="Buscar en mis subrayados…" value="${esc(kdQ)}">`:''}
+ <form id="kdAdd" class="card" style="display:grid;gap:8px"><textarea name="x" rows="2" maxlength="2000" placeholder="Agregar una frase o nota a mano…" required></textarea><button class="btn">Guardar frase</button></form>
+ ${sh.length?`<div class="kdhl">${sh.map(h=>`<blockquote class="kdq${h.note?' nt':''}">${h.note?'<span class="when">📝 Nota</span>':''}<p>${esc(h.x)}</p>${h.n?`<p class="kdnote">📝 ${esc(h.n)}</p>`:''}<footer class="when">${[h.pg?'Pág. '+esc(h.pg):'',h.loc?'Posición '+esc(h.loc):''].filter(Boolean).join(' · ')}</footer><button class="x" data-act="kdDel" data-id="${b.id}" data-h="${h.id}" aria-label="Borrar subrayado">×</button></blockquote>`).join('')}</div>`:`<p class="empty">${hl.length?'Nada coincide con la búsqueda.':'Aún no hay subrayados. Impórtalos desde Kindle en Mis libros o agrégalos a mano.'}</p>`}`}
+
 const money=n=>'S/ '+(+n||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 let svT=0;function svLive(){clearTimeout(svT);svT=setTimeout(()=>{const T=document.createElement('div');T.innerHTML=vAhorro();for(const k of ['svSum','svMes']){const a=document.getElementById(k),b=T.querySelector('#'+k);if(a&&b)a.replaceWith(b)}},250)}
 const SVE=['🐷','✈️','💻','🏠','🚗','🎓','💍','🎁','🛟','📱'];
@@ -1553,6 +1608,8 @@ document.addEventListener('click',ev=>{
  else if(a==='delNote'){if(confirm('¿Borrar esta nota?')){remove(b.dataset.id);nota=null;render()}}
  else if(a==='paper'){const n=items[nota];if(n)save({...n,paper:b.dataset.p})}
  else if(a==='bkF'){bkF=b.dataset.f;render()}
+ else if(a==='bkOpen'){bkOpen=b.dataset.id||null;kdQ='';render();scrollTo(0,0)}
+ else if(a==='kdDel'){const k=items[b.dataset.id];if(k&&confirm('¿Borrar este subrayado?'))save({...k,hl:(k.hl||[]).filter(h=>h.id!==b.dataset.h)})}
  else if(a==='star'){const k=items[b.dataset.id],n=+b.dataset.n;if(k)save({...k,stars:k.stars===n?n-1:n})}
  else if(a==='bkSt'){const k=items[b.dataset.id];if(k){const o=Object.keys(BST),nx=o[(o.indexOf(k.status)+1)%o.length];save({...k,status:nx,fin:nx==='leido'?Date.now():k.fin})}}
  else if(a==='mood'){const id='jr-'+cur,j=items[id]||{id,kind:'jr',date:cur,at:Date.now()};save({...j,mood:j.mood===b.dataset.m?'':b.dataset.m})}
@@ -1600,11 +1657,16 @@ document.addEventListener('click',ev=>{
  unlockAudio();
 });
 document.addEventListener('input',ev=>{const t=ev.target;
+ if(t.dataset.kdpct){const v=+t.value,pv=$('#kdPv');if(pv)pv.textContent=v+'%';return}
+ if(t.id==='kdQ'){kdQ=t.value;const q=norm(kdQ);document.querySelectorAll('.kdq').forEach(e=>{e.hidden=!!q&&!norm(e.textContent).includes(q)});return}
  if(t.dataset.fid){const id=t.dataset.fid;editQ(id,{id,kind:'tx',at:Date.now()},{[t.dataset.f]:t.value});if(t.dataset.sv)svLive();return}
  if(t.dataset.jr){const ds=t.dataset.d,id='jr-'+ds;editQ(id,{id,kind:'jr',date:ds,at:Date.now()},{[t.dataset.jr]:t.value})}
  else if((t.id==='ntT'||t.id==='ntB')&&items[nota]){editQ(nota,null,t.id==='ntT'?{title:t.value}:{body:t.value});if(t.id==='ntT'){const l=document.querySelector(`[data-nt="${nota}"]`);if(l)l.textContent=t.value||'Sin título'}}
 });
 document.addEventListener('change',async ev=>{const t=ev.target;
+ if(t.id==='kdFile'&&t.files[0]){await kdImport(t.files[0]);t.value='';return}
+ if(t.dataset&&t.dataset.kdpct){const k=items[t.dataset.kdpct];if(k){const v=+t.value;save({...k,pct:v,status:v>=100?'leido':(k.status==='quiero'&&v>0?'leyendo':k.status),fin:v>=100&&k.status!=='leido'?Date.now():k.fin})}return}
+ if(t.dataset&&t.dataset.kdasin){const k=items[t.dataset.kdasin];if(k)save({...k,asin:t.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'')});return}
  if(t.dataset&&t.dataset.rr){persist();render();return}
  if(t.dataset&&t.dataset.up&&t.files[0]){const [id,f]=t.dataset.up.split('|');try{const im=await shrink(t.files[0],900);save({...(items[id]||{id,kind:'tx',at:Date.now()}),[f]:im})}catch(e){setStatus('No se pudo leer la foto.')}return}
  if(t.dataset&&t.dataset.cl&&t.files[0]){try{clAdd(t.dataset.cl,'img',await shrink(t.files[0],700))}catch(e){setStatus('No se pudo leer la foto.')}return}
@@ -1619,6 +1681,7 @@ document.addEventListener('submit',ev=>{
  if(ev.target.id==='addWish'){ev.preventDefault();const v=$('#wlx').value.trim();if(v){save({id:uid(),kind:'wl',text:v,price:parseFloat($('#wlp').value)||0,done:false,at:Date.now()});$('#wlx').focus()}}
  if(ev.target.id==='addGoal'){ev.preventDefault();const v=$('#glx').value.trim();if(v){const st=$('#gls').value.trim();save({id:uid(),kind:'gl',text:v,area:glArea,why:$('#glw').value.trim(),steps:st?[{t:st,d:false}]:[],year:pd(cur).getFullYear(),done:false,at:Date.now()});glMsg('🎯 Meta añadida. Ahora divídela en pasos pequeños.')}}
  if(ev.target.classList&&ev.target.classList.contains('glsf')){ev.preventDefault();const id=ev.target.dataset.id,g=items[id],v=ev.target.s.value.trim();if(g&&v){save({...g,steps:[...(g.steps||[]),{t:v,d:false}]});const f=document.querySelector(`.glsf[data-id="${id}"] input`);if(f)f.focus()}}
+ if(ev.target.id==='kdAdd'){ev.preventDefault();const k=items[bkOpen],x=ev.target.x.value.trim();if(k&&x)save({...k,hl:[...(k.hl||[]),{id:uid(),x,n:'',loc:'',pg:'',at:Date.now()}]});return}
  if(ev.target.id==='addBook'){ev.preventDefault();const F=ev.target,t=F.t.value.trim();if(!t)return;const fl=F.c.files[0];(fl?shrink(fl,360).catch(()=>''):Promise.resolve('')).then(cv=>{bkF='todos';save({id:uid(),kind:'bk',title:t,author:F.a.value.trim(),status:F.s.value,stars:0,cover:cv,fin:F.s.value==='leido'?Date.now():0,at:Date.now()})})}
  if(ev.target.id==='addItem'){ev.preventDefault();const v=$('#itx').value.trim();if(v){save({id:uid(),kind:'li',list,text:v,done:false,at:Date.now()});$('#itx').focus()}}
  if(ev.target.id==='addHab'){ev.preventDefault();const v=$('#hbx').value.trim();if(v){const n=Object.values(items).filter(i=>i.kind==='hb').length;save({id:uid(),kind:'hb',name:v,color:HCOL[n%HCOL.length],days:{},at:Date.now()});$('#hbx').focus()}}

@@ -649,7 +649,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 45</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 46</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -1321,27 +1321,35 @@ function kdKind(m){m=m.toLowerCase();if(/bookmark|marcador/.test(m))return 'bm';
 function kdSplitTitle(l){l=l.replace(/^\uFEFF/,'').trim();const m=/^(.*?)\s*\(([^()]*)\)\s*$/.exec(l);return m?{t:m[1].trim(),a:m[2].trim()}:{t:l,a:''}}
 function kdClip(txt){const out={};for(const ch of txt.split(/={5,}/)){const L=ch.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(L.length<2||L[1][0]!=='-')continue;const {t,a}=kdSplitTitle(L[0]),k=kdKind(L[1]);if(k==='bm'||!t)continue;const body=L.slice(2).join('\n').trim();if(!body)continue;const b=out[t]||(out[t]={t,a,hl:[]});if(!b.a&&a)b.a=a;b.hl.push({k,x:body,...kdLoc(L[1])})}return Object.values(out)}
 function kdHtml(txt){const D=new DOMParser().parseFromString(txt,'text/html'),t=(D.querySelector('.bookTitle')||{}).textContent,a=(D.querySelector('.authors')||{}).textContent;if(!t)return[];const b={t:t.trim(),a:(a||'').trim(),hl:[]};let h='';for(const el of D.querySelectorAll('.noteHeading,.noteText')){if(el.classList.contains('noteHeading')){h=el.textContent;continue}const x=Array.from(el.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim()||el.textContent.trim();if(x)b.hl.push({k:kdKind(h.split('-')[0]),x,...kdLoc(h)})}return[b]}
-function kdMerge(list){const byT={};for(const i of Object.values(items))if(i.kind==='bk')byT[kdNorm(i.title)]=i;let nb=0,nh=0;
- for(const B of list){const key=kdNorm(B.t);let bk=byT[key];const isNew=!bk;bk=bk?{...bk,hl:(bk.hl||[]).slice()}:{id:uid(),kind:'bk',title:B.t.slice(0,120),author:(B.a||'').slice(0,80),status:'leyendo',stars:0,cover:'',fin:0,at:Date.now(),hl:[]};
-  const seen=new Set(bk.hl.flatMap(h=>[kdNorm(h.x),h.n?kdNorm(h.n):'']));let add=0;
-  for(const h of B.hl){if(h.k==='nt'){if(seen.has(kdNorm(h.x)))continue;const last=bk.hl[bk.hl.length-1];if(last&&last.loc&&h.loc&&String(last.loc).split('-').pop()===String(h.loc).split('-')[0]&&!last.n){last.n=h.x;seen.add(kdNorm(h.x));add++;continue}}const k=kdNorm(h.x);if(seen.has(k))continue;seen.add(k);bk.hl.push({id:uid(),x:h.x,n:'',note:h.k==='nt',loc:h.loc||'',pg:h.pg||'',at:Date.now()});add++}
-  if(isNew&&!add)continue;if(isNew){nb++;bk.src='kindle'}if(!bk.author&&B.a)bk.author=B.a.slice(0,80);nh+=add;bk.kup=Date.now();items[bk.id]=bk;byT[key]=bk;bk.upd=Date.now();pending[bk.id]='set';push(bk.id)}
+const kdPdoc=b=>/\.(pdf|docx?|txt|rtf|azw3?|mobi|epub|html?|png|jpe?g)$/i.test(b.t)||!b.a||/@|unknown|desconocid/i.test(b.a);
+function kdCsvRows(t){const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','||c===';'||c==='\t'){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))R.push(row);row=[]}else f+=c}row.push(f);if(row.some(x=>x.trim()))R.push(row);return R}
+function kdCsv(t){const R=kdCsvRows(t.replace(/^\uFEFF/,''));if(R.length<2)return[];const H=R[0].map(h=>norm(h).replace(/[^a-z]/g,'')),fi=re=>H.findIndex(h=>re.test(h));
+ const ti=fi(/^(title|titulo|productname|nombredelproducto|booktitle)$/)>=0?fi(/^(title|titulo|productname|nombredelproducto|booktitle)$/):fi(/title|titulo/),ai=fi(/author|autor/),si=fi(/^asin$/)>=0?fi(/^asin$/):fi(/asin/),ty=fi(/type|tipo|category|categoria|origin|origen/);if(ti<0)return[];
+ const out=[];for(const r of R.slice(1)){const t2=(r[ti]||'').trim();if(!t2)continue;if(ty>=0&&/pdoc|personal|sample|muestra|periodical|revista/i.test(r[ty]||''))continue;out.push({t:t2,a:ai>=0?(r[ai]||'').trim():'',asin:si>=0?(r[si]||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,''):'',lib:1,hl:[]})}return out}
+function kdMerge(list,withHl){const byT={};for(const i of Object.values(items))if(i.kind==='bk')byT[kdNorm(i.title)]=i;let nb=0,nh=0;
+ for(const B of list){const key=kdNorm(B.t);if(!B.lib&&kdPdoc(B))continue;let bk=byT[key];const isNew=!bk;bk=bk?{...bk,hl:(bk.hl||[]).slice()}:{id:uid(),kind:'bk',title:B.t.slice(0,120),author:(B.a||'').slice(0,80),status:'leyendo',stars:0,cover:'',fin:0,at:Date.now(),hl:[]};
+  if(B.asin&&!bk.asin)bk.asin=B.asin;const src=withHl?B.hl:[];const seen=new Set(bk.hl.flatMap(h=>[kdNorm(h.x),h.n?kdNorm(h.n):'']));let add=0;
+  for(const h of src){if(h.k==='nt'){if(seen.has(kdNorm(h.x)))continue;const last=bk.hl[bk.hl.length-1];if(last&&last.loc&&h.loc&&String(last.loc).split('-').pop()===String(h.loc).split('-')[0]&&!last.n){last.n=h.x;seen.add(kdNorm(h.x));add++;continue}}const k=kdNorm(h.x);if(seen.has(k))continue;seen.add(k);bk.hl.push({id:uid(),x:h.x,n:'',note:h.k==='nt',loc:h.loc||'',pg:h.pg||'',at:Date.now()});add++}
+  if(!isNew&&!add&&!(B.asin&&!(items[bk.id]||{}).asin))continue;if(isNew){nb++;bk.src='kindle'}if(!bk.author&&B.a)bk.author=B.a.slice(0,80);nh+=add;bk.kup=Date.now();items[bk.id]=bk;byT[key]=bk;bk.upd=Date.now();pending[bk.id]='set';push(bk.id)}
  EVC=null;persist();render();return{nb,nh}}
 async function kdImport(fl){const st=document.getElementById('kdSt');const say=m=>{if(st)st.textContent=m};say('Leyendo el archivo…');
- try{const txt=await fl.text();const list=/class=["']?(bookTitle|noteText)/.test(txt)?kdHtml(txt):kdClip(txt);
+ try{const txt=await fl.text();const wh=!!(document.getElementById('kdHl')||{}).checked;const list=/class=["']?(bookTitle|noteText)/.test(txt)?kdHtml(txt):/\.(csv|tsv)$/i.test(fl.name)||/^\uFEFF?[^\n]*(title|t[ií]tulo|asin)[^\n]*[,;\t]/i.test(txt.slice(0,600))?kdCsv(txt):kdClip(txt);
   if(!list.length){say('No encontré subrayados en ese archivo. Usa “My Clippings.txt” del Kindle o el cuaderno exportado desde la app Kindle.');return}
-  const r=kdMerge(list);const m=!r.nh&&!r.nb?'Ya tenías todo importado: no hay subrayados nuevos.':`Listo: ${r.nh} ${r.nh===1?'subrayado nuevo':'subrayados nuevos'}${r.nb?` y ${r.nb} ${r.nb===1?'libro nuevo':'libros nuevos'}`:''} de Kindle.`;const s2=document.getElementById('kdSt');if(s2)s2.textContent=m;setStatus(m)}
+  const r=kdMerge(list,wh);const m=!r.nh&&!r.nb?'Ya tenías esos libros en Mis libros: no hay nada nuevo.':`Listo: ${r.nb} ${r.nb===1?'libro nuevo':'libros nuevos'} de tu biblioteca Kindle${r.nh?` y ${r.nh} ${r.nh===1?'subrayado':'subrayados'}`:''}.`;const s2=document.getElementById('kdSt');if(s2)s2.textContent=m;setStatus(m)}
  catch(e){say('No se pudo leer el archivo.')}}
 function kdSearchUrl(b){return 'https://www.amazon.com/s?i=digital-text&k='+encodeURIComponent((b.title+' '+(b.author||'')).trim())}
 function kdOpenUrl(b){return b.asin?KD_READ+'?asin='+encodeURIComponent(b.asin):KD_READ}
-function kdBox(){return `<details class="card kdbox"><summary><b>📖 Vincular con Kindle</b> <span class="when">subrayados, notas y avance</span></summary>
+function kdBox(){return `<details class="card kdbox" ${window.kdBoxO?'open':''} ontoggle="window.kdBoxO=this.open"><summary><b>📖 Vincular con Kindle</b> <span class="when">libros de tu biblioteca</span></summary>
  <div style="display:grid;gap:10px;margin-top:10px">
- <div class="kdbtns"><label class="btn main">📥 Importar de Kindle<input type="file" id="kdFile" accept=".txt,.html,.htm,text/plain,text/html" class="sr"></label><a class="btn" href="${KD_READ}" target="_blank" rel="noopener">📱 Abrir Kindle</a></div>
+ <div class="kdbtns"><label class="btn main">📥 Importar de Kindle<input type="file" id="kdFile" accept=".txt,.html,.htm,.csv,text/plain,text/html,text/csv" class="sr"></label><a class="btn" href="${KD_READ}" target="_blank" rel="noopener">📱 Abrir Kindle</a></div>
+ <label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="kdHl" ${localStorage.getItem('agenda.kdhl')==='1'?'checked':''} onchange="try{localStorage.setItem('agenda.kdhl',this.checked?'1':'0')}catch(e){}"> Incluir también subrayados y notas</label>
  <p class="status" id="kdSt" aria-live="polite" style="margin:0"></p>
- <div class="note kdhow"><b>¿Cómo saco mis subrayados?</b>
+ <div class="note kdhow"><b>¿Cómo traigo mis libros de Kindle?</b>
+ <p>Solo se agregan los <b>libros de tu biblioteca Kindle</b> (título y autor). Los documentos personales (PDF, Word, archivos enviados) se saltan.</p>
+ <p><b>Lista completa de tu biblioteca:</b> en Amazon entra a Cuenta → Privacidad → Solicitar tus datos → Kindle. Amazon te envía un archivo; elige aquí el CSV de tu biblioteca.</p>
  <p><b>Desde la app Kindle (celular o tableta):</b> abre el libro → toca el ícono del cuaderno (Notas) → Compartir / Exportar cuaderno → guarda o envíate el archivo y elígelo aquí.</p>
  <p><b>Desde un lector Kindle:</b> conéctalo por cable USB → abre la carpeta <i>documents</i> → copia <i>My Clippings.txt</i> (o <i>Mis recortes.txt</i>) y elígelo aquí. Trae todos tus libros a la vez.</p>
- <p>Todo se guarda solo en este equipo. Si vuelves a importar, solo se agregan los subrayados nuevos.</p></div></div></details>`}
+ <p>Todo se guarda solo en este equipo. Si vuelves a importar, solo se agrega lo nuevo.</p></div></div></details>`}
 function kdCard(b){const p=+b.pct||0,n=(b.hl||[]).length;return (p?`<div class="kdbar" title="${p}% leído"><i style="width:${p}%"></i></div><span class="when">${p}% leído</span>`:'')+(n?`<button class="chipb kdn" data-act="bkOpen" data-id="${b.id}">✍ ${n} ${n===1?'subrayado':'subrayados'}</button>`:'')}
 function vLibro(b){const hl=(b.hl||[]),q=norm(kdQ),sh=q?hl.filter(h=>norm(h.x+' '+(h.n||'')).includes(q)):hl,p=+b.pct||0;
  return `<div class="top"><button class="btn" data-act="bkOpen" data-id="">← Mis libros</button></div>

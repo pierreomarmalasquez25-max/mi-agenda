@@ -1,4 +1,4 @@
-const C='mi-agenda-v79',AVC='agenda-avisos',LIBS='agenda-libs';  // LIBS: lector de Excel y de imágenes, se guardan aparte para que no se borren en cada versión
+const C='mi-agenda-v80',AVC='agenda-avisos',LIBS='agenda-libs';  // LIBS: lector de Excel y de imágenes, se guardan aparte para que no se borren en cada versión
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','badge.png','aviso-alta.png','aviso-baja.png','aviso-cafe.png','aviso-corazones.png','aviso-dinero.png','aviso-flores.png','aviso-mar.png','aviso-media.png','aviso-noche.png','aviso-pastel.png','aviso-reloj.png','aviso-salud.png','aviso-trabajo.png','aviso-urgente.png','aviso.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==AVC&&k!==LIBS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

@@ -82,7 +82,7 @@ h3{font:600 14px "DM Sans";margin:0 0 6px;color:var(--soft)}
 .wd header{display:flex;justify-content:space-between;align-items:baseline}
 .wd header b{font:600 22px "Cormorant Garamond",serif}
 .ev{display:flex;gap:8px;align-items:flex-start;border:0;border-radius:10px;padding:6px 8px;text-align:start;width:100%;color:#2d2428;font-size:14px}
-.ev time{font-weight:700;font-size:13px;white-space:nowrap}
+.ev time{font-weight:700;font-size:13px;white-space:nowrap;flex:none}.ev>span{min-width:0;overflow-wrap:anywhere}
 .ev .bell{margin-inline-start:auto;flex:none;opacity:.7}
 .ev.done{text-decoration:line-through;opacity:.55}
 .add{border:1px dashed var(--line);background:none;border-radius:10px;min-height:40px;color:var(--soft)}
@@ -327,7 +327,10 @@ body.rdOn{overflow:hidden}
 .rcs.on.rcc .rcg img{animation:rcin .6s ease both}.rcb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.rcb .btn{color:#4a3540}.rcb .btn.main{color:#fff}
 .rctoast .rcth{display:flex;gap:4px;margin-bottom:6px}.rctoast .rcth img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 @media (prefers-reduced-motion:reduce){.rcs,.rcs.on *{animation:none!important;transition:none}}
-.ev.gone{opacity:.7}.ev.gone span:not(.bell):not(.pmark),.ev.gone time{text-decoration:line-through;text-decoration-thickness:2px}
+.wd.today,.cell.today{position:relative;outline:3px solid var(--hot);outline-offset:-2px;box-shadow:0 6px 18px -6px var(--hot)!important;z-index:1}
+.wd.today::before{content:'HOY';position:absolute;top:-11px;right:8px;background:var(--hot);color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:.8px;padding:4px 9px;border-radius:10px;box-shadow:0 2px 6px #0002;z-index:2}
+.hoyb{display:inline-block;vertical-align:middle;background:var(--hot);color:#fff;font:800 12px/1 system-ui,sans-serif;letter-spacing:.8px;padding:5px 10px;border-radius:10px;margin-left:6px}
+
 .hsbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.hsseg{display:inline-flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden}.hsseg button{border:0;background:var(--paper);padding:0 18px;min-height:40px;font:inherit;cursor:pointer}.hsseg button[aria-pressed=true]{background:var(--hot);color:#fff;font-weight:700}
 .hsnav{display:flex;align-items:center;gap:8px}.hsnav b{min-width:150px;text-align:center;font:600 20px "Cormorant Garamond",serif}
 .hschips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hschips span{padding:4px 10px;border-radius:99px;font-size:13px}.hschips .pz{background:var(--rose2)}
@@ -684,7 +687,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 52</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 53</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -981,7 +984,7 @@ function vDia0(){
   rows+=`<div class="hr${ds===today()&&now.getHours()===h?' now':''}"><button class="t" data-act="new" data-d="${ds}" data-t="${hs}:00" aria-label="Nueva cita a las ${h}:00">${h}:00</button><div class="slot">${es.map(e=>evBtn(e,ds)).join('')}${es.length?'':`<button class="add" data-act="new" data-d="${ds}" data-t="${hs}:00" aria-label="Añadir a las ${h}:00"></button>`}</div></div>`;
  }
  const tasks=Object.values(items).filter(i=>i.kind==='li'&&i.list==='pendientes');
- return `<div class="top"><div><h1>${MES[d.getMonth()]}${SPRIG}</h1><div class="dname">${DIA[d.getDay()].toUpperCase()} <b>${pad(d.getDate())}</b></div></div>
+ return `<div class="top"><div><h1>${MES[d.getMonth()]}${SPRIG}</h1><div class="dname">${DIA[d.getDay()].toUpperCase()} <b>${pad(d.getDate())}</b>${ds===today()?' <span class="hoyb">HOY</span>':''}</div></div>
   <div class="ctrl"><button class="btn ic" data-act="shiftD" data-n="-1" aria-label="Día anterior">‹</button><button class="btn" data-act="goToday">Hoy</button><button class="btn ic" data-act="shiftD" data-n="1" aria-label="Día siguiente">›</button><button class="btn main" data-act="new" data-d="${ds}">Nueva cita</button></div></div>
   <div class="day"><div><section class="card porpri"><h2>Por prioridad</h2>${priList(list,ds)}</section><h2 style="margin-top:18px">Por hora</h2>${untimed.length?`<h3>Todo el día</h3><div style="display:grid;gap:4px;margin-bottom:10px">${untimed.map(e=>evBtn(e,ds)).join('')}</div>`:''}<div class="hours">${rows}</div></div>
   <aside class="side">${diaMood(ds)}<div class="card"><h2>Pegatinas y diario</h2><p class="bigstk">${stkOf(ds).map(stkR).join(' ')||'<span class="note">Sin pegatinas</span>'}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="stk" data-d="${ds}">Pegatinas</button><a class="btn" href="#diario">Escribir en el diario${(items['jr-'+ds]||{}).mood?' '+items['jr-'+ds].mood:''}</a></div></div><div class="card"><h2>Pendientes</h2>${tasks.length?`<ul class="items">${tasks.slice(0,8).map(itemLi).join('')}</ul>`:'<p class="empty">Sin pendientes.</p>'}<p class="note"><a href="#listas">Ver todas las listas</a></p></div>${upcoming()}</aside></div>`;

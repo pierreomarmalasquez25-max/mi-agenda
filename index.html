@@ -34,6 +34,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;position:rel
 .qain{width:100%;box-sizing:border-box;min-height:48px;font:16px/1.45 "DM Sans",system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}textarea.qain{min-height:96px;resize:vertical}
 .qamo{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}.qamo button{display:grid;place-items:center;gap:2px;min-height:72px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font:inherit;color:inherit}.qamo button span{font-size:28px}.qamo button[aria-pressed=true]{background:var(--c);border-color:var(--c)}
 .qahb{display:grid;gap:8px}.qahb button{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:inherit;font:600 16px "DM Sans",system-ui,sans-serif;text-align:left;cursor:pointer}.qahb .qack{width:28px;height:28px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;flex:none;color:#fff;font-weight:800}.qahb button[aria-pressed=true] .qack{background:var(--c)}
+.shprev{margin:0;padding:12px 14px;border-radius:12px;background:#f3fbf2;border:1px solid #cfe6cc;white-space:pre-wrap;font:15px/1.5 "DM Sans",system-ui,sans-serif;max-height:40vh;overflow:auto}.shbtns{display:grid;gap:8px}.shbtns .btn{justify-content:flex-start;min-height:48px}#shEv{margin-left:8px}
 .pdls{display:flex;flex-wrap:wrap;gap:8px}.pdls button{min-height:42px;padding:0 14px;border-radius:21px;border:1.5px solid var(--hb,#f3b6c8);background:#fff;color:inherit;font:600 15px "DM Sans",system-ui,sans-serif}.pdls button[aria-checked=true]{background:var(--hot);border-color:var(--hot);color:#fff}#pdTx{width:100%;box-sizing:border-box;min-height:84px;font:16px/1.45 "DM Sans",system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);resize:vertical}
 .menuBtn[aria-current]{background:var(--rose);border-color:var(--hot)}
 header nav#nav{position:absolute;top:100%;left:0;z-index:30;background:var(--paper);border:1px solid var(--hb);border-radius:16px;padding:10px;box-shadow:0 16px 30px -12px #c94a5e55;max-width:min(560px,94vw);margin-top:4px}
@@ -707,7 +708,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 71</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 72</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -757,7 +758,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
   <div id="prevAv" class="prevav" aria-live="polite"></div>
   </div></details>
   <div class="foot">
-   <div><button type="button" class="btn del" id="delEv">Eliminar</button></div>
+   <div><button type="button" class="btn del" id="delEv">Eliminar</button><button type="button" class="btn" id="shEv">📤 Compartir</button></div>
    <div><button type="button" class="btn" id="cancelEv">Cancelar</button><button class="btn main" value="ok">Guardar</button></div>
   </div>
  </form>
@@ -1130,7 +1131,7 @@ function openEv(id,ds,t){
  f.querySelector(`input[name=cat][value=${e.cat in CATS?e.cat:'cita'}]`).checked=true;
  prevAv();tNote();$('#evMore').open=false;
  $('#dlgT').textContent=editing?'Editar cita':'Nueva cita';
- $('#delEv').hidden=!editing;
+ $('#delEv').hidden=!editing;$('#shEv').hidden=!editing;
  dlg.showModal();
 }
 f.addEventListener('submit',ev=>{
@@ -1145,6 +1146,29 @@ f.addEventListener('submit',ev=>{
  if(it.alert>=0)askNotif()
 });
 $('#cancelEv').onclick=()=>dlg.close();
+/* Compartir una cita ya guardada: mensaje listo para WhatsApp u otras apps, y archivo .ics para el calendario de la otra persona */
+function shHora(t){if(!t)return '';let [h,m]=t.split(':').map(Number);const pm=h>=12;h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${pm?'p. m.':'a. m.'}`}
+function shDay(e){return editDay&&occurs(e,editDay)?editDay:e.date}
+function shText(e){const ds=shDay(e),d=pd(ds),L=[`📅 *${e.title}*`,`🗓 ${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()].toLowerCase()}${d.getFullYear()!==new Date().getFullYear()?' de '+d.getFullYear():''}`];
+ L.push(e.time?`⏰ ${shHora(e.time)}`:'⏰ Todo el día');if(e.repeat)L.push('🔁 '+repText(e).replace(/\. Los avisos también se repiten\.$/,'').replace(/, sin fecha de fin$/,''));if(e.notes&&e.notes.trim())L.push(`📝 ${e.notes.trim()}`);return L.join('\n')}
+function shIcs(e){const ds=shDay(e),z=x=>String(x).padStart(2,'0'),D=ds.replace(/-/g,''),esc2=t=>String(t||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m),now=new Date(),st=now.getUTCFullYear()+z(now.getUTCMonth()+1)+z(now.getUTCDate())+'T'+z(now.getUTCHours())+z(now.getUTCMinutes())+'00Z';
+ let ev=['BEGIN:VEVENT','UID:'+e.id+'-'+D+'@mi-agenda','DTSTAMP:'+st];
+ if(e.time){const [h,m]=e.time.split(':').map(Number),end=new Date(pd(ds));end.setHours(h+1,m);ev.push('DTSTART:'+D+'T'+z(h)+z(m)+'00','DTEND:'+end.getFullYear()+z(end.getMonth()+1)+z(end.getDate())+'T'+z(end.getHours())+z(end.getMinutes())+'00')}
+ else{const n=pd(ds);n.setDate(n.getDate()+1);ev.push('DTSTART;VALUE=DATE:'+D,'DTEND;VALUE=DATE:'+n.getFullYear()+z(n.getMonth()+1)+z(n.getDate()))}
+ if(e.repeat&&ds===e.date){const BD=['SU','MO','TU','WE','TH','FR','SA'],iv=+e.iv>1?';INTERVAL='+e.iv:'';let r={d:'FREQ=DAILY'+iv,lv:'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',w:'FREQ=WEEKLY'+iv+';BYDAY='+(e.wd&&e.wd.length?e.wd:[pd(e.date).getDay()]).map(n=>BD[n]).join(','),m:'FREQ=MONTHLY'+iv,y:'FREQ=YEARLY'}[e.repeat];if(r){if(e.until)r+=';UNTIL='+e.until.replace(/-/g,'')+(e.time?'T235959':'');ev.push('RRULE:'+r)}}
+ ev.push('SUMMARY:'+esc2(e.title));if(e.notes)ev.push('DESCRIPTION:'+esc2(e.notes));if(e.alert>=0)ev.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2(e.title),'TRIGGER:-PT'+(+e.alert||0)+'M','END:VALARM');ev.push('END:VEVENT');
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mi agenda//ES','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n')}
+function shOpen(){if(!editing)return;const e=editing,F=$('#qaF');F.dataset.k='share';
+ F.innerHTML=`<h2 id="qaT">📤 Compartir cita</h2><pre class="shprev">${esc(shText(e).replace(/\*/g,''))}</pre><div class="shbtns"><button type="button" class="btn main" data-sh="wa">💬 Enviar por WhatsApp</button>${navigator.share?'<button type="button" class="btn" data-sh="apps">📤 Otras apps (Telegram, correo, SMS…)</button>':''}<button type="button" class="btn" data-sh="ics">📅 Para que la guarde en su calendario</button><button type="button" class="btn" data-sh="copy">📋 Copiar el texto</button></div><div style="display:flex;justify-content:flex-end"><button type="button" class="btn" data-qk="no">Cerrar</button></div>`;
+ $('#qaD').showModal()}
+$('#shEv').onclick=()=>{const k=editing;if(!k)return;shOpen()};
+document.addEventListener('click',async ev=>{const b=ev.target.closest('#qaD [data-sh]');if(!b||!editing)return;const e=editing,k=b.dataset.sh,t=shText(e);
+ if(k==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
+ else if(k==='apps'){try{await navigator.share({title:e.title,text:t})}catch(x){}}
+ else if(k==='copy'){try{await navigator.clipboard.writeText(t);qaToast('📋 Texto copiado')}catch(x){qaToast('No se pudo copiar')}}
+ else if(k==='ics'){const nm=(e.title.replace(/[^\wáéíóúñÁÉÍÓÚÑ -]/g,'').trim().slice(0,40)||'cita')+'.ics',fl=new File([shIcs(e)],nm,{type:'text/calendar'});
+  if(navigator.canShare&&navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl],title:e.title,text:t.replace(/\*/g,'')})}catch(x){}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(fl);a.download=nm;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);qaToast('📅 Archivo de calendario descargado')}}});
 function tNote(){const n=$('#tNote'),al=+f.alert.value;if(f.time.value||al<0){n.hidden=true;return}
  const m=9*60-al,d=Math.floor(m/1440),mm=((m%1440)+1440)%1440,hh=pad(Math.floor(mm/60))+':'+pad(mm%60);
  n.textContent=`Sin hora: el aviso sonará ${d<0?(d===-1?'el día anterior':`${-d} días antes`)+' a las '+hh:'a las '+hh}. Pon una hora si quieres otro momento.`;n.hidden=false}

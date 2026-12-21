@@ -244,10 +244,7 @@ textarea.paper{min-height:58vh;padding:10px 16px;font-size:17px;line-height:28px
 .kdbtns{display:flex;gap:8px;flex-wrap:wrap}.kdbtns .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;position:relative}
 .bk .cv{position:relative}.lfmt{position:absolute;left:6px;bottom:6px;background:#2b2621cc;color:#fff;font:600 11px system-ui,sans-serif;padding:3px 7px;border-radius:10px;letter-spacing:.3px}
 .bkt{background:none;border:0;padding:0;text-align:left;font:inherit;font-weight:700;color:inherit;cursor:pointer}
-.lbox{display:grid;gap:8px;margin-top:10px}
-.ldrive{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:10px;margin-top:4px}.ldrive input{width:100%;box-sizing:border-box}.ldrh{display:flex;gap:10px;align-items:center}.ldrh b{display:block}.ldri{font-size:30px}
-.ldsync{display:grid;gap:8px;background:var(--rose2,#fbe3ea);border-radius:12px;padding:10px 12px}.ldsync summary{cursor:pointer}.ldsteps{margin:8px 0;padding-left:20px;display:grid;gap:10px}.ldsteps li{line-height:1.45}.ldsteps .btn{min-height:40px;margin-right:6px}
-.ldrfr{width:100%;height:min(60vh,460px);border:1px solid var(--line);border-radius:12px;background:#fff}.lbox .btn{display:flex;align-items:center;justify-content:center;min-height:52px;font-size:17px}
+.lbox{display:grid;gap:8px;margin-top:10px}.lbox .btn{display:flex;align-items:center;justify-content:center;min-height:52px;font-size:17px}
 body.rdOn{overflow:hidden}
 .rdr{position:fixed;inset:0;z-index:90;--rb:#fffdf8;--ri:#2b2621;--rs:#efe7dc;background:var(--rb);color:var(--ri);overflow:hidden;-webkit-tap-highlight-color:transparent}
 .rdr[data-th=sepia]{--rb:#f5ecd7;--ri:#5b4636;--rs:#e8dcc0}.rdr[data-th=noche]{--rb:#1d1b1a;--ri:#ddd5cb;--rs:#2c2927}
@@ -694,7 +691,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 57</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 58</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -1176,7 +1173,7 @@ const bkStOf=p=>(+p||0)>=100?'leido':(+p||0)>0?'leyendo':'quiero';
 const bkFin=(k,st)=>st==='leido'?(k.status==='leido'&&k.fin?k.fin:Date.now()):0;
 const BCOL=['#f9c9d6','#cfe3f5','#d9edd2','#fbe7b5','#e3d6f5','#fcd9c2'];
 let bkF='todos';
-function vLibros(){if(lGs()&&!lSyncing&&Date.now()-(+(localStorage.getItem('agenda.drlast')||0))>6e5)setTimeout(()=>lSync(true),400);let fx=0;for(const k of Object.values(items))if(k.kind==='bk'&&(k.file||k.pct!=null)){const st=bkStOf(k.pct);if(k.status!==st){items[k.id]={...k,status:st,fin:bkFin(k,st),upd:Date.now()};pending[k.id]='set';fx=1}}if(fx)persist();
+function vLibros(){let fx=0;for(const k of Object.values(items))if(k.kind==='bk'&&(k.file||k.pct!=null)){const st=bkStOf(k.pct);if(k.status!==st){items[k.id]={...k,status:st,fin:bkFin(k,st),upd:Date.now()};pending[k.id]='set';fx=1}}if(fx)persist();
  if(bkOpen&&items[bkOpen])return vLibro(items[bkOpen]);bkOpen=null;const all=Object.values(items).filter(i=>i.kind==='bk').sort((a,b)=>b.at-a.at),bs=bkF==='todos'?all:all.filter(b=>b.status===bkF);
  const y=new Date().getFullYear(),leidos=all.filter(b=>b.status==='leido'&&new Date(b.fin||b.at).getFullYear()===y).length;
  return `<div class="top"><h1>Mis libros${SPRIG}</h1></div>
@@ -1404,64 +1401,13 @@ async function lAdd(files,o={}){const st=document.getElementById('lSt'),say=t=>{
   try{const m=await lMeta(file,fmt);await lPut(k,{name:file.name,type:file.type,size:file.size,blob:file});
    const fi={k,name:file.name,fmt,size:file.size,n:m.n};let b=o.into&&items[o.into];
    if(b){if(b.file)lDel(b.file.k).catch(()=>{});b={...b,file:fi,pos:null,pct:b.pct||0,cover:b.cover||m.cover,author:b.author||m.author}}
-   else b={id:uid(),kind:'bk',title:(o.title||m.title).slice(0,120),author:(o.author||m.author||'').slice(0,80),status:o.status||'leyendo',stars:0,cover:o.cover||m.cover,fin:o.status==='leido'?Date.now():0,at:Date.now(),file:fi,pct:o.status==='leido'?100:0,...(o.drv?{drv:o.drv}:{})};b.status=bkStOf(b.pct);
+   else b={id:uid(),kind:'bk',title:(o.title||m.title).slice(0,120),author:(o.author||m.author||'').slice(0,80),status:o.status||'leyendo',stars:0,cover:o.cover||m.cover,fin:o.status==='leido'?Date.now():0,at:Date.now(),file:fi,pct:o.status==='leido'?100:0};b.status=bkStOf(b.pct);
    EVC=null;b.upd=Date.now();items[b.id]=b;pending[b.id]='set';push(b.id);ok++;last=b.id}
   catch(e){say(/quota/i.test(String(e&&e.name||e))?'No hay espacio suficiente en la tableta para guardar ese archivo.':`No se pudo guardar “${file.name}”.`);persist();render();return}}
  persist();bkF='todos';render();say(ok?`Listo: ${ok} ${ok===1?'libro guardado':'libros guardados'} en esta tableta.`:'');return last}
 function kdCard(b){const p=+b.pct||0;return (p?`<div class="kdbar" title="${p}% leído"><i style="width:${p}%"></i></div><span class="when">${p}% leído</span>`:'')+(b.file?`<button class="chipb kdn" data-act="rdOpen" data-id="${b.id}">📖 Leer</button>`:'')}
-/* Drive automático sin claves: un mini programa (Apps Script) en la cuenta de Google del usuario lista y entrega los archivos de su carpeta */
-function lGsCode(fid){return `// Mi agenda · lector de mi carpeta de libros (solo lectura)
-const CARPETA = '${fid}';
-function doGet(e) {
-  const carpeta = DriveApp.getFolderById(CARPETA);
-  const id = e && e.parameter && e.parameter.id;
-  if (id) {
-    const f = DriveApp.getFileById(id);
-    const p = f.getParents(); let ok = false;
-    while (p.hasNext()) if (p.next().getId() === CARPETA) ok = true;
-    if (!ok) return salida({ error: 'no' });
-    return salida({ name: f.getName(), type: f.getMimeType(), data: Utilities.base64Encode(f.getBlob().getBytes()) });
-  }
-  const lista = [], it = carpeta.getFiles();
-  while (it.hasNext()) { const f = it.next(); lista.push({ id: f.getId(), name: f.getName(), size: f.getSize(), type: f.getMimeType() }); }
-  return salida(lista);
-}
-function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-`}
-function lGs(){try{return localStorage.getItem('agenda.drgs')||''}catch(e){return ''}}
-function lGsSeen(){try{return new Set(JSON.parse(localStorage.getItem('agenda.drseen')||'[]'))}catch(e){return new Set()}}
-let lSyncing=false,lSyncAuto=false;
-async function lSync(auto){const u=lGs();if(!u||lSyncing)return;lSyncing=true;const say=t=>{const e=document.getElementById('lDrSy');if(e)e.textContent=t};
- try{say('Revisando tu carpeta de Drive…');const r=await fetch(u,{redirect:'follow'});const L=await r.json();if(!Array.isArray(L))throw new Error('lista');
-  const seen=lGsSeen();for(const b of Object.values(items))if(b.kind==='bk'&&b.drv)seen.add(b.drv);
-  const nuevos=L.filter(f=>!seen.has(f.id)&&!/^application\/vnd\.google-apps/.test(f.type||'')&&lFmt(f.name,f.type)!=='otro');
-  if(!nuevos.length){say(`Al día ✓ · ${L.length} ${L.length===1?'archivo':'archivos'} en tu carpeta, nada nuevo.`);try{localStorage.setItem('agenda.drlast',String(Date.now()))}catch(e){}return}
-  let k=0;for(const f of nuevos){k++;say(`Bajando ${k} de ${nuevos.length}: “${f.name}”…`);
-   try{const x=await (await fetch(u+(u.includes('?')?'&':'?')+'id='+encodeURIComponent(f.id),{redirect:'follow'})).json();if(!x||!x.data)continue;const bin=atob(x.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-    await lAdd([new File([u8],x.name||f.name,{type:x.type||f.type||''})],{drv:f.id,quiet:1});seen.add(f.id);try{localStorage.setItem('agenda.drseen',JSON.stringify([...seen]))}catch(e){}}catch(e){console.warn(e)}}
-  try{localStorage.setItem('agenda.drlast',String(Date.now()))}catch(e){}
-  say(`Listo ✓ · ${k} ${k===1?'libro nuevo bajado':'libros nuevos bajados'} de tu Drive.`)}
- catch(e){try{localStorage.setItem('agenda.drlast',String(Date.now()))}catch(x){}say('No pude leer tu carpeta. Revisa que pegaste el enlace correcto y que en “Quién tiene acceso” elegiste “Cualquier usuario”.')}
- finally{lSyncing=false}}
-function lSyncBox(d){const u=lGs(),last=+(localStorage.getItem('agenda.drlast')||0);
- if(u)return `<div class="ldsync"><b>🔄 Sincronización automática activa</b><p class="note" style="margin:0">Cada vez que abres Mis libros, la agenda baja sola los libros nuevos de tu carpeta.</p><div class="kdbtns"><button class="btn main" data-act="lSync">Sincronizar ahora</button><button class="btn" data-act="lGsDel">Desactivar</button></div><p class="status" id="lDrSy" aria-live="polite" style="margin:0">${last?'Última revisión: '+new Date(last).toLocaleString('es-PE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</p></div>`;
- return `<details class="ldsync"><summary><b>🔄 Que baje solo los libros nuevos</b> <span class="when">3 pasos, sin claves</span></summary>
- <ol class="ldsteps"><li><button type="button" class="btn main" data-act="lGsCopy">📋 Copiar código</button> Ya trae tu carpeta puesta.</li>
- <li>Abre <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com</b></a> (se abre un proyecto nuevo). Borra lo que hay, <b>pega</b> el código y toca 💾 Guardar.</li>
- <li>Toca <b>Implementar › Nueva implementación</b> › tipo <b>Aplicación web</b> › “Quién tiene acceso”: <b>Cualquier usuario</b> › <b>Implementar</b>. Google te pide permiso: <i>Avanzado › Ir a…</i> y acepta. Copia la <b>URL</b> que te da y pégala aquí:</li></ol>
- <form id="lGsF" class="kdbtns"><input type="url" name="u" placeholder="https://script.google.com/macros/s/…/exec" required style="flex:1;min-width:200px"><button class="btn main">Activar</button></form>
- <p class="status" id="lDrSy" aria-live="polite" style="margin:0"></p><p class="note" style="margin:0">El código solo puede leer esa carpeta. La URL es larga y privada: no la compartas.</p></details>`}
-function lDrive(){try{return JSON.parse(localStorage.getItem('agenda.drive')||'null')}catch(e){return null}}
-function lDriveId(u){const m=String(u).match(/drive\.google\.com\/(?:drive\/(?:u\/\d+\/)?folders\/|open\?id=|embeddedfolderview\?id=)([\w-]{10,})/);return m?m[1]:''}
-let lDrEdit=false,lDrView=false;
-function lDriveBox(){const d=lDrive();
- if(!d||lDrEdit)return `<form id="lDrF" class="ldrive"><b>🔗 Vincular mi carpeta de Google Drive</b><p class="note" style="margin:4px 0 8px">En Drive abre tu carpeta de libros → ⋮ → <i>Compartir › Copiar vínculo</i> y pégalo aquí.</p><input type="url" name="u" placeholder="https://drive.google.com/drive/folders/…" value="${d?esc(d.u):''}" required><input type="text" name="n" maxlength="40" placeholder="Nombre (opcional): Mis libros" value="${d?esc(d.n||''):''}"><div class="kdbtns">${d?'<button type="button" class="btn" data-act="lDrCancel">Cancelar</button>':''}<button class="btn main">Guardar carpeta</button></div><p class="status" id="lDrSt" aria-live="polite" style="margin:0"></p></form>`;
- return `<div class="ldrive"><div class="ldrh"><span class="ldri">📁</span><div><b>${esc(d.n||'Mi carpeta de Drive')}</b><span class="when">Google Drive</span></div></div>
- <div class="kdbtns"><a class="btn main" href="https://drive.google.com/drive/folders/${d.id}" target="_blank" rel="noopener">Abrir en Drive</a><button class="btn" data-act="lDrView">${lDrView?'Ocultar lista':'Ver aquí'}</button><button class="btn" data-act="lDrEdit">Cambiar</button><button class="btn" data-act="lDrDel">Quitar</button></div>
- ${lDrView?`<iframe class="ldrfr" src="https://drive.google.com/embeddedfolderview?id=${d.id}#grid" title="Carpeta de Drive" referrerpolicy="no-referrer"></iframe><p class="note" style="margin:0">Si la lista sale vacía o pide permiso, usa “Abrir en Drive”. Google solo la muestra aquí si tu sesión de Google está abierta en el navegador.</p>`:''}
- ${lSyncBox(d)}<p class="note" style="margin:0"><b>Para elegir un libro a mano:</b> toca “📂 Agregar mis libros”, en el selector abre el menú ☰ → <b>Drive</b> → tu carpeta, y elige el archivo.</p></div>`}
 function lBox(){return `<div class="card lbox"><label class="btn main">📂 Agregar mis libros<input type="file" id="lFiles" multiple class="sr"></label>
- <p class="note" style="margin:0">PDF, ePub, TXT, cómics CBZ, imágenes y más. Se guardan solo en esta tableta y los lees aquí mismo.</p><p class="status" id="lSt" aria-live="polite" style="margin:0"></p>${lDriveBox()}</div>`}
+ <p class="note" style="margin:0">PDF, ePub, TXT, cómics CBZ, imágenes y más. Se guardan solo en esta tableta y los lees aquí mismo.</p><p class="status" id="lSt" aria-live="polite" style="margin:0"></p></div>`}
 function vLibro(b){const hl=(b.hl||[]),q=norm(kdQ),sh=q?hl.filter(h=>norm(h.x+' '+(h.n||'')).includes(q)):hl,p=+b.pct||0,f=b.file;
  return `<div class="top"><button class="btn" data-act="bkOpen" data-id="">← Mis libros</button></div>
  <div class="kdhead card"><div class="bk kdcv"><div class="cv" ${f?`data-act="rdOpen" data-id="${b.id}" role="button" tabindex="0"`:''} style="background:${BCOL[0]}">${b.cover?`<img src="${b.cover}" alt="">`:esc(b.title)}</div></div>
@@ -1884,13 +1830,6 @@ document.addEventListener('click',ev=>{
  else if(a==='bkF'){bkF=b.dataset.f;render()}
  else if(a==='bkOpen'){bkOpen=b.dataset.id||null;kdQ='';render();scrollTo(0,0)}
  else if(a==='rdOpen')rdOpen(b.dataset.id);
- else if(a==='lSync')lSync();
- else if(a==='lGsDel'){if(confirm('¿Desactivar la sincronización con Drive? Los libros ya bajados se quedan.')){try{localStorage.removeItem('agenda.drgs')}catch(x){}render()}}
- else if(a==='lGsCopy'){const d=lDrive();if(d){const t=lGsCode(d.id);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='✓ Copiado';setTimeout(()=>{b.textContent='📋 Copiar código'},2500)}).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');b.textContent='✓ Copiado'}catch(x){}ta.remove()})}}
- else if(a==='lDrView'){lDrView=!lDrView;render()}
- else if(a==='lDrEdit'){lDrEdit=true;render()}
- else if(a==='lDrCancel'){lDrEdit=false;render()}
- else if(a==='lDrDel'){if(confirm('¿Quitar el vínculo con tu carpeta de Drive? Tus archivos de Drive no se borran.')){try{localStorage.removeItem('agenda.drive')}catch(x){}lDrView=false;render()}}
  else if(a==='lUnlink'){const k=items[b.dataset.id];if(k&&k.file&&confirm('¿Quitar el archivo de este libro? El libro y tus frases se quedan.')){lDel(k.file.k).catch(()=>{});save({...k,file:null,pos:null})}}
  else if(a==='kdDel'){const k=items[b.dataset.id];if(k&&confirm('¿Borrar esta frase?'))save({...k,hl:(k.hl||[]).filter(h=>h.id!==b.dataset.h)})}
  else if(a==='star'){const k=items[b.dataset.id],n=+b.dataset.n;if(k)save({...k,stars:k.stars===n?n-1:n})}
@@ -1965,8 +1904,6 @@ document.addEventListener('submit',ev=>{
  if(ev.target.id==='addWish'){ev.preventDefault();const v=$('#wlx').value.trim();if(v){save({id:uid(),kind:'wl',text:v,price:parseFloat($('#wlp').value)||0,done:false,at:Date.now()});$('#wlx').focus()}}
  if(ev.target.id==='addGoal'){ev.preventDefault();const v=$('#glx').value.trim();if(v){const st=$('#gls').value.trim();save({id:uid(),kind:'gl',text:v,area:glArea,why:$('#glw').value.trim(),steps:st?[{t:st,d:false}]:[],year:pd(cur).getFullYear(),done:false,at:Date.now()});glMsg('🎯 Meta añadida. Ahora divídela en pasos pequeños.')}}
  if(ev.target.classList&&ev.target.classList.contains('glsf')){ev.preventDefault();const id=ev.target.dataset.id,g=items[id],v=ev.target.s.value.trim();if(g&&v){save({...g,steps:[...(g.steps||[]),{t:v,d:false}]});const f=document.querySelector(`.glsf[data-id="${id}"] input`);if(f)f.focus()}}
- if(ev.target.id==='lGsF'){ev.preventDefault();const v=ev.target.u.value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(v)){$('#lDrSy').textContent='Ese enlace no parece la URL de la aplicación web (empieza con https://script.google.com/macros/…).';return}try{localStorage.setItem('agenda.drgs',v)}catch(x){}render();lSync();return}
- if(ev.target.id==='lDrF'){ev.preventDefault();const F=ev.target,id=lDriveId(F.u.value.trim());if(!id){$('#lDrSt').textContent='Ese enlace no parece de una carpeta de Google Drive. Copia el vínculo de la carpeta (no de un archivo).';return}try{localStorage.setItem('agenda.drive',JSON.stringify({id,u:F.u.value.trim(),n:F.n.value.trim()}))}catch(x){}lDrEdit=false;render();return}
  if(ev.target.id==='kdAdd'){ev.preventDefault();const k=items[bkOpen],x=ev.target.x.value.trim();if(k&&x)save({...k,hl:[...(k.hl||[]),{id:uid(),x,n:'',loc:'',pg:'',at:Date.now()}]});return}
  if(ev.target.id==='addBook'){ev.preventDefault();const F=ev.target,t=F.t.value.trim();if(!t)return;const fl=F.c.files[0];(fl?shrink(fl,360).catch(()=>''):Promise.resolve('')).then(cv=>{bkF='todos';const bf=F.f&&F.f.files[0];if(bf){lAdd([bf],{title:t,author:F.a.value.trim(),status:F.s.value,cover:cv});return}save({id:uid(),kind:'bk',title:t,author:F.a.value.trim(),status:F.s.value,pct:F.s.value==='leido'?100:F.s.value==='leyendo'?1:0,stars:0,cover:cv,fin:F.s.value==='leido'?Date.now():0,at:Date.now()})})}
  if(ev.target.id==='addItem'){ev.preventDefault();const v=$('#itx').value.trim();if(v){save({id:uid(),kind:'li',list,text:v,done:false,at:Date.now()});$('#itx').focus()}}

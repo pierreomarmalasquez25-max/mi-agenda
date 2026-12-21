@@ -35,6 +35,8 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;position:rel
 .qamo{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}.qamo button{display:grid;place-items:center;gap:2px;min-height:72px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font:inherit;color:inherit}.qamo button span{font-size:28px}.qamo button[aria-pressed=true]{background:var(--c);border-color:var(--c)}
 .qahb{display:grid;gap:8px}.qahb button{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:inherit;font:600 16px "DM Sans",system-ui,sans-serif;text-align:left;cursor:pointer}.qahb .qack{width:28px;height:28px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;flex:none;color:#fff;font-weight:800}.qahb button[aria-pressed=true] .qack{background:var(--c)}
 .shprev{margin:0;padding:12px 14px;border-radius:12px;background:#f3fbf2;border:1px solid #cfe6cc;white-space:pre-wrap;font:15px/1.5 "DM Sans",system-ui,sans-serif;max-height:40vh;overflow:auto}.shbtns{display:grid;gap:8px}.shbtns .btn{justify-content:flex-start;min-height:48px}#shEv{margin-left:8px}
+.mini .g button.fer{color:#c62e3f;font-weight:800;box-shadow:inset 0 -3px 0 #e8505b}.cell.fer{background:linear-gradient(180deg,#ffecec,#fff6f6)}.cell.fer .n{color:#c62e3f;font-weight:800}.ferc{display:block;font-size:11px;line-height:1.25;font-weight:700;color:#b3263a;background:#ffe1e1;border-radius:6px;padding:2px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.wd.fer header{background:#ffecec;border-radius:10px}.ferl{margin-top:14px}.ferl ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ferl button{width:100%;text-align:left;min-height:44px;border:1px solid #ffd0d0;background:#fff6f6;border-radius:12px;padding:8px 12px;font:15px "DM Sans",system-ui,sans-serif;color:var(--ink);cursor:pointer}.ferl b{color:#b3263a;margin-right:6px}@media(max-width:600px){.ferc .fen{display:none}.ferc{text-align:center}}
+.ferw{display:block;font-size:12px;font-weight:700;color:#b3263a;padding:0 6px 4px;line-height:1.3}.ferb{display:inline-block;margin-top:6px;background:#ffe1e1;color:#b3263a;font:700 14px/1.3 "DM Sans",system-ui,sans-serif;padding:5px 10px;border-radius:10px}.ferh{margin:0 0 0 6px;font-size:12px;vertical-align:middle}
 .pdls{display:flex;flex-wrap:wrap;gap:8px}.pdls button{min-height:42px;padding:0 14px;border-radius:21px;border:1.5px solid var(--hb,#f3b6c8);background:#fff;color:inherit;font:600 15px "DM Sans",system-ui,sans-serif}.pdls button[aria-checked=true]{background:var(--hot);border-color:var(--hot);color:#fff}#pdTx{width:100%;box-sizing:border-box;min-height:84px;font:16px/1.45 "DM Sans",system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);resize:vertical}
 .menuBtn[aria-current]{background:var(--rose);border-color:var(--hot)}
 header nav#nav{position:absolute;top:100%;left:0;z-index:30;background:var(--paper);border:1px solid var(--hb);border-radius:16px;padding:10px;box-shadow:0 16px 30px -12px #c94a5e55;max-width:min(560px,94vw);margin-top:4px}
@@ -708,7 +710,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 72</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 73</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -833,6 +835,14 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
 {
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const DIA=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+/* Feriados nacionales del Perú (16 días). Jueves y Viernes Santo se calculan cada año a partir de la Pascua */
+const FERF=[['01-01','Año Nuevo'],['05-01','Día del Trabajo'],['06-07','Batalla de Arica y Día de la Bandera'],['06-29','San Pedro y San Pablo'],['07-23','Día de la Fuerza Aérea del Perú'],['07-28','Fiestas Patrias'],['07-29','Fiestas Patrias'],['08-06','Batalla de Junín'],['08-30','Santa Rosa de Lima'],['10-08','Combate de Angamos'],['11-01','Día de Todos los Santos'],['12-08','Inmaculada Concepción'],['12-09','Batalla de Ayacucho'],['12-25','Navidad']];
+const FERC={};function ferY(y){if(FERC[y])return FERC[y];const M={};for(const [md,n] of FERF)M[y+'-'+md]=n;
+ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1,pas=new Date(y,mo-1,da);
+ const j=new Date(pas);j.setDate(j.getDate()-3);const v=new Date(pas);v.setDate(v.getDate()-2);const k2=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');M[k2(j)]='Jueves Santo';M[k2(v)]='Viernes Santo';return FERC[y]=M}
+const feriado=ds=>ferY(+ds.slice(0,4))[ds]||'';
+function ferMes(){const ym=cur.slice(0,7),L=Object.entries(ferY(+ym.slice(0,4))).filter(([k])=>k.startsWith(ym)).sort();if(!L.length)return '';
+ return `<section class="card ferl"><h2>🇵🇪 Feriados de ${MES[+ym.slice(5)-1].toLowerCase()}</h2><ul>${L.map(([k,n])=>{const d=pd(k);return `<li><button data-act="openDay" data-d="${k}"><b>${DIA[d.getDay()]} ${d.getDate()}</b> ${n}</button></li>`}).join('')}</ul></section>`}
 const TABC=['#f4c6cf','#f7d6b8','#f3e4a8','#d6e6b5','#bfe0cf','#b9dbe6','#c4cfee','#d7c6ec','#ebc4e0','#f4c6cf','#e8d3bf','#cfe0d9'];
 const CATS={cita:['Cita','#f6c1cc'],pago:['Pago','#f3dc9b'],trabajo:['Trabajo','#bcd5ef'],personal:['Personal','#c9e4c5'],fiesta:['Fiesta','#dcc8f0'],salud:['Salud','#ffd2b3']};
 const LISTS={pendientes:'Pendientes',compras:'Compras',lectura:'Lectura',viajes:'Viajes',ideas:'Ideas'};
@@ -992,7 +1002,7 @@ function vAno(){
  const y=pd(cur).getFullYear(),td=today();
  const months=MES.map((mn,m)=>{
   const first=new Date(y,m,1),off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate();let cells='<span></span>'.repeat(off),cnt=0;
-  for(let d=1;d<=n;d++){const ds=y+'-'+pad(m+1)+'-'+pad(d),k=on(ds).length;cnt+=k;const L=k?on(ds):[];cells+=`<button class="${k?'has':''}${ds===td?' today':''}${ds<td?' past':''}" data-act="openDay" data-d="${ds}" aria-label="${d} de ${mn}${k?', '+k+' citas':''}">${d}${k?`<i class="me" aria-hidden="true">${EMO[topPri(L)]}</i>`:''}</button>`}
+  for(let d=1;d<=n;d++){const ds=y+'-'+pad(m+1)+'-'+pad(d),k=on(ds).length;cnt+=k;const L=k?on(ds):[];const fe=feriado(ds);cells+=`<button class="${k?'has':''}${ds===td?' today':''}${ds<td?' past':''}${fe?' fer':''}" data-act="openDay" data-d="${ds}"${fe?` title="🇵🇪 ${fe}"`:''} aria-label="${d} de ${mn}${fe?', feriado: '+fe:''}${k?', '+k+' citas':''}">${d}${k?`<i class="me" aria-hidden="true">${EMO[topPri(L)]}</i>`:''}</button>`}
   return `<section class="mini" id="ym${m}"><h2><button data-act="month" data-m="${m}" style="color:inherit">${mn}</button></h2><div class="g">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}${cells}</div><p class="cnt">${cnt?cnt+(cnt===1?' cita':' citas'):'Sin citas'}</p></section>`;
  }).join('');
  return `<div class="top"><h1>${y}${SPRIG}</h1><div class="ctrl"><button class="btn ic" data-act="shiftY" data-n="-1" aria-label="Año anterior" ${y<=2026?'disabled':''}>‹</button><button class="btn" data-act="goToday">Hoy</button><button class="btn ic" data-act="shiftY" data-n="1" aria-label="Año siguiente">›</button><button class="btn main" data-act="new">Nueva cita</button></div></div><div class="year">${months}</div>`;
@@ -1006,7 +1016,7 @@ function chip(e,ds){const c=CATS[e.cat]||CATS.personal;return `<span class="chip
 
 const EMO={baja:'🟢',media:'🔔',alta:'⚠️',urgente:'🚨'};
 const topPri=l=>['urgente','alta','media','baja'].find(p=>l.some(e=>(PRI[e.pri]?e.pri:'media')===p))||'media';
-function vMes(){const d=pd(cur),ym=cur.slice(0,7),n=rcPhotos(ym).length;return cover(MES[d.getMonth()].toLowerCase()+' '+d.getFullYear(),d.getMonth())+(n?`<div class="rcopenb"><button class="btn" data-act="recap" data-ym="${ym}">🎞️ Mi mes en fotos <span class="when">${n} foto${n>1?'s':''}</span></button></div>`:'')+vMes0()}
+function vMes(){const d=pd(cur),ym=cur.slice(0,7),n=rcPhotos(ym).length;return cover(MES[d.getMonth()].toLowerCase()+' '+d.getFullYear(),d.getMonth())+(n?`<div class="rcopenb"><button class="btn" data-act="recap" data-ym="${ym}">🎞️ Mi mes en fotos <span class="when">${n} foto${n>1?'s':''}</span></button></div>`:'')+vMes0()+ferMes()}
 function vMes0(){
  const d=pd(cur),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1);
  const start=addD(first,-((first.getDay()+6)%7));
@@ -1014,7 +1024,7 @@ function vMes0(){
  for(let i=0;i<42;i++){
   const x=addD(start,i),ds=ymd(x),list=on(ds);
   if(i===35&&x.getMonth()!==m)break;
-  cells+=`<button class="cell${x.getMonth()!==m?' out':''}${ds===today()?' today':''}" data-act="openDay" data-d="${ds}" aria-label="${x.getDate()} de ${MES[x.getMonth()]}, ${list.length} citas${list.length?', prioridad '+PRI[topPri(list)].l.toLowerCase():''}"><span class="top1"><span class="n">${x.getDate()}</span>${stkHtml(ds)}${list.length?`<span class="emo" aria-hidden="true">${EMO[topPri(list)]}</span>`:''}</span><span class="chips">${list.slice(0,3).map(e=>chip(e,ds)).join('')}</span>${list.length>3?`<span class="more">+${list.length-3} más</span>`:''}</button>`;
+  const fe=feriado(ds);cells+=`<button class="cell${x.getMonth()!==m?' out':''}${ds===today()?' today':''}${fe?' fer':''}" data-act="openDay" data-d="${ds}" aria-label="${x.getDate()} de ${MES[x.getMonth()]}${fe?', feriado: '+fe:''}, ${list.length} citas${list.length?', prioridad '+PRI[topPri(list)].l.toLowerCase():''}"><span class="top1"><span class="n">${x.getDate()}</span>${stkHtml(ds)}${list.length?`<span class="emo" aria-hidden="true">${EMO[topPri(list)]}</span>`:''}</span><span class="chips">${fe?`<span class="ferc">🇵🇪<span class="fen"> ${fe}</span></span>`:''}${list.slice(0,3).map(e=>chip(e,ds)).join('')}</span>${list.length>3?`<span class="more">+${list.length-3} más</span>`:''}</button>`;
  }
  const mEvs=[];for(let x=new Date(y,m,1);x.getMonth()===m;x=addD(x,1))mEvs.push(...on(ymd(x)));
  const pend=Object.values(items).filter(i=>i.kind==='li'&&!i.done).length;
@@ -1028,7 +1038,7 @@ function vMes0(){
 
 function hoyCard(){
  const td=today(),x=pd(td),l=byPri(on(td));
- return `<div class="card hoy"><h2>Hoy, ${DIA[x.getDay()].toLowerCase()} ${x.getDate()} de ${MES[x.getMonth()].toLowerCase()}</h2>${frVis()?`<p class="frase"><span aria-hidden="true">☀️</span> <q>${esc(fraseDe(td))}</q> <button type="button" class="frb" data-act="frSet" aria-label="Aviso de la frase cada mañana">${frCfg().on?'🔔 '+frCfg().h+':00':'🔕'}</button></p>`:''}${l.length?`<div style="display:grid;gap:6px">${l.map(e=>evBtn(e,td)).join('')}</div>`:'<p class="empty" style="padding:2px 0 6px">No tienes nada para hoy.</p>'}<div class="hoyb3"><button class="btn" data-act="openDay" data-d="${td}">Ver mi día</button><button class="btn main" data-act="new" data-d="${td}">＋ Cita</button><button class="btn qab" data-act="qaMenu" aria-haspopup="menu" aria-expanded="false">＋ Más ▾</button></div></div>`;
+ return `<div class="card hoy"><h2>Hoy, ${DIA[x.getDay()].toLowerCase()} ${x.getDate()} de ${MES[x.getMonth()].toLowerCase()}${feriado(td)?` <span class="ferb ferh">🇵🇪 Feriado: ${feriado(td)}</span>`:''}</h2>${frVis()?`<p class="frase"><span aria-hidden="true">☀️</span> <q>${esc(fraseDe(td))}</q> <button type="button" class="frb" data-act="frSet" aria-label="Aviso de la frase cada mañana">${frCfg().on?'🔔 '+frCfg().h+':00':'🔕'}</button></p>`:''}${l.length?`<div style="display:grid;gap:6px">${l.map(e=>evBtn(e,td)).join('')}</div>`:'<p class="empty" style="padding:2px 0 6px">No tienes nada para hoy.</p>'}<div class="hoyb3"><button class="btn" data-act="openDay" data-d="${td}">Ver mi día</button><button class="btn main" data-act="new" data-d="${td}">＋ Cita</button><button class="btn qab" data-act="qaMenu" aria-haspopup="menu" aria-expanded="false">＋ Más ▾</button></div></div>`;
 }
 function upcoming(){
  const out=[],now=new Date();
@@ -1064,7 +1074,7 @@ function vSemana0(){
  const sun=days[6];
  return `<div class="top"><h1>Semana<small>${mon.getDate()} ${MES[mon.getMonth()].slice(0,3).toLowerCase()} – ${sun.getDate()} ${MES[sun.getMonth()].slice(0,3).toLowerCase()}</small></h1>
   <div class="ctrl"><button class="btn ic" data-act="shiftD" data-n="-7" aria-label="Semana anterior">‹</button><button class="btn" data-act="goToday">Hoy</button><button class="btn ic" data-act="shiftD" data-n="7" aria-label="Semana siguiente">›</button></div></div>
-  <div class="week" id="wk">${days.map(x=>{const ds=ymd(x);return `<section class="wd${ds===today()?' today':''}"><header><button class="add" style="border:0;min-height:36px;padding:0;color:inherit" data-act="openDay" data-d="${ds}"><b>${DIA[x.getDay()]} ${pad(x.getDate())}</b></button></header>${on(ds).map(e=>evBtn(e,ds)).join('')}<button class="add" data-act="new" data-d="${ds}">+ Añadir</button></section>`}).join('')}</div>`;
+  <div class="week" id="wk">${days.map(x=>{const ds=ymd(x),fe=feriado(ds);return `<section class="wd${ds===today()?' today':''}${fe?' fer':''}"><header><button class="add" style="border:0;min-height:36px;padding:0;color:inherit" data-act="openDay" data-d="${ds}"><b>${DIA[x.getDay()]} ${pad(x.getDate())}</b></button>${fe?`<span class="ferw">🇵🇪 ${fe}</span>`:''}</header>${on(ds).map(e=>evBtn(e,ds)).join('')}<button class="add" data-act="new" data-d="${ds}">+ Añadir</button></section>`}).join('')}</div>`;
 }
 
 const PORD={urgente:0,alta:1,media:2,baja:3};
@@ -1087,7 +1097,7 @@ function vDia0(){
   rows+=`<div class="hr${ds===today()&&now.getHours()===h?' now':''}"><button class="t" data-act="new" data-d="${ds}" data-t="${hs}:00" aria-label="Nueva cita a las ${h}:00">${h}:00</button><div class="slot">${es.map(e=>evBtn(e,ds)).join('')}${es.length?'':`<button class="add" data-act="new" data-d="${ds}" data-t="${hs}:00" aria-label="Añadir a las ${h}:00"></button>`}</div></div>`;
  }
  const tasks=Object.values(items).filter(i=>i.kind==='li'&&i.list==='pendientes');
- return `<div class="top"><div><h1>${MES[d.getMonth()]}${SPRIG}</h1><div class="dname">${DIA[d.getDay()].toUpperCase()} <b>${pad(d.getDate())}</b>${ds===today()?' <span class="hoyb">HOY</span>':''}</div></div>
+ return `<div class="top"><div><h1>${MES[d.getMonth()]}${SPRIG}</h1><div class="dname">${DIA[d.getDay()].toUpperCase()} <b>${pad(d.getDate())}</b>${ds===today()?' <span class="hoyb">HOY</span>':''}</div>${feriado(ds)?`<div class="ferb">🇵🇪 Feriado nacional: ${feriado(ds)}</div>`:''}</div>
   <div class="ctrl"><button class="btn ic" data-act="shiftD" data-n="-1" aria-label="Día anterior">‹</button><button class="btn" data-act="goToday">Hoy</button><button class="btn ic" data-act="shiftD" data-n="1" aria-label="Día siguiente">›</button><button class="btn main" data-act="new" data-d="${ds}">Nueva cita</button></div></div>
   <div class="day"><div><section class="card porpri"><h2>Por prioridad</h2>${priList(list,ds)}</section><h2 style="margin-top:18px">Por hora</h2>${untimed.length?`<h3>Todo el día</h3><div style="display:grid;gap:4px;margin-bottom:10px">${untimed.map(e=>evBtn(e,ds)).join('')}</div>`:''}<div class="hours">${rows}</div></div>
   <aside class="side">${diaMood(ds)}<div class="card"><h2>Pegatinas y diario</h2><p class="bigstk">${stkOf(ds).map(stkR).join(' ')||'<span class="note">Sin pegatinas</span>'}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="stk" data-d="${ds}">Pegatinas</button><a class="btn" href="#diario">Escribir en el diario${(items['jr-'+ds]||{}).mood?' '+items['jr-'+ds].mood:''}</a></div></div><div class="card"><h2>Pendientes</h2>${tasks.length?`<ul class="items">${tasks.slice(0,8).map(itemLi).join('')}</ul>`:'<p class="empty">Sin pendientes.</p>'}<p class="note"><a href="#listas">Ver todas las listas</a></p></div>${upcoming()}</aside></div>`;

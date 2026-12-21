@@ -26,7 +26,10 @@ button{cursor:pointer}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;position:relative}
 .menuBtn{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--hb);background:var(--h0);color:var(--hink);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
 .menuBtn{text-decoration:none}
-#fabEv{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;min-height:56px;padding:0 22px 0 18px;border-radius:28px;border:0;background:var(--hot);color:#fff;font:700 17px/1 "DM Sans",system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;box-shadow:0 6px 18px #0003,0 2px 4px #0002;cursor:pointer;transition:transform .15s}#fabEv span{font-size:24px;line-height:1}#fabEv:active{transform:scale(.94)}body{padding-bottom:84px}@media print{#fabEv{display:none}}body[data-r=inicio] #fabEv{display:none}
+#fabs{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;gap:10px;align-items:center}#fabs button{min-height:56px;padding:0 20px 0 16px;border-radius:28px;border:0;background:var(--hot);color:#fff;font:700 17px/1 "DM Sans",system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;box-shadow:0 6px 18px #0003,0 2px 4px #0002;cursor:pointer;transition:transform .15s}#fabs span{font-size:24px;line-height:1}#fabs button:active{transform:scale(.94)}#fabs #fabPd{background:#fff;color:var(--hink,#5a2d3c);border:2px solid var(--hot)}
+.hoyb3{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.hoyb3 .btn{white-space:nowrap}@media(max-width:430px){.hoyb3{flex-wrap:nowrap}.hoyb3 .btn{flex:1 1 auto;padding-left:10px;padding-right:10px;min-width:0}}
+.pdtoast{width:max-content;position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);transform:translateX(-50%);z-index:60;background:#3b3137;color:#fff;padding:10px 16px;border-radius:20px;font:600 15px "DM Sans",system-ui,sans-serif;max-width:calc(100vw - 32px);box-shadow:0 4px 14px #0003;pointer-events:none}
+.pdls{display:flex;flex-wrap:wrap;gap:8px}.pdls button{min-height:42px;padding:0 14px;border-radius:21px;border:1.5px solid var(--hb,#f3b6c8);background:#fff;color:inherit;font:600 15px "DM Sans",system-ui,sans-serif}.pdls button[aria-checked=true]{background:var(--hot);border-color:var(--hot);color:#fff}#pdTx{width:100%;box-sizing:border-box;min-height:84px;font:16px/1.45 "DM Sans",system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);resize:vertical}body{padding-bottom:84px}@media print{#fabs{display:none}}body[data-r=inicio] #fabs{display:none}
 .menuBtn[aria-current]{background:var(--rose);border-color:var(--hot)}
 header nav#nav{position:absolute;top:100%;left:0;z-index:30;background:var(--paper);border:1px solid var(--hb);border-radius:16px;padding:10px;box-shadow:0 16px 30px -12px #c94a5e55;max-width:min(560px,94vw);margin-top:4px}
 header nav#nav[hidden]{display:none}
@@ -698,11 +701,12 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 64</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 65</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
-<button id="fabEv" type="button" data-act="newQ" aria-label="Nueva cita"><span aria-hidden="true">＋</span> Cita</button>
+<div id="fabs"><button id="fabPd" type="button" data-act="newPd" aria-label="Nuevo pendiente"><span aria-hidden="true">＋</span> Pendiente</button><button id="fabEv" type="button" data-act="newQ" aria-label="Nueva cita"><span aria-hidden="true">＋</span> Cita</button></div>
+<dialog id="pdD" aria-labelledby="pdT"><form id="pdF" method="dialog" style="padding:20px;display:grid;gap:12px"><h2 id="pdT">✅ Nuevo pendiente</h2><textarea id="pdTx" rows="3" maxlength="2000" data-grow placeholder="¿Qué tienes pendiente?" aria-label="Pendiente" required></textarea><div class="pdls" role="radiogroup" aria-label="Lista" id="pdLs"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn" data-k="no">Cancelar</button><button class="btn main" value="ok">Guardar</button></div></form></dialog>
 <dialog id="dlg">
  <form id="evf" method="dialog">
   <h2 id="dlgT">Nueva cita</h2>
@@ -817,6 +821,13 @@ const DIA=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado']
 const TABC=['#f4c6cf','#f7d6b8','#f3e4a8','#d6e6b5','#bfe0cf','#b9dbe6','#c4cfee','#d7c6ec','#ebc4e0','#f4c6cf','#e8d3bf','#cfe0d9'];
 const CATS={cita:['Cita','#f6c1cc'],pago:['Pago','#f3dc9b'],trabajo:['Trabajo','#bcd5ef'],personal:['Personal','#c9e4c5'],fiesta:['Fiesta','#dcc8f0'],salud:['Salud','#ffd2b3']};
 const LISTS={pendientes:'Pendientes',compras:'Compras',lectura:'Lectura',viajes:'Viajes',ideas:'Ideas'};
+/* Pendiente rápido: se abre desde el botón flotante o desde el Inicio y se guarda en la lista elegida */
+let pdList='pendientes';
+function openPd(){const D=$('#pdD');pdList=route()==='listas'&&LISTS[list]?list:'pendientes';$('#pdTx').value='';pdLsR();D.showModal();setTimeout(()=>$('#pdTx').focus(),50)}
+function pdLsR(){$('#pdLs').innerHTML=Object.entries(LISTS).map(([k,v])=>`<button type="button" role="radio" data-pl="${k}" aria-checked="${k===pdList}">${v}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('#pdD [data-pl]');if(b){pdList=b.dataset.pl;pdLsR();$('#pdTx').focus();return}const c=e.target.closest('#pdD [data-k=no]');if(c)$('#pdD').close()});
+document.addEventListener('submit',e=>{if(e.target.id!=='pdF')return;e.preventDefault();const v=$('#pdTx').value.trim();if(!v){$('#pdTx').focus();return}$('#pdD').close();save({id:uid(),kind:'li',list:pdList,text:v,done:false,at:Date.now()});pdToast(v)});
+function pdToast(v){const x=document.createElement('div');x.className='pdtoast';x.setAttribute('role','status');x.textContent=`✅ Guardado en ${LISTS[pdList]}: ${v.length>40?v.slice(0,40)+'…':v}`;document.body.append(x);setTimeout(()=>x.remove(),2600)}
 const HCOL=['#f2a7b8','#8fc1e3','#a9d39e','#f3cf75','#c3a8e6','#f6b58a'];
 const BELL='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 const SPRIG='<svg class="sprig" viewBox="0 0 70 34" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 30C20 26 40 18 66 4"/><path d="M16 26c-2-6 0-10 4-12-1 5-1 9-4 12zM28 21c-1-6 2-10 6-11-2 5-2 8-6 11zM40 15c0-6 3-9 7-9-2 4-3 7-7 9zM52 9c1-5 4-7 8-6-3 3-4 5-8 6zM22 24c5-1 9 1 11 5-5 0-8-2-11-5zM35 18c5-1 9 0 11 4-5 0-8-1-11-4zM47 12c5-1 8 0 10 3-4 1-7 0-10-3z"/></svg>';
@@ -956,7 +967,7 @@ function vMes0(){
 
 function hoyCard(){
  const td=today(),x=pd(td),l=byPri(on(td));
- return `<div class="card hoy"><h2>Hoy, ${DIA[x.getDay()].toLowerCase()} ${x.getDate()} de ${MES[x.getMonth()].toLowerCase()}</h2>${l.length?`<div style="display:grid;gap:6px">${l.map(e=>evBtn(e,td)).join('')}</div>`:'<p class="empty" style="padding:2px 0 6px">No tienes nada para hoy.</p>'}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-act="openDay" data-d="${td}">Ver mi día</button><button class="btn main" data-act="new" data-d="${td}">＋ Cita para hoy</button></div></div>`;
+ return `<div class="card hoy"><h2>Hoy, ${DIA[x.getDay()].toLowerCase()} ${x.getDate()} de ${MES[x.getMonth()].toLowerCase()}</h2>${l.length?`<div style="display:grid;gap:6px">${l.map(e=>evBtn(e,td)).join('')}</div>`:'<p class="empty" style="padding:2px 0 6px">No tienes nada para hoy.</p>'}<div class="hoyb3"><button class="btn" data-act="openDay" data-d="${td}">Ver mi día</button><button class="btn main" data-act="new" data-d="${td}">＋ Cita</button><button class="btn" data-act="newPd">＋ Pendiente</button></div></div>`;
 }
 function upcoming(){
  const out=[],now=new Date();
@@ -1851,6 +1862,7 @@ document.addEventListener('click',ev=>{
  else if(a==='goToday'){cur=today();render()}
  else if(a==='new')openEv(null,ds||cur,b.dataset.t);
  else if(a==='newQ')openEv(null,route()==='dia'?cur:today());
+ else if(a==='newPd')openPd();
  else if(a==='edit')openEv(b.dataset.id,ds);
  else if(a==='list'){list=b.dataset.l;render();$('#itx').focus()}
  else if(a==='glArea'){glArea=b.dataset.a;document.querySelectorAll('[data-act=glArea]').forEach(x=>x.setAttribute('aria-checked',x===b));const d=document.querySelector('.glid');if(d)d.innerHTML='<span class="note">Ideas:</span>'+AIDEA[glArea].map(t=>`<button type="button" data-act="glIdea" data-t="${esc(t)}">${esc(t)}</button>`).join('')}

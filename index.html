@@ -691,7 +691,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 58</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 59</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -1486,13 +1486,13 @@ const RDF={
   D.addEventListener('click',e=>{if(!RD||RD.dragged)return;const a=e.target.closest&&e.target.closest('a[href]');if(a){e.preventDefault();const h=a.getAttribute('href');if(/^https?:/i.test(h)){window.open(h,'_blank','noopener');return}self.link(a,h);return}rdTap(e.clientX,RD.W)});
   let ct;D.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG'){clearTimeout(ct);ct=setTimeout(()=>{if(RD&&RD.fr){self.count();rdInfo()}},250)}},true);
   let rt;RD.onResize=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!RD||!RD.fr)return;const fr=RD.frac();self.lay();RD.p=Math.round(fr*(RD.n-1));self.go(RD.p,0);rdInfo()},180)};addEventListener('resize',RD.onResize)},
- lay(){const D=RD.fr.contentDocument,M=$('#rdM'),MR=M.getBoundingClientRect(),W=Math.floor(MR.width),H=Math.floor(MR.height),s=RD.set,th=RDTH[s.th]||RDTH.claro,spread=W>=900&&W>H*1.05,px=spread?Math.round(W*.05):Math.max(20,Math.round(W*.06)),pt=Math.max(28,Math.round(H*.05)),pb=Math.max(44,Math.round(H*.06)),colW=spread?Math.floor((W-4*px)/2):W-2*px,gap=spread?W-2*px-2*colW:2*px;RD.fr.style.width=W+'px';RD.fr.style.height=H+'px';
+ lay(){const D=RD.fr.contentDocument,M=$('#rdM'),MR=M.getBoundingClientRect(),W=Math.floor(MR.width),H=Math.floor(MR.height),s=RD.set,th=RDTH[s.th]||RDTH.claro,spread=s.two&&W>=900&&W>H*1.05,px=spread?Math.round(W*.04):Math.max(16,Math.round(W*.045)),pt=Math.max(18,Math.round(H*.028)),pb=Math.max(34,Math.round(H*.045)),colW=spread?Math.floor((W-4*px)/2):W-2*px,gap=spread?W-2*px-2*colW:2*px;RD.fr.style.width=W+'px';RD.fr.style.height=H+'px';
   RD.W=W;RD.spread=spread;
   const ff=s.ff==='serif'?'Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif':s.ff==='sans'?'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif':'';
   D.getElementById('rdlay').textContent=`html{margin:0!important;padding:0!important;height:100%!important;overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;background:${th[0]}!important;-webkit-text-size-adjust:100%}
 body{margin:0!important;box-sizing:border-box!important;width:${W}px!important;height:${H}px!important;max-width:none!important;padding:${pt}px ${px}px ${pb}px!important;column-width:${colW}px!important;column-gap:${gap}px!important;column-fill:auto!important;overflow:visible!important;touch-action:none!important;background:${th[0]}!important;color:${th[1]}!important;font-size:${(1.12*s.fs/100).toFixed(3)}rem!important;line-height:1.65;transform:none!important;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 ${ff?`body,body *:not(code):not(pre):not(kbd){font-family:${ff}!important}`:''}
-body p{text-align:justify;hyphens:auto;-webkit-hyphens:auto;orphans:2;widows:2}
+body p{text-align:justify;hyphens:auto;-webkit-hyphens:auto;orphans:1;widows:1}body *{orphans:1!important;widows:1!important}
 img,svg,video{max-width:100%!important;max-height:${H-pt-pb-8}px!important;height:auto!important;object-fit:contain;break-inside:avoid;page-break-inside:avoid}
 svg{width:auto!important}
 .rdc+.rdc{break-before:column!important;-webkit-column-break-before:always!important}
@@ -1524,7 +1524,7 @@ const RDP={
    end:(dx,v)=>{if(rdTurn(dx,v,M.clientWidth)){if(dx<0&&RD.p+RD.step<=RD.n-1)return rdNext();if(dx>0&&RD.p>0)return rdPrev()}RD.strip.style.transition='transform .22s ease-out';RD.strip.style.transform='translate3d(0,0,0)'}});
   M.addEventListener('click',e=>{if(!RD||RD.dragged||e.target.closest('button,a'))return;const r=M.getBoundingClientRect();rdTap(e.clientX-r.left,r.width)});
   let rt;RD.onResize=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!RD)return;self.lay();RD.cache.clear();if(RD.step>1)RD.p=Math.floor(RD.p/2)*2;self.fill(RD.p,true);rdInfo()},180)};addEventListener('resize',RD.onResize)},
- lay(){const M=$('#rdM');RD.W=M.clientWidth;RD.H=M.clientHeight;RD.step=RD.n>2&&RD.W>=800&&RD.W>RD.H*1.05?2:1;RD.spreadP=RD.step>1},
+ lay(){const M=$('#rdM');RD.W=M.clientWidth;RD.H=M.clientHeight;RD.step=RD.set.two&&RD.n>2&&RD.W>=800&&RD.W>RD.H*1.05?2:1;RD.spreadP=RD.step>1},
  page(i){const key=i+'|'+RD.W+'|'+RD.H+'|'+RD.z+'|'+RD.step;if(RD.cache.has(key))return RD.cache.get(key);
   const aw=(RD.W-(RD.step>1?12:8))/RD.step,ah=RD.H-8,pr=(async()=>{let el;
   if(RD.fmt==='pdf'){const pg=await RD.doc.getPage(i+1),v=pg.getViewport({scale:1}),sc=Math.min(aw/v.width,ah/v.height)*RD.z,dpr=Math.min(2,devicePixelRatio||1),vp=pg.getViewport({scale:sc*dpr});el=document.createElement('canvas');el.width=Math.floor(vp.width);el.height=Math.floor(vp.height);el.style.width=Math.floor(vp.width/dpr)+'px';el.style.height=Math.floor(vp.height/dpr)+'px';const x=el.getContext('2d',{alpha:false});x.fillStyle='#fff';x.fillRect(0,0,el.width,el.height);await pg.render({canvasContext:x,canvas:el,viewport:vp}).promise;try{pg.cleanup()}catch(e){}}
@@ -1553,12 +1553,14 @@ const RDO={async init(){RD.n=1;const M=$('#rdM'),f=RD.rec,u=rdUrl(URL.createObje
 function rdSetPanel(){const s=RD.set,P=RD.E===RDP;return `<b>Ajustes de lectura</b>
  <div class="rdrow"><span>${P?'Zoom':'Tamaño'}</span><button data-r="zo" aria-label="Más pequeño">A−</button><span class="when">${P?Math.round(RD.z*100):s.fs}%</span><button data-r="zi" aria-label="Más grande">A+</button></div>
  ${P?'':`<div class="rdrow"><span>Letra</span>${[['serif','Clásica'],['sans','Moderna'],['orig','Del libro']].map(([k,l])=>`<button data-r="ff" data-v="${k}" aria-pressed="${s.ff===k}">${l}</button>`).join('')}</div>`}
+ <div class="rdrow"><span>Horizontal</span><button data-r="two" data-v="0" aria-pressed="${!s.two}">Una página</button><button data-r="two" data-v="1" aria-pressed="${!!s.two}">Dos páginas</button></div>
  <div class="rdrow"><span>Fondo</span>${[['claro','Claro'],['sepia','Sepia'],['noche','Noche']].map(([k,l])=>`<button data-r="th" data-v="${k}" class="rdth-${k}" aria-pressed="${s.th===k}">${l}</button>`).join('')}</div>`}
 function rdRelayout(){if(!RD||!RD.ready)return;if(RD.E===RDF){const fr=RD.frac();RDF.lay();RD.p=Math.round(fr*(RD.n-1));RDF.go(RD.p,0);rdInfo()}rdTheme();const L=$('#rdSetL');if(!L.hidden)L.innerHTML=rdSetPanel()}
 document.addEventListener('click',e=>{const b=e.target.closest('#rdr [data-r]');if(!b||!RD&&b.dataset.r!=='close')return;const r=b.dataset.r;clearTimeout(RD&&RD.bt);
  if(r==='close'){if(history.state&&history.state.rdr)history.back();else rdClose()}
  else if(r==='prev')rdPrev();else if(r==='next')rdNext();
  else if(r==='zi'||r==='zo'){if(RD.E===RDP)RDP.zoom(r==='zi'?.25:-.25);else{RD.set.fs=Math.max(70,Math.min(220,RD.set.fs+(r==='zi'?10:-10)));rdSetSave()}rdRelayout()}
+ else if(r==='two'){RD.set.two=b.dataset.v==='1';rdSetSave();if(RD.E===RDP){const fr=RD.frac();RDP.lay();RD.cache.clear();RD.p=Math.round(fr*(RD.n-1));if(RD.step>1)RD.p=Math.floor(RD.p/2)*2;RDP.fill(RD.p,false);rdInfo();const L=$('#rdSetL');if(!L.hidden)L.innerHTML=rdSetPanel()}else rdRelayout()}
  else if(r==='ff'){RD.set.ff=b.dataset.v;rdSetSave();rdRelayout()}
  else if(r==='th'){RD.set.th=b.dataset.v;rdSetSave();rdRelayout()}
  else if(r==='set'){const L=$('#rdSetL');$('#rdTocL').hidden=true;if(!L.hidden){L.hidden=true;return}L.innerHTML=rdSetPanel();L.hidden=false}

@@ -691,7 +691,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 60</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 61</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -1478,7 +1478,7 @@ const RDF={
   const pb=t=>t.replace(/page-break-(before|after)\s*:\s*(always|left|right|page)/gi,'break-$1:column').replace(/(^|[;{\s])break-(before|after)\s*:\s*(page|left|right|recto|verso|always)/gi,'$1break-$2:column');css=pb(css);body=body.replace(/style="([^"]*)"/g,(m,v)=>'style="'+pb(v)+'"');
   M.innerHTML='';const f=document.createElement('iframe');f.className='rdfr';f.setAttribute('sandbox','allow-same-origin');f.title='Libro';
   f.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style><style id="rdlay"></style></head><body>${body}<span id="rdend"></span></body></html>`;
-  await new Promise(ok=>{f.onload=ok;M.appendChild(f)});if(!RD)return;RD.fr=f;const D=f.contentDocument;
+  await new Promise(ok=>{f.onload=ok;M.appendChild(f)});if(!RD)return;RD.fr=f;const D=f.contentDocument;rdFullPages(D);
   this.lay();try{await Promise.race([D.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch(e){}this.lay();
   if(pos.v===2)RD.p=Math.round((pos.s||0)*(RD.n-1));else if(RD.fmt==='epub'&&pos.i>0){const sec=D.getElementById('rdc'+pos.i);RD.p=sec?this.pageOf(sec):0}else if(pos.s)RD.p=Math.round(pos.s*(RD.n-1));
   RD.p=Math.max(0,Math.min(RD.n-1,RD.p));this.go(RD.p,0);
@@ -1502,6 +1502,10 @@ pre{white-space:pre-wrap!important}
 a{color:${th[2]}!important}
 .rdtxt p{margin:0 0 .9em}
 #rdend{display:inline-block;width:1px;height:1px}
+.rdfull{position:relative!important;display:block!important;height:${H-pt-pb}px!important;margin:0!important;padding:0!important;break-before:column!important;break-after:column!important;break-inside:avoid!important}
+.rdbleed{position:relative;display:block;left:-${px}px;top:-${pt}px;contain:paint;break-inside:avoid;width:${spread?Math.floor(W/2):W}px;height:${H}px;overflow:hidden}
+.rdbleed i{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(26px) saturate(1.1);opacity:.85}
+.rdbleed img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:${s.fill?'cover':'contain'}!important;box-shadow:none!important;border:0!important}
 ${s.th!=='claro'?`body *{color:inherit!important;background-color:transparent!important;border-color:currentColor!important}a{color:${th[2]}!important}`:''}`;
   RD.sc=D.scrollingElement||D.documentElement;this.count();RD.sc.scrollLeft=RD.p*W},
  count(){const D=RD.fr.contentDocument,end=D.getElementById('rdend');RD.n=Math.max(1,Math.floor((end.getBoundingClientRect().left+RD.sc.scrollLeft)/RD.W)+1);let sp=D.getElementById('rdsp');if(!sp){sp=D.createElement('i');sp.id='rdsp';sp.style.cssText='position:absolute;top:0;width:1px;height:1px;pointer-events:none';D.body.appendChild(sp)}sp.style.left=(RD.n*RD.W-1)+'px';
@@ -1512,6 +1516,16 @@ ${s.th!=='claro'?`body *{color:inherit!important;background-color:transparent!im
  tocGo(t){const D=RD.fr.contentDocument,sec=D.getElementById('rdc'+t.i);if(!sec)return;const el=t.f&&(sec.querySelector(`[id="${CSS.escape(t.f)}"]`))||sec;rdGo(this.pageOf(el),false)},
  link(a,h){const D=RD.fr.contentDocument;if(h[0]==='#'){const el=D.getElementById(h.slice(1));if(el)rdGo(this.pageOf(el),false);return}if(RD.fmt!=='epub')return;const sec=a.closest('section.rdc');const base=sec?sec.dataset.p:'';const p=lJoin(base,h),i=RD.ep.spine.indexOf(p);if(i>=0)this.tocGo({i,f:h.split('#')[1]||''})}
 };
+/* Páginas que son solo una imagen (portada, portadillas): a pantalla completa, sin franjas */
+function rdFullPages(D){const txt=e=>(e.textContent||'').replace(/\s+/g,'');
+ for(const im of Array.from(D.querySelectorAll('img,svg'))){let src='',w=0,h=0;
+  if(im.tagName.toLowerCase()==='img'){src=im.getAttribute('src');w=im.naturalWidth;h=im.naturalHeight}
+  else{const ii=im.querySelector('image');if(!ii)continue;src=ii.getAttribute('href')||ii.getAttributeNS('http://www.w3.org/1999/xlink','href')||'';const vb=(im.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);w=vb[2]||+ii.getAttribute('width')||0;h=vb[3]||+ii.getAttribute('height')||0}
+  if(!src||!w||!h||h/w<1.15||w<250)continue;
+  let blk=im;while(blk.parentElement&&blk.parentElement!==D.body&&!txt(blk.parentElement)&&blk.parentElement.querySelectorAll('img,svg').length===1&&!blk.parentElement.classList.contains('rdc'))blk=blk.parentElement;
+  const sec=blk.parentElement&&blk.parentElement.classList.contains('rdc')&&!txt(blk.parentElement)&&blk.parentElement.querySelectorAll('img,svg').length===1?blk.parentElement:null;
+  const wrap=D.createElement('div');wrap.className='rdfull';wrap.innerHTML='<div class="rdbleed"><i></i><img alt=""></div>';wrap.querySelector('i').style.backgroundImage=`url("${src}")`;wrap.querySelector('img').src=src;
+  if(sec)sec.replaceChildren(wrap);else blk.replaceWith(wrap)}}
 /* PDF, cómics e imágenes: página completa en pantalla, dos páginas en horizontal */
 const RDP={
  async init(pos){if(RD.fmt==='pdf'){RD.doc=await lPdfOpen(new Uint8Array(await RD.rec.blob.arrayBuffer()));RD.n=RD.doc.numPages;
@@ -1554,6 +1568,7 @@ const RDO={async init(){RD.n=1;const M=$('#rdM'),f=RD.rec,u=rdUrl(URL.createObje
 function rdSetPanel(){const s=RD.set,P=RD.E===RDP;return `<b>Ajustes de lectura</b>
  <div class="rdrow"><span>${P?'Zoom':'Tamaño'}</span><button data-r="zo" aria-label="Más pequeño">A−</button><span class="when">${P?Math.round(RD.z*100):s.fs}%</span><button data-r="zi" aria-label="Más grande">A+</button></div>
  ${P?'':`<div class="rdrow"><span>Letra</span>${[['serif','Clásica'],['sans','Moderna'],['orig','Del libro']].map(([k,l])=>`<button data-r="ff" data-v="${k}" aria-pressed="${s.ff===k}">${l}</button>`).join('')}</div>`}
+ <div class="rdrow"><span>Imágenes</span><button data-r="fill" data-v="0" aria-pressed="${!s.fill}">Completa</button><button data-r="fill" data-v="1" aria-pressed="${!!s.fill}">Llenar pantalla</button></div>
  <div class="rdrow"><span>Horizontal</span><button data-r="two" data-v="0" aria-pressed="${!s.two}">Una página</button><button data-r="two" data-v="1" aria-pressed="${!!s.two}">Dos páginas</button></div>
  <div class="rdrow"><span>Fondo</span>${[['claro','Claro'],['sepia','Sepia'],['noche','Noche']].map(([k,l])=>`<button data-r="th" data-v="${k}" class="rdth-${k}" aria-pressed="${s.th===k}">${l}</button>`).join('')}</div>`}
 function rdRelayout(){if(!RD||!RD.ready)return;if(RD.E===RDF){const fr=RD.frac();RDF.lay();RD.p=Math.round(fr*(RD.n-1));RDF.go(RD.p,0);rdInfo()}rdTheme();const L=$('#rdSetL');if(!L.hidden)L.innerHTML=rdSetPanel()}
@@ -1562,6 +1577,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#rdr [data-r]');
  else if(r==='prev')rdPrev();else if(r==='next')rdNext();
  else if(r==='zi'||r==='zo'){if(RD.E===RDP)RDP.zoom(r==='zi'?.25:-.25);else{RD.set.fs=Math.max(70,Math.min(220,RD.set.fs+(r==='zi'?10:-10)));rdSetSave()}rdRelayout()}
  else if(r==='two'){RD.set.two=b.dataset.v==='1';rdSetSave();if(RD.E===RDP){const fr=RD.frac();RDP.lay();RD.cache.clear();RD.p=Math.round(fr*(RD.n-1));if(RD.step>1)RD.p=Math.floor(RD.p/2)*2;RDP.fill(RD.p,false);rdInfo();const L=$('#rdSetL');if(!L.hidden)L.innerHTML=rdSetPanel()}else rdRelayout()}
+ else if(r==='fill'){RD.set.fill=b.dataset.v==='1';rdSetSave();rdRelayout()}
  else if(r==='ff'){RD.set.ff=b.dataset.v;rdSetSave();rdRelayout()}
  else if(r==='th'){RD.set.th=b.dataset.v;rdSetSave();rdRelayout()}
  else if(r==='set'){const L=$('#rdSetL');$('#rdTocL').hidden=true;if(!L.hidden){L.hidden=true;return}L.innerHTML=rdSetPanel();L.hidden=false}

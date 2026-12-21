@@ -691,7 +691,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 59</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 60</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -1475,6 +1475,7 @@ const RDF={
   else if(RD.fmt==='txt'){const t=await RD.rec.blob.text();body=`<section class="rdc rdtxt">${t.split(/\n{2,}/).map(x=>`<p>${rdEsc(x).replace(/\n/g,'<br>')}</p>`).join('')}</section>`}
   else{const t=(await RD.rec.blob.text()).replace(/<script[\s\S]*?<\/script>/gi,'');const d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('script,iframe,object,embed').forEach(e=>e.remove());d.querySelectorAll('*').forEach(e=>{for(const a of Array.from(e.attributes))if(/^on/i.test(a.name))e.removeAttribute(a.name)});d.querySelectorAll('style').forEach(s=>{css+=s.textContent+'\n'});body=`<section class="rdc">${d.body?d.body.innerHTML:''}</section>`}
   RD.toc=toc;if(toc.length)$('#rdToc').hidden=false;
+  const pb=t=>t.replace(/page-break-(before|after)\s*:\s*(always|left|right|page)/gi,'break-$1:column').replace(/(^|[;{\s])break-(before|after)\s*:\s*(page|left|right|recto|verso|always)/gi,'$1break-$2:column');css=pb(css);body=body.replace(/style="([^"]*)"/g,(m,v)=>'style="'+pb(v)+'"');
   M.innerHTML='';const f=document.createElement('iframe');f.className='rdfr';f.setAttribute('sandbox','allow-same-origin');f.title='Libro';
   f.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style><style id="rdlay"></style></head><body>${body}<span id="rdend"></span></body></html>`;
   await new Promise(ok=>{f.onload=ok;M.appendChild(f)});if(!RD)return;RD.fr=f;const D=f.contentDocument;

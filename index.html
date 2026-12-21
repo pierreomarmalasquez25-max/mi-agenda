@@ -132,6 +132,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);justify-sel
 dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--paper);color:var(--ink);box-shadow:0 30px 60px -20px #0006}
 dialog::backdrop{background:#2d242866}
 dialog form{padding:20px;display:grid;gap:12px}
+.repx{display:grid;gap:10px;padding:12px;border:1.5px dashed var(--hb,#f3b6c8);border-radius:14px;background:var(--tint,#fff7fa)}.replb{display:block;font-weight:600;margin-bottom:6px}.repwd{display:flex;gap:5px;flex-wrap:wrap}#evf [hidden]{display:none!important}.repwd button{width:38px;height:38px;flex:none;border-radius:50%;border:1.5px solid var(--hb,#f3b6c8);background:#fff;color:inherit;font:700 15px "DM Sans",system-ui,sans-serif;cursor:pointer}.repwd button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}#repSum{margin:0}.ev .rpt{font-size:11px;flex:none;opacity:.7}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--soft)}
 .cats{display:flex;flex-wrap:wrap;gap:6px}
@@ -705,7 +706,7 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 67</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 68</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
@@ -726,8 +727,16 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
     <option value="-1">Sin alerta</option><option value="0">A la hora</option><option value="5">5 min antes</option><option value="15">15 min antes</option><option value="30">30 min antes</option><option value="60">1 hora antes</option><option value="120">2 horas antes</option><option value="1440">1 día antes</option>
    </select></label>
    <label>La cita se repite<select name="repeat">
-    <option value="">No se repite</option><option value="d">Cada día</option><option value="w">Cada semana</option><option value="m">Cada mes</option><option value="y">Cada año</option>
+    <option value="">No se repite</option><option value="d">Cada día</option><option value="lv">De lunes a viernes</option><option value="w">Cada semana</option><option value="m">Cada mes</option><option value="y">Cada año</option>
    </select></label>
+  </div>
+  <div class="repx" id="repX" hidden>
+   <div id="repW"><span class="replb">Qué días</span><div class="repwd" role="group" aria-label="Días de la semana"></div></div>
+   <div class="g2"><label id="repIvL">Cada<select name="iv"></select></label>
+   <label>Termina<select name="endT"><option value="">Nunca</option><option value="u">En una fecha</option><option value="n">Después de varias veces</option></select></label></div>
+   <label id="repUL" hidden>Último día<input type="date" name="until"></label>
+   <label id="repNL" hidden>Cuántas veces<input type="number" name="rcnt" min="2" max="500" inputmode="numeric" value="10"></label>
+   <p class="tnote" id="repSum" aria-live="polite"></p>
   </div>
   <label>Notas<textarea name="notes" maxlength="1000"></textarea></label>
   <details class="more" id="evMore"><summary>Más opciones del aviso <small>prioridad, sonido, imagen…</small></summary><div class="moreb">
@@ -929,9 +938,11 @@ function occurs(e,ds){
  if(ds<e.date||(e.until&&ds>e.until)||(e.ex&&e.ex[ds]))return false;
  if(!e.repeat)return ds===e.date;
  const a=pd(e.date),b=pd(ds);
- if(e.repeat==='d')return true;
- if(e.repeat==='w')return a.getDay()===b.getDay();
- if(e.repeat==='m')return e.pgd?b.getDate()===Math.min(e.pgd,new Date(b.getFullYear(),b.getMonth()+1,0).getDate()):a.getDate()===b.getDate();
+ const iv=Math.max(1,+e.iv||1);
+ if(e.repeat==='d')return iv===1||Math.round((b-a)/864e5)%iv===0;
+ if(e.repeat==='lv'){const d=b.getDay();return d>0&&d<6}
+ if(e.repeat==='w'){const wd=e.wd&&e.wd.length?e.wd:[a.getDay()];if(!wd.includes(b.getDay()))return false;if(iv===1)return true;const mon=x=>{const y=new Date(x);y.setDate(y.getDate()-(y.getDay()+6)%7);return y};return Math.round((mon(b)-mon(a))/(7*864e5))%iv===0}
+ if(e.repeat==='m'){if(iv>1&&((b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth())%iv)return false;return e.pgd?b.getDate()===Math.min(e.pgd,new Date(b.getFullYear(),b.getMonth()+1,0).getDate()):a.getDate()===b.getDate()}
  if(e.repeat==='y')return a.getDate()===b.getDate()&&a.getMonth()===b.getMonth();
  return false;
 }
@@ -1011,7 +1022,26 @@ function upcoming(){
  return `<div class="card"><h2>Próximas citas</h2>${out.length?`<ul class="alist">${out.map(([ds,e])=>{const x=pd(ds);return `<li><span class="dot" style="background:${(CATS[e.cat]||CATS.personal)[1]}"></span><button data-act="edit" data-id="${e.id}" data-d="${ds}"><div>${esc(e.title)}</div><div class="when">${ds===today()?'Hoy':DIA[x.getDay()]+' '+x.getDate()+' '+MES[x.getMonth()].slice(0,3).toLowerCase()}${e.time?' · '+e.time:''}${e.alert>=0?' · con alerta':''}</div></button></li>`}).join('')}</ul>`:'<p class="empty">Nada en los próximos 30 días. Toca un día del calendario para añadir una cita.</p>'}</div>`;
 }
 
-function evBtn(e,ds){const c=CATS[e.cat]||CATS.personal;return `<button class="ev${isDone(e,ds)?' done':''}${evGone(e,ds)?' gone':''}" style="background:${c[1]}" data-act="edit" data-id="${e.id}" data-d="${ds}">${e.time?`<time>${e.time}</time>`:''}<span>${esc(e.title)}</span>${e.pri==='alta'||e.pri==='urgente'?`<span class="pmark p-${e.pri}">${e.pri==='urgente'?'!!':'!'}</span>`:''}${e.alert>=0?`<span class="bell">${BELL}</span>`:''}</button>`}
+/* Repetición: días de la semana, cada cuántas semanas o meses, y cuándo termina */
+const WDL=[[1,'L','lunes'],[2,'M','martes'],[3,'M','miércoles'],[4,'J','jueves'],[5,'V','viernes'],[6,'S','sábado'],[0,'D','domingo']];
+let repWd=[];
+function repFill(e){const r=e.repeat||'',d=pd(e.date||cur);repWd=r==='w'&&e.wd&&e.wd.length?[...e.wd]:[d.getDay()];
+ f.endT.value=e.until?(e.rcnt?'n':'u'):'';f.until.value=e.until&&!e.rcnt?e.until:'';f.rcnt.value=e.rcnt||10;repUI(+e.iv||1)}
+function repUI(iv){const r=f.repeat.value,X=$('#repX');X.hidden=!r;if(!r)return;
+ $('#repW').hidden=r!=='w';$('#repW .repwd').innerHTML=WDL.map(([n,l,nm])=>`<button type="button" data-wd="${n}" aria-pressed="${repWd.includes(n)}" aria-label="${nm}">${l}</button>`).join('');
+ const u={d:['día','días'],w:['semana','semanas'],m:['mes','meses']}[r],cur0=iv||+f.iv.value||1;$('#repIvL').hidden=!u;
+ if(u)f.iv.innerHTML=[1,2,3,4,6].filter(n=>r!=='w'||n<=4).map(n=>`<option value="${n}"${n===cur0?' selected':''}>${n===1?(r==='d'?'Cada día':r==='w'?'Cada semana':'Cada mes'):`Cada ${n} ${u[1]}`}</option>`).join('');
+ $('#repUL').hidden=f.endT.value!=='u';$('#repNL').hidden=f.endT.value!=='n';if(f.endT.value==='u'&&!f.until.value){const x=pd(f.date.value||cur);x.setMonth(x.getMonth()+3);f.until.value=ymd(x)}
+ $('#repSum').textContent=repText(repObj())}
+function repObj(){const r=f.repeat.value,o={repeat:r,date:f.date.value||cur,iv:r==='d'||r==='w'||r==='m'?+f.iv.value||1:1,wd:r==='w'?[...repWd].sort():undefined};
+ if(f.endT.value==='u'&&f.until.value)o.until=f.until.value;else if(f.endT.value==='n'){const n=Math.max(2,Math.min(500,+f.rcnt.value||10));o.rcnt=n;let c=0,x=pd(o.date);for(let i=0;i<3700&&c<n;i++){if(occurs({...o,until:''},ymd(x))){c++;if(c===n)o.until=ymd(x)}x.setDate(x.getDate()+1)}}return o}
+function repText(o){if(!o.repeat)return '';const iv=o.iv||1,dn=n=>WDL.find(w=>w[0]===n)[2],lst=a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:a[0]||'';let t;
+ if(o.repeat==='d')t=iv>1?`Se repite cada ${iv} días`:'Se repite todos los días';else if(o.repeat==='lv')t='Se repite de lunes a viernes';
+ else if(o.repeat==='w'){const ds=WDL.filter(w=>(o.wd||[]).includes(w[0])).map(w=>w[2]);t=`Se repite ${iv>1?`cada ${iv} semanas, los`:'cada'} ${lst(ds)||dn(pd(o.date).getDay())}`}
+ else if(o.repeat==='m')t=`Se repite ${iv>1?`cada ${iv} meses`:'cada mes'}, el día ${pd(o.date).getDate()}`;else{const d=pd(o.date);t=`Se repite cada año, el ${d.getDate()} de ${MES[d.getMonth()].toLowerCase()}`}
+ return t+(o.until?(o.rcnt?` (${o.rcnt} veces, hasta el ${fmtD(o.until)})`:`, hasta el ${fmtD(o.until)}`):', sin fecha de fin')+'. Los avisos también se repiten.'}
+function repSave(it){const o=repObj();it.repeat=o.repeat;delete it.wd;delete it.iv;delete it.rcnt;if(!it.pg)delete it.until;if(!o.repeat)return;if(o.iv>1)it.iv=o.iv;if(o.wd){if(!o.wd.length)o.wd=[pd(o.date).getDay()];it.wd=o.wd}if(o.until)it.until=o.until;if(o.rcnt)it.rcnt=o.rcnt}
+function evBtn(e,ds){const c=CATS[e.cat]||CATS.personal;return `<button class="ev${isDone(e,ds)?' done':''}${evGone(e,ds)?' gone':''}" style="background:${c[1]}" data-act="edit" data-id="${e.id}" data-d="${ds}">${e.time?`<time>${e.time}</time>`:''}<span>${esc(e.title)}</span>${e.pri==='alta'||e.pri==='urgente'?`<span class="pmark p-${e.pri}">${e.pri==='urgente'?'!!':'!'}</span>`:''}${e.repeat?'<span class="rpt" aria-label="Se repite">🔁</span>':''}${e.alert>=0?`<span class="bell">${BELL}</span>`:''}</button>`}
 
 function vSemana(){const d=pd(cur),k=ymd(addD(d,-((d.getDay()+6)%7)));return vSemana0()+`<div class="two" style="margin-top:16px">${prio('wk-'+k,3,'Prioridades de la semana',`<label class="note">Objetivo de la semana<textarea data-fid="wk-${k}" data-f="obj" placeholder="¿Qué quiero lograr esta semana?">${esc((items['wk-'+k]||{}).obj||'')}</textarea></label>`)}${collage('cl-w'+k,'Mi mural de la semana')}</div>`}
 function vSemana0(){
@@ -1074,13 +1104,16 @@ function vHabitos(){
 
 /* ---------- formulario de cita ---------- */
 const dlg=$('#dlg'),f=$('#evf');
+f.addEventListener('change',e=>{const n=e.target.name;if(n==='repeat'){if(f.repeat.value==='w'&&repWd.length<=1)repWd=[pd(f.date.value||cur).getDay()];repUI()}else if(n==='date'&&f.repeat.value){if(f.repeat.value==='w'&&repWd.length===1)repWd=[pd(f.date.value).getDay()];repUI()}else if(['iv','endT','until','rcnt'].includes(n))repUI()});
+f.addEventListener('input',e=>{if(e.target.name==='rcnt')$('#repSum').textContent=repText(repObj())});
+f.addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;const n=+b.dataset.wd;repWd=repWd.includes(n)?repWd.filter(x=>x!==n):[...repWd,n];if(!repWd.length)repWd=[n];repUI()});
 $('#cats').innerHTML=Object.entries(CATS).map(([k,[n,c]])=>`<label style="background:${c}"><input type="radio" name="cat" value="${k}">${n}</label>`).join('');
 let editing=null,editDay=null;
 function openEv(id,ds,t){
  editing=id?items[id]:null;editDay=ds;
  let lastA={};try{lastA=JSON.parse(localStorage.getItem('agenda.alertdef')||'{}')}catch(x){}
  const e=editing||{title:'',date:ds||cur,time:t||'',cat:'cita',alert:15,repeat:'',notes:'',pri:lastA.pri||'media',atype:lastA.atype||'sv',arep:lastA.arep||0,snd:lastA.snd||'tipo',img:lastA.img||'tipo'};
- f.title.value=e.title;f.date.value=e.date;f.time.value=e.time||'';f.alert.value=e.alert;f.repeat.value=e.repeat||'';f.notes.value=e.notes||'';f.pri.value=PRI[e.pri]?e.pri:'media';f.atype.value=ATYPE[e.atype]?e.atype:'sv';f.arep.value=String(e.arep||0);fillSnd();f.snd.value=SOUNDS[e.snd]?e.snd:'tipo';buildImgs(THEMES[e.img]||e.img==='auto'?e.img:'tipo');
+ f.title.value=e.title;f.date.value=e.date;f.time.value=e.time||'';f.alert.value=e.alert;f.repeat.value=e.repeat||'';repFill(e);f.notes.value=e.notes||'';f.pri.value=PRI[e.pri]?e.pri:'media';f.atype.value=ATYPE[e.atype]?e.atype:'sv';f.arep.value=String(e.arep||0);fillSnd();f.snd.value=SOUNDS[e.snd]?e.snd:'tipo';buildImgs(THEMES[e.img]||e.img==='auto'?e.img:'tipo');
  f.querySelector(`input[name=cat][value=${e.cat in CATS?e.cat:'cita'}]`).checked=true;
  prevAv();tNote();$('#evMore').open=false;
  $('#dlgT').textContent=editing?'Editar cita':'Nueva cita';
@@ -1090,7 +1123,8 @@ function openEv(id,ds,t){
 f.addEventListener('submit',ev=>{
  ev.preventDefault();
  const it=editing?{...editing}:{id:uid(),kind:'ev',at:Date.now()};
- Object.assign(it,{title:f.title.value.trim(),date:f.date.value,time:f.time.value,cat:f.cat.value,alert:+f.alert.value,repeat:f.repeat.value,notes:f.notes.value,pri:f.pri.value,atype:f.atype.value,arep:+f.arep.value,snd:f.snd.value,img:(f.querySelector('input[name=img]:checked')||{}).value||'tipo'});
+ Object.assign(it,{title:f.title.value.trim(),date:f.date.value,time:f.time.value,cat:f.cat.value,alert:+f.alert.value,notes:f.notes.value,pri:f.pri.value,atype:f.atype.value,arep:+f.arep.value,snd:f.snd.value,img:(f.querySelector('input[name=img]:checked')||{}).value||'tipo'});
+ repSave(it);
  try{localStorage.setItem('agenda.alertdef',JSON.stringify({pri:it.pri,atype:it.atype,arep:it.arep,snd:it.snd,img:it.img}))}catch(x){}
  if(!it.title||!it.date)return;
  Object.keys(fired).forEach(k=>{if(k.startsWith(it.id+'|'))delete fired[k]});

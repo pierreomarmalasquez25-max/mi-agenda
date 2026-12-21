@@ -29,6 +29,10 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;position:rel
 
 .hoyb3{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.hoyb3 .btn{white-space:nowrap}@media(max-width:430px){.hoyb3{flex-wrap:nowrap}.hoyb3 .btn{flex:1 1 auto;padding-left:10px;padding-right:10px;min-width:0}}
 .pdtoast{width:max-content;position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);transform:translateX(-50%);z-index:60;background:#3b3137;color:#fff;padding:10px 16px;border-radius:20px;font:600 15px "DM Sans",system-ui,sans-serif;max-width:calc(100vw - 32px);box-shadow:0 4px 14px #0003;pointer-events:none}
+#qaM{position:fixed;z-index:70;background:#fff;border:1.5px solid var(--hb,#f3b6c8);border-radius:16px;box-shadow:0 10px 30px #0003;padding:6px;display:grid;min-width:230px;max-width:calc(100vw - 16px)}#qaM button{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--ink);font:600 16px "DM Sans",system-ui,sans-serif;text-align:left;cursor:pointer}#qaM button span{font-size:20px;width:26px;text-align:center}#qaM button:hover,#qaM button:focus-visible{background:var(--h0,#fde4ec);outline:0}
+.qain{width:100%;box-sizing:border-box;min-height:48px;font:16px/1.45 "DM Sans",system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}textarea.qain{min-height:96px;resize:vertical}
+.qamo{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}.qamo button{display:grid;place-items:center;gap:2px;min-height:72px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font:inherit;color:inherit}.qamo button span{font-size:28px}.qamo button[aria-pressed=true]{background:var(--c);border-color:var(--c)}
+.qahb{display:grid;gap:8px}.qahb button{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:inherit;font:600 16px "DM Sans",system-ui,sans-serif;text-align:left;cursor:pointer}.qahb .qack{width:28px;height:28px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;flex:none;color:#fff;font-weight:800}.qahb button[aria-pressed=true] .qack{background:var(--c)}
 .pdls{display:flex;flex-wrap:wrap;gap:8px}.pdls button{min-height:42px;padding:0 14px;border-radius:21px;border:1.5px solid var(--hb,#f3b6c8);background:#fff;color:inherit;font:600 15px "DM Sans",system-ui,sans-serif}.pdls button[aria-checked=true]{background:var(--hot);border-color:var(--hot);color:#fff}#pdTx{width:100%;box-sizing:border-box;min-height:84px;font:16px/1.45 "DM Sans",system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);resize:vertical}
 .menuBtn[aria-current]{background:var(--rose);border-color:var(--hot)}
 header nav#nav{position:absolute;top:100%;left:0;z-index:30;background:var(--paper);border:1px solid var(--hb);border-radius:16px;padding:10px;box-shadow:0 16px 30px -12px #c94a5e55;max-width:min(560px,94vw);margin-top:4px}
@@ -701,10 +705,11 @@ body[data-r=inicio] .hcov .ttl{font-size:24px}
  <main class="page" id="view" aria-live="polite"><p class="empty">Cargando tu agenda…</p></main>
  <div class="tabs" id="tabs" aria-label="Meses"></div>
 </div>
-<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 66</p>
+<p class="status" id="status"></p><p hidden style="display:none"><button type="button" class="btn" id="testBtn">Probar alerta</button><span class="status" id="testMsg"></span></p><p class="ver">Versión 67</p>
 </div>
 
 <dialog id="srchD"><form method="dialog" style="padding:16px;display:grid;gap:10px"><h2>🔍 Buscar</h2><input type="search" id="srchQ" placeholder="Busca citas, notas, diario, listas…" autocomplete="off" aria-label="Buscar"><div id="srchR" class="srchR"></div><div class="foot"><span></span><button class="btn main">Cerrar</button></div></form></dialog>
+<dialog id="qaD" aria-labelledby="qaT"><form id="qaF" method="dialog" style="padding:20px;display:grid;gap:12px"></form></dialog>
 <dialog id="pdD" aria-labelledby="pdT"><form id="pdF" method="dialog" style="padding:20px;display:grid;gap:12px"><h2 id="pdT">✅ Nuevo pendiente</h2><textarea id="pdTx" rows="3" maxlength="2000" data-grow placeholder="¿Qué tienes pendiente?" aria-label="Pendiente" required></textarea><div class="pdls" role="radiogroup" aria-label="Lista" id="pdLs"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn" data-k="no">Cancelar</button><button class="btn main" value="ok">Guardar</button></div></form></dialog>
 <dialog id="dlg">
  <form id="evf" method="dialog">
@@ -826,6 +831,38 @@ function openPd(){const D=$('#pdD');pdList=route()==='listas'&&LISTS[list]?list:
 function pdLsR(){$('#pdLs').innerHTML=Object.entries(LISTS).map(([k,v])=>`<button type="button" role="radio" data-pl="${k}" aria-checked="${k===pdList}">${v}</button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('#pdD [data-pl]');if(b){pdList=b.dataset.pl;pdLsR();$('#pdTx').focus();return}const c=e.target.closest('#pdD [data-k=no]');if(c)$('#pdD').close()});
 document.addEventListener('submit',e=>{if(e.target.id!=='pdF')return;e.preventDefault();const v=$('#pdTx').value.trim();if(!v){$('#pdTx').focus();return}$('#pdD').close();save({id:uid(),kind:'li',list:pdList,text:v,done:false,at:Date.now()});pdToast(v)});
+/* Menú ＋ Más del Inicio: atajos rápidos sin entrar a cada pestaña */
+const QA=[['pd','✅','Pendiente'],['gasto','💸','Gasto'],['nota','📝','Nota rápida'],['hab','🔁','Marcar hábitos de hoy'],['mood','😊','¿Cómo te sientes?'],['diario','📔','Diario de hoy'],['fecha','🎂','Fecha importante']];
+let qaCat='Comida';
+function qaMenuClose(){const m=$('#qaM');if(m)m.remove();document.querySelectorAll('[data-act=qaMenu]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+function qaMenu(b){if($('#qaM')){qaMenuClose();return}const r=b.getBoundingClientRect(),m=document.createElement('div');m.id='qaM';m.setAttribute('role','menu');
+ m.innerHTML=QA.map(([k,e,l])=>`<button type="button" role="menuitem" data-qa="${k}"><span aria-hidden="true">${e}</span>${l}</button>`).join('');document.body.append(m);
+ const w=m.offsetWidth,h=m.offsetHeight,vw=innerWidth,vh=innerHeight;let x=Math.min(r.right-w,vw-w-8);x=Math.max(8,x);let y=r.bottom+6;if(y+h>vh-8)y=Math.max(8,r.top-h-6);m.style.left=x+'px';m.style.top=y+'px';b.setAttribute('aria-expanded','true');m.querySelector('button').focus()}
+document.addEventListener('click',e=>{const q=e.target.closest('#qaM [data-qa]');if(q){qaMenuClose();qaOpen(q.dataset.qa);return}if($('#qaM')&&!e.target.closest('#qaM,[data-act=qaMenu]'))qaMenuClose()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#qaM'))qaMenuClose()});addEventListener('hashchange',qaMenuClose);addEventListener('resize',qaMenuClose);
+function qaOpen(k){const td=today(),F=$('#qaF'),D=$('#qaD');F.dataset.k=k;
+ if(k==='pd')return openPd();
+ if(k==='diario'){cur=td;if(location.hash==='#diario')render();else location.hash='diario';return}
+ const foot=(ok='Guardar')=>`<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn" data-qk="no">${ok?'Cancelar':'Listo'}</button>${ok?`<button class="btn main" value="ok">${ok}</button>`:''}</div>`;
+ if(k==='gasto')F.innerHTML=`<h2 id="qaT">💸 Nuevo gasto</h2><input type="number" id="qaA" inputmode="decimal" min="0.01" step="0.01" placeholder="Monto S/" aria-label="Monto" required class="qain"><div class="pdls" id="qaCs" role="radiogroup" aria-label="Categoría">${qaCatsR()}</div><input type="text" id="qaN" maxlength="80" placeholder="Detalle (opcional): almuerzo, taxi…" aria-label="Detalle" class="qain"><p class="note" style="margin:0">Se guarda en Finanzas con la fecha de hoy.</p>${foot()}`;
+ else if(k==='nota')F.innerHTML=`<h2 id="qaT">📝 Nota rápida</h2><textarea id="qaX" rows="4" maxlength="4000" data-grow placeholder="Escribe tu idea…" aria-label="Nota" required class="qain"></textarea><p class="note" style="margin:0">Se añade al final de tus Notas rápidas.</p>${foot()}`;
+ else if(k==='fecha')F.innerHTML=`<h2 id="qaT">🎂 Fecha importante</h2><input type="text" id="qaFn" maxlength="80" placeholder="Ej.: Cumpleaños de mamá" aria-label="Nombre" required class="qain"><input type="date" id="qaFd" aria-label="Fecha" required class="qain"><select id="qaFt" aria-label="Tipo" class="qain">${Object.entries(FIT).map(([k,[e,l]])=>`<option value="${k}">${e} ${l}</option>`).join('')}</select><p class="note" style="margin:0">Se repite cada año y te avisa un día antes.</p>${foot()}`;
+ else if(k==='mood'){const sm=(items['jr-'+td]||{}).mood||'';F.innerHTML=`<h2 id="qaT">😊 ¿Cómo te sientes hoy?</h2><div class="qamo">${PXC.map(([e,l,c])=>`<button type="button" data-qm="${e}" aria-pressed="${sm===e}" style="--c:${c}"><span>${e}</span><small>${l}</small></button>`).join('')}</div><p class="note" style="margin:0">Se pinta en tu Año en píxeles y en el diario de hoy.</p>${foot('')}`}
+ else if(k==='hab')qaHabR();
+ D.showModal();const f1=F.querySelector('.qain');if(f1)setTimeout(()=>f1.focus(),50)}
+function qaCatsR(){return FCAT.map(([n,c])=>`<button type="button" role="radio" data-qc="${n}" aria-checked="${n===qaCat}" style="--c:${c}">${n}</button>`).join('')}
+function qaHabR(){const td=today(),hs=Object.values(items).filter(i=>i.kind==='hb').sort((a,b)=>a.at-b.at),F=$('#qaF');
+ F.innerHTML=`<h2 id="qaT">🔁 Hábitos de hoy</h2>${hs.length?`<div class="qahb">${hs.map(h=>{const on=!!(h.days&&h.days[td]);return `<button type="button" data-qh="${h.id}" aria-pressed="${on}" style="--c:${h.color||'#f7a1bb'}"><span class="qack" aria-hidden="true">${on?'✓':''}</span>${esc(h.name)}</button>`}).join('')}</div><p class="note" style="margin:0">Toca un hábito para marcarlo o desmarcarlo.</p>`:`<p style="margin:0">Aún no tienes hábitos. Puedes crearlos en la pestaña <a href="#habitos" data-qk="no">Hábitos</a>.</p>`}<div style="display:flex;justify-content:flex-end"><button type="button" class="btn main" data-qk="no">Listo</button></div>`}
+document.addEventListener('click',e=>{const D=$('#qaD');if(!D||!D.contains(e.target))return;const t=e.target.closest('[data-qk],[data-qc],[data-qm],[data-qh]');if(!t)return;const td=today();
+ if(t.dataset.qk){D.close();return}
+ if(t.dataset.qc){qaCat=t.dataset.qc;$('#qaCs').innerHTML=qaCatsR();return}
+ if(t.dataset.qm!=null){const id='jr-'+td,j=items[id]||{id,kind:'jr',date:td,at:Date.now()};save({...j,mood:t.dataset.qm});D.close();qaToast(`${t.dataset.qm} Guardado: hoy te sientes ${((PXC.find(x=>x[0]===t.dataset.qm)||[])[1]||'').toLowerCase()}`);return}
+ if(t.dataset.qh){const h=items[t.dataset.qh];if(h){const days={...(h.days||{})};if(days[td])delete days[td];else days[td]=1;save({...h,days});qaHabR()}}});
+document.addEventListener('submit',e=>{if(e.target.id!=='qaF')return;e.preventDefault();const k=e.target.dataset.k,D=$('#qaD'),td=today();
+ if(k==='gasto'){const v=parseFloat($('#qaA').value);if(!(v>0)){$('#qaA').focus();return}save({id:uid(),kind:'mv',type:'out',amount:v,cat:qaCat,note:$('#qaN').value.trim(),date:td,at:Date.now()});D.close();qaToast(`💸 Gasto guardado: ${money(v)} en ${qaCat}`)}
+ else if(k==='nota'){const v=$('#qaX').value.trim();if(!v){$('#qaX').focus();return}const id='in-notas',it=items[id]||{id,kind:'tx',at:Date.now()},b=(it.body||'').replace(/\s+$/,'');save({...it,body:(b?b+'\n\n':'')+v});D.close();qaToast('📝 Nota guardada en Notas rápidas')}
+ else if(k==='fecha'){const n=$('#qaFn').value.trim(),d=$('#qaFd').value,ty=$('#qaFt').value;if(!n||!d)return;save({id:uid(),kind:'ev',imp:ty,title:n,date:d,time:'',cat:'fiesta',alert:1440,repeat:'y',notes:'',pri:'media',atype:'sv',arep:0,snd:'tipo',img:'tipo',at:Date.now()});D.close();qaToast(`${FIT[ty][0]} Guardado: ${n}`)}});
+function qaToast(t){const x=document.createElement('div');x.className='pdtoast';x.setAttribute('role','status');x.textContent=t;document.body.append(x);setTimeout(()=>x.remove(),2600)}
 function pdToast(v){const x=document.createElement('div');x.className='pdtoast';x.setAttribute('role','status');x.textContent=`✅ Guardado en ${LISTS[pdList]}: ${v.length>40?v.slice(0,40)+'…':v}`;document.body.append(x);setTimeout(()=>x.remove(),2600)}
 const HCOL=['#f2a7b8','#8fc1e3','#a9d39e','#f3cf75','#c3a8e6','#f6b58a'];
 const BELL='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
@@ -966,7 +1003,7 @@ function vMes0(){
 
 function hoyCard(){
  const td=today(),x=pd(td),l=byPri(on(td));
- return `<div class="card hoy"><h2>Hoy, ${DIA[x.getDay()].toLowerCase()} ${x.getDate()} de ${MES[x.getMonth()].toLowerCase()}</h2>${l.length?`<div style="display:grid;gap:6px">${l.map(e=>evBtn(e,td)).join('')}</div>`:'<p class="empty" style="padding:2px 0 6px">No tienes nada para hoy.</p>'}<div class="hoyb3"><button class="btn" data-act="openDay" data-d="${td}">Ver mi día</button><button class="btn main" data-act="new" data-d="${td}">＋ Cita</button><button class="btn" data-act="newPd">＋ Pendiente</button></div></div>`;
+ return `<div class="card hoy"><h2>Hoy, ${DIA[x.getDay()].toLowerCase()} ${x.getDate()} de ${MES[x.getMonth()].toLowerCase()}</h2>${l.length?`<div style="display:grid;gap:6px">${l.map(e=>evBtn(e,td)).join('')}</div>`:'<p class="empty" style="padding:2px 0 6px">No tienes nada para hoy.</p>'}<div class="hoyb3"><button class="btn" data-act="openDay" data-d="${td}">Ver mi día</button><button class="btn main" data-act="new" data-d="${td}">＋ Cita</button><button class="btn qab" data-act="qaMenu" aria-haspopup="menu" aria-expanded="false">＋ Más ▾</button></div></div>`;
 }
 function upcoming(){
  const out=[],now=new Date();
@@ -1862,6 +1899,7 @@ document.addEventListener('click',ev=>{
  else if(a==='new')openEv(null,ds||cur,b.dataset.t);
  else if(a==='newQ')openEv(null,route()==='dia'?cur:today());
  else if(a==='newPd')openPd();
+ else if(a==='qaMenu')qaMenu(b);
  else if(a==='edit')openEv(b.dataset.id,ds);
  else if(a==='list'){list=b.dataset.l;render();$('#itx').focus()}
  else if(a==='glArea'){glArea=b.dataset.a;document.querySelectorAll('[data-act=glArea]').forEach(x=>x.setAttribute('aria-checked',x===b));const d=document.querySelector('.glid');if(d)d.innerHTML='<span class="note">Ideas:</span>'+AIDEA[glArea].map(t=>`<button type="button" data-act="glIdea" data-t="${esc(t)}">${esc(t)}</button>`).join('')}
